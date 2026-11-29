@@ -22,6 +22,7 @@ public final class CALPatcherHost implements PatcherHost {
         "bliss.irlights",
         "bsl.irlights",
         "complementaryreimagined.irlights",
+        "iterationrp.irlights",
         "photon.irlights",
         "rethinkingvoxels.irlights",
         "solas.irlights"

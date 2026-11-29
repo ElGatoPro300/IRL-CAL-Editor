@@ -5,34 +5,41 @@ import org.qualet.irl.light.shadow.BlockShadowCache;
 import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(World.class)
-public class WorldBlockChangeMixin {
+/**
+ * Invalidates cached block shadows when a client-visible block state changes.
+ *
+ * Targets {@code ClientWorld.updateListeners} instead of {@code World.setBlockState}
+ * so the target method is unambiguous across mappings (e.g. Sinytra Connector) and
+ * directly provides both {@code oldState} and {@code newState}. Defers to {@code irlite}
+ * when loaded so shadow invalidation is not triggered twice.
+ */
+@Mixin(ClientWorld.class)
+public class WorldBlockChangeMixin
+{
     @Inject(
-        method = "setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;II)Z",
+        method = "updateListeners(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/block/BlockState;I)V",
         at = @At("HEAD")
     )
     private void irlite$invalidateBlockShadows(
-        BlockPos pos, BlockState state, int flags, int maxUpdateDepth,
-        CallbackInfoReturnable<Boolean> cir) {
-        if (FabricLoader.getInstance().isModLoaded("irlite")) {
+        BlockPos pos, BlockState oldState, BlockState newState, int flags,
+        CallbackInfo ci)
+    {
+        if (FabricLoader.getInstance().isModLoaded("irlite"))
+        {
             return;
         }
-        World self = (World) (Object) this;
-        if (!self.isClient() || self.isOutOfHeightLimit(pos)) {
+        if (oldState == newState)
+        {
             return;
         }
-        BlockState old = self.getBlockState(pos);
-        if (old == state) {
-            return;
-        }
-        BlockShadowCache.invalidateChange(self, pos, old, state);
+        BlockShadowCache.invalidateChange((ClientWorld) (Object) this, pos, oldState, newState);
     }
 }

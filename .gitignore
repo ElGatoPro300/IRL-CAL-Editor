@@ -54,3 +54,8 @@ libs/
 
 translation_workspace/
 scratch/
+
+# AI assistant memory and local config - not for publication
+/memory/
+/.claude/
+/CLAUDE.md
