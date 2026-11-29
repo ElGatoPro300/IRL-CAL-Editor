@@ -22,6 +22,7 @@ public class SettingsEngineTabs
     public static final int ITEM_SPACING = 20;
 
     private final List<TrackpadBinding> shadowTracks = new ArrayList<>();
+    private final List<TrackpadBinding> surfaceTracks = new ArrayList<>();
     private final List<TrackpadBinding> volumetricLeftTracks = new ArrayList<>();
     private final List<TrackpadBinding> volumetricRightTracks = new ArrayList<>();
     private final List<TrackpadBinding> outlineTracks = new ArrayList<>();
@@ -36,6 +37,27 @@ public class SettingsEngineTabs
         this.shadowTracks.add(new TrackpadBinding(
             new CLUITrackpad(CALKeys.SHADOW_SOFTNESS, LightConfig.shadowSoftness, 0F, 0.8F, val -> LightConfig.shadowSoftness = val).setArrowStep(0.01F),
             () -> LightConfig.shadowSoftness
+        ));
+        this.shadowTracks.add(new TrackpadBinding(
+            new CLUITrackpad(CALKeys.MAX_SHADER_LIGHTS, LightConfig.maxShaderLights, 0F, 2048F, val -> LightConfig.maxShaderLights = Math.round(val)).setArrowStep(8F),
+            () -> LightConfig.maxShaderLights
+        ));
+
+        this.surfaceTracks.add(new TrackpadBinding(
+            new CLUITrackpad(CALKeys.SURFACE_INTENSITY, LightConfig.surfaceIntensity, 0F, 4F, val -> LightConfig.surfaceIntensity = val).setArrowStep(0.05F),
+            () -> LightConfig.surfaceIntensity
+        ));
+        this.surfaceTracks.add(new TrackpadBinding(
+            new CLUITrackpad(CALKeys.SURFACE_SPECULAR_INTENSITY, LightConfig.surfaceSpecularIntensity, 0F, 4F, val -> LightConfig.surfaceSpecularIntensity = val).setArrowStep(0.05F),
+            () -> LightConfig.surfaceSpecularIntensity
+        ));
+        this.surfaceTracks.add(new TrackpadBinding(
+            new CLUITrackpad(CALKeys.SURFACE_TOON_BANDS, LightConfig.toonBands, 2F, 8F, val -> LightConfig.toonBands = Math.round(val)).setArrowStep(1F),
+            () -> LightConfig.toonBands
+        ));
+        this.surfaceTracks.add(new TrackpadBinding(
+            new CLUITrackpad(CALKeys.SURFACE_TOON_SMOOTH, LightConfig.toonSmooth, 0F, 0.5F, val -> LightConfig.toonSmooth = val).setArrowStep(0.02F),
+            () -> LightConfig.toonSmooth
         ));
 
         this.volumetricLeftTracks.add(new TrackpadBinding(
@@ -193,6 +215,7 @@ public class SettingsEngineTabs
             case 5 -> this.renderVolumetricsTab(ctx, contentX, startY);
             case 6 -> this.renderOutlineTab(ctx, contentX, startY);
             case 7 -> this.renderAutoLightsTab(ctx, contentX, startY);
+            case 9 -> this.renderSurfaceTab(ctx, contentX, startY);
             default -> {}
         }
     }
@@ -205,6 +228,7 @@ public class SettingsEngineTabs
             case 5 -> this.handleVolumetricsClick(mx, my, btn, startY, contentX);
             case 6 -> this.handleOutlineClick(mx, my, btn, startY, contentX);
             case 7 -> this.handleAutoLightsClick(mx, my, btn, startY, contentX);
+            case 9 -> this.handleSurfaceClick(mx, my, btn, startY, contentX);
             default -> false;
         };
     }
@@ -250,9 +274,24 @@ public class SettingsEngineTabs
         curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SHADOW_BLOCKS.get(), LightConfig.shadowBlocks);
         curY += ITEM_SPACING;
+        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SHADOW_PARTIAL_TILE.get(), LightConfig.shadowPartialTile);
+        curY += ITEM_SPACING;
         drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.HOLD_BAKE.get(), LightConfig.holdBake);
 
         this.renderTrackpadColumn(ctx, this.shadowTracks, contentX + 215, startY);
+    }
+
+    private void renderSurfaceTab(CLUIContext ctx, int contentX, int startY)
+    {
+        int curY = startY;
+
+        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SURFACE_DIFFUSE.get(), LightConfig.surfaceDiffuse);
+        curY += ITEM_SPACING;
+        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SURFACE_SPECULAR.get(), LightConfig.surfaceSpecular);
+        curY += ITEM_SPACING;
+        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SURFACE_TOON.get(), LightConfig.toon);
+
+        this.renderTrackpadColumn(ctx, this.surfaceTracks, contentX + 215, startY);
     }
 
     private void renderVolumetricsTab(CLUIContext ctx, int contentX, int startY)
@@ -342,9 +381,24 @@ public class SettingsEngineTabs
         curY += ITEM_SPACING;
         if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.shadowBlocks = !LightConfig.shadowBlocks; return true; }
         curY += ITEM_SPACING;
+        if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.shadowPartialTile = !LightConfig.shadowPartialTile; return true; }
+        curY += ITEM_SPACING;
         if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.holdBake = !LightConfig.holdBake; return true; }
 
         return this.clickTrackpadList(this.shadowTracks, mx, my, btn);
+    }
+
+    private boolean handleSurfaceClick(int mx, int my, int btn, int startY, int contentX)
+    {
+        int curY = startY;
+
+        if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.surfaceDiffuse = !LightConfig.surfaceDiffuse; return true; }
+        curY += ITEM_SPACING;
+        if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.surfaceSpecular = !LightConfig.surfaceSpecular; return true; }
+        curY += ITEM_SPACING;
+        if (isCheckboxHit(mx, my, contentX, curY, COL_W)) { LightConfig.toon = !LightConfig.toon; return true; }
+
+        return this.clickTrackpadList(this.surfaceTracks, mx, my, btn);
     }
 
     private boolean handleVolumetricsClick(int mx, int my, int btn, int startY, int contentX)
@@ -454,6 +508,7 @@ public class SettingsEngineTabs
             }
             case 6 -> this.outlineTracks;
             case 7 -> LightConfig.autoLights ? this.autoLightTracks : List.of();
+            case 9 -> this.surfaceTracks;
             default -> List.of();
         };
     }

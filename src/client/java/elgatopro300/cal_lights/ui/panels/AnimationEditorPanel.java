@@ -83,7 +83,7 @@ public class AnimationEditorPanel extends CLUIElement
     {
         LightAnimation anim = this.getOrCreateAnimation();
 
-        anim.synchronizeTracks(this.light.isSpot);
+        anim.synchronizeTracks(this.light.isSpot, this.light.getProfile());
 
         ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, 0xFF121216);
         ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, 0xFF22222A, 1);

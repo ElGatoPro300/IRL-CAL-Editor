@@ -41,6 +41,7 @@ public class LightInstanceDto
     public float cookieScale = 1F;
     public boolean cookieInvert;
     public LightAnimation animation;
+    public LightEffectsProfile profile;
 
     public LightInstanceDto()
     {
@@ -82,5 +83,6 @@ public class LightInstanceDto
         this.cookieScale = light.cookieScale;
         this.cookieInvert = light.cookieInvert;
         this.animation = light.animation;
+        this.profile = light.getProfile().copy();
     }
 }

@@ -146,6 +146,11 @@ public final class LightDtoMapper
             light.animation = dto.animation;
         }
 
+        if (dto.profile != null)
+        {
+            light.getProfile().copyFrom(dto.profile);
+        }
+
         return light;
     }
 

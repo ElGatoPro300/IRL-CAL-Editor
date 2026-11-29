@@ -66,6 +66,16 @@ public class GoboInspectorSection
         });
     }
 
+    public float getOccupiedHeight()
+    {
+        if (!this.light.isSpot)
+        {
+            return 0F;
+        }
+
+        return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + Math.max(0F, this.animHeight);
+    }
+
     public int render(CLUIContext ctx, int x, int currentY, int w)
     {
         if (!this.light.isSpot)

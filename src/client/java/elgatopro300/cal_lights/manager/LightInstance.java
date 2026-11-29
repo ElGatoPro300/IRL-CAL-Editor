@@ -64,10 +64,25 @@ public class LightInstance
     public Float shaderDz;
 
     public LightAnimation animation;
+    public LightEffectsProfile profile = new LightEffectsProfile();
+    public transient Object coreProfileCache;
 
     public LightInstance(int id)
     {
         this.id = id;
+    }
+
+    /**
+     * Returns the non-null per-light volumetric and outline override profile.
+     */
+    public LightEffectsProfile getProfile()
+    {
+        if (this.profile == null)
+        {
+            this.profile = new LightEffectsProfile();
+        }
+
+        return this.profile;
     }
 
     public double getShaderX()

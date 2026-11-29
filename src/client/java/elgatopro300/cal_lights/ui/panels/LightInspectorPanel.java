@@ -13,6 +13,7 @@ import elgatopro300.cal_lights.ui.elements.CLUISwitch;
 import elgatopro300.cal_lights.ui.elements.CLUITrackpad;
 import elgatopro300.cal_lights.ui.panels.inspector.GoboInspectorSection;
 import elgatopro300.cal_lights.ui.panels.inspector.InspectorUiHelper;
+import elgatopro300.cal_lights.ui.panels.inspector.ProfileEffectsInspectorSection;
 import elgatopro300.cal_lights.ui.panels.inspector.SpotDetailsInspectorSection;
 
 import net.minecraft.client.MinecraftClient;
@@ -46,6 +47,7 @@ public class LightInspectorPanel extends CLUIElement
 
     private final SpotDetailsInspectorSection spotDetailsSection;
     private final GoboInspectorSection goboSection;
+    private final ProfileEffectsInspectorSection profileSection;
     private final AnimationEditorPanel animationPanel;
 
     private boolean animationExpanded;
@@ -140,6 +142,7 @@ public class LightInspectorPanel extends CLUIElement
 
         this.spotDetailsSection = new SpotDetailsInspectorSection(light, onUpdate);
         this.goboSection = new GoboInspectorSection(light, onUpdate);
+        this.profileSection = new ProfileEffectsInspectorSection(light, onUpdate);
         this.animationPanel = new AnimationEditorPanel(light, onUpdate);
     }
 
@@ -192,7 +195,8 @@ public class LightInspectorPanel extends CLUIElement
         currentY = this.renderFogSection(ctx, currentY, rowStep);
         currentY = this.renderShadowSection(ctx, currentY, rowStep);
         currentY = this.renderExclusionsSection(ctx, currentY, rowStep);
-        this.goboSection.render(ctx, this.x, currentY, this.w);
+        currentY = this.goboSection.render(ctx, this.x, currentY, this.w);
+        this.profileSection.render(ctx, this.x, currentY, this.w);
 
         ctx.batcher.unclip();
     }
@@ -319,7 +323,14 @@ public class LightInspectorPanel extends CLUIElement
         }
 
         currentY += (int) this.exclusionsAnimH;
-        return this.goboSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w);
+
+        if (this.goboSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w))
+        {
+            return true;
+        }
+
+        currentY += (int) this.goboSection.getOccupiedHeight();
+        return this.profileSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w);
     }
 
     @Override
@@ -336,6 +347,7 @@ public class LightInspectorPanel extends CLUIElement
             || this.trackBulbSize.mouseReleased(mx, my, btn)
             || this.spotDetailsSection.mouseReleased(mx, my, btn)
             || this.goboSection.mouseReleased(mx, my, btn)
+            || this.profileSection.mouseReleased(mx, my, btn)
             || this.animationPanel.mouseReleased(mx, my, btn);
     }
 
@@ -353,6 +365,7 @@ public class LightInspectorPanel extends CLUIElement
             || this.trackBulbSize.mouseDragged(mx, my, btn, dx, dy)
             || this.spotDetailsSection.mouseDragged(mx, my, btn, dx, dy)
             || this.goboSection.mouseDragged(mx, my, btn, dx, dy)
+            || this.profileSection.mouseDragged(mx, my, btn, dx, dy)
             || this.animationPanel.mouseDragged(mx, my, btn, dx, dy);
     }
 

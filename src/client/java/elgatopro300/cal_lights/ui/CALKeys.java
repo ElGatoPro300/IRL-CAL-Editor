@@ -308,6 +308,20 @@ public class CALKeys {
     public static final IKey TARGET_ALL = IKey.lang("cal.ui.target_all");
     public static final IKey TARGET_ENTITIES = IKey.lang("cal.ui.target_entities");
     public static final IKey TARGET_BLOCKS = IKey.lang("cal.ui.target_blocks");
+    public static final IKey SURFACE_TAB = IKey.lang("cal.ui.surface_tab");
+    public static final IKey SURFACE_DIFFUSE = IKey.lang("cal.ui.surface_diffuse");
+    public static final IKey SURFACE_INTENSITY = IKey.lang("cal.ui.surface_intensity");
+    public static final IKey SURFACE_SPECULAR = IKey.lang("cal.ui.surface_specular");
+    public static final IKey SURFACE_SPECULAR_INTENSITY = IKey.lang("cal.ui.surface_specular_intensity");
+    public static final IKey SURFACE_TOON = IKey.lang("cal.ui.surface_toon");
+    public static final IKey SURFACE_TOON_BANDS = IKey.lang("cal.ui.surface_toon_bands");
+    public static final IKey SURFACE_TOON_SMOOTH = IKey.lang("cal.ui.surface_toon_smooth");
+    public static final IKey SHADOW_PARTIAL_TILE = IKey.lang("cal.ui.shadow_partial_tile");
+    public static final IKey MAX_SHADER_LIGHTS = IKey.lang("cal.ui.max_shader_lights");
+    public static final IKey PROFILE_TITLE = IKey.lang("cal.panel.profile_title");
+    public static final IKey PROFILE_CUSTOM_VL = IKey.lang("cal.panel.profile_custom_vl");
+    public static final IKey PROFILE_CUSTOM_OUTLINE = IKey.lang("cal.panel.profile_custom_outline");
+    public static final IKey PROFILE_COPY_GLOBALS = IKey.lang("cal.panel.profile_copy_globals");
     public static final IKey TIME_LABEL = IKey.lang("cal.ui.time_label");
     public static final IKey DURATION_LABEL = IKey.lang("cal.ui.duration_label");
 }

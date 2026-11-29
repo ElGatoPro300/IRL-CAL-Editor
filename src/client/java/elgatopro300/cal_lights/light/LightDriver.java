@@ -18,23 +18,29 @@ import java.util.List;
 
 /**
  * Feeds CAL's managed lights (manual + auto) into {@link LightRegistry} each
- * frame. Called by {@link FramePipeline} before the shared
- * {@link ShadowBaker} runs.
+ * frame along with live VL, outline, shadow, and surface global UBO settings.
  */
-public final class LightDriver {
+public final class LightDriver
+{
     private static final int AUTO_SHADOW_RAMP_STEP = 2;
     private static int autoShadowRamp;
 
-    private LightDriver() {}
+    private LightDriver()
+    {
+    }
 
-    public static void resetAutoShadowRamp() {
+    public static void resetAutoShadowRamp()
+    {
         autoShadowRamp = 0;
     }
 
-    public static void collect(ClientWorld world, Vec3d cameraPos, float tickDelta) {
-        // Track the global-VL knobs each frame: they land in the globals UBO
-        // (binding 7) on the SSBO upload, so UBO-era shader patches read every
-        // VL number and flag live without a recompile.
+    /**
+     * Collects global UBO knobs and active point/spot/auto lights for the current frame.
+     */
+    public static void collect(ClientWorld world, Vec3d cameraPos, float tickDelta)
+    {
+        LightRegistry.setUploadCap(LightConfig.maxShaderLights());
+
         VlGlobalsBuffer.set(
             LightConfig.vlIntensity(),
             LightConfig.vlMaxDist(),
@@ -50,69 +56,101 @@ public final class LightDriver {
             (LightConfig.vlShadows() ? 1 : 0) | (LightConfig.vlNoise() ? 2 : 0)
                 | (LightConfig.vlBlueNoise() ? 4 : 0) | (LightConfig.vlDitherTemporal() ? 8 : 0)
                 | (LightConfig.vlClusterCull() ? 16 : 0) | (LightConfig.vlShadowHiz() ? 32 : 0)
-                | 64);   // bit6 = depth-aware bilateral VL upsample, always on (no UI knob)
+                | 64
+        );
 
-        // Outline knobs -> globals UBO (also live)
         VlGlobalsBuffer.setOutline(
             LightConfig.outline, LightConfig.outlineTarget, LightConfig.outlineStrength,
             LightConfig.outlineFresnelPower, LightConfig.outlineBack, LightConfig.outlineFront,
             LightConfig.outlineFrontStrength, LightConfig.outlineGlow, LightConfig.outlineGlowStrength,
-            LightConfig.outlinePixelSize);
+            LightConfig.outlinePixelSize
+        );
 
-        // Live shadow knobs (master enable + default penumbra width) -> globals UBO
         VlGlobalsBuffer.setShadow(LightConfig.shadowsLive, LightConfig.shadowSoftness);
 
-        if (world == null || cameraPos == null) {
+        VlGlobalsBuffer.setSurface(
+            LightConfig.surfaceDiffuse(),
+            LightConfig.surfaceIntensity(),
+            LightConfig.surfaceSpecular(),
+            LightConfig.surfaceSpecularIntensity(),
+            LightConfig.toon(),
+            LightConfig.toonBands(),
+            LightConfig.toonSmooth()
+        );
+
+        if (world == null || cameraPos == null)
+        {
             return;
         }
 
         int manualShadowPoints = 0;
 
-        for (LightInstance l : LightManager.INSTANCE.getPointLights()) {
-            if (!l.visible) {
+        for (LightInstance l : LightManager.INSTANCE.getPointLights())
+        {
+            if (!l.visible)
+            {
                 continue;
             }
+
             emitPoint(l);
-            if (l.shadowEnabled) {
+
+            if (l.shadowEnabled)
+            {
                 manualShadowPoints++;
             }
         }
 
-        for (LightInstance l : LightManager.INSTANCE.getSpotLights()) {
-            if (l.visible) {
+        for (LightInstance l : LightManager.INSTANCE.getSpotLights())
+        {
+            if (l.visible)
+            {
                 emitSpot(l);
             }
         }
 
-        if (LightConfig.autoLights()) {
+        if (LightConfig.autoLights())
+        {
             int headroom = Math.max(0, LightBuffer.MAX_LIGHTS - LightRegistry.getCount());
             int feedMax = Math.min(LightConfig.autoLightMax(), headroom);
 
             autoShadowRamp = Math.min(PointDepthAtlas.blockCount(), autoShadowRamp + AUTO_SHADOW_RAMP_STEP);
+
             int shadowBudget = LightConfig.autoLightShadows()
                 ? Math.min(autoShadowRamp, Math.max(0, PointDepthAtlas.blockCount() - manualShadowPoints))
                 : 0;
 
             List<PlacedLight> autos = AutoLightManager.nearest(cameraPos, feedMax);
             int granted = 0;
-            for (PlacedLight l : autos) {
-                if (l == null) {
+
+            for (PlacedLight l : autos)
+            {
+                if (l == null)
+                {
                     continue;
                 }
+
                 boolean wantShadow = l.autoShadowEligible && granted < shadowBudget;
+
                 l.shadows = wantShadow;
-                if (wantShadow) {
+
+                if (wantShadow)
+                {
                     granted++;
                 }
+
                 emitAutoPoint(l);
             }
-        } else {
+        }
+        else
+        {
             autoShadowRamp = 0;
         }
     }
 
-    private static void emitPoint(LightInstance l) {
-        float beamStrength = l.fogEnabled ? l.beamStrength : 0.0f;
+    private static void emitPoint(LightInstance l)
+    {
+        float beamStrength = l.fogEnabled ? l.beamStrength : 0F;
+
         LightRegistry.registerPoint(
             l.x, l.y, l.z,
             l.r, l.g, l.b,
@@ -121,16 +159,18 @@ public final class LightDriver {
             l.anisotropy, l.vlDensity, beamStrength, l.bulbSize,
             l.shadowEnabled && !LightConfig.holdBake, (long) l.id
         );
+        LightProfileRegistration.apply(l);
     }
 
-    private static void emitSpot(LightInstance l) {
-        float[] dir = LightMath.normalizeDir(l.dx, l.dy, l.dz, 0f, -1f, 0f, new float[3]);
+    private static void emitSpot(LightInstance l)
+    {
+        float[] dir = LightMath.normalizeDir(l.dx, l.dy, l.dz, 0F, -1F, 0F, new float[3]);
         LightMath.Cone cone = LightMath.cone(l.getOuterAngleDeg(), l.getInnerAngleDeg());
 
         int cookieLayer = CookieArray.resolve(l.goboName);
         float cookieRot = (float) Math.toRadians(l.goboRotation);
-        float cookieFlags = l.cookieInvert ? 1.0f : 0.0f;
-        float beamStrength = l.fogEnabled ? l.beamStrength : 0.0f;
+        float cookieFlags = l.cookieInvert ? 1F : 0F;
+        float beamStrength = l.fogEnabled ? l.beamStrength : 0F;
 
         LightRegistry.registerSpot(
             l.x, l.y, l.z,
@@ -143,9 +183,11 @@ public final class LightDriver {
             (float) cookieLayer, cookieRot, l.cookieScale, cookieFlags,
             (long) l.id
         );
+        LightProfileRegistration.apply(l);
     }
 
-    private static void emitAutoPoint(PlacedLight l) {
+    private static void emitAutoPoint(PlacedLight l)
+    {
         LightRegistry.registerPoint(
             l.x, l.y, l.z,
             l.r, l.g, l.b,

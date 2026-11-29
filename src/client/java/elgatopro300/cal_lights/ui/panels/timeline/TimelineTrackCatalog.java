@@ -75,7 +75,9 @@ public final class TimelineTrackCatalog
             case "radius" -> CalLightsIcons.SPHERE;
             case "angle", "soft" -> CalLightsIcons.ARC;
             case "distance" -> CalLightsIcons.LINE;
-            case "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize" -> CalLightsIcons.FADING;
+            case "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize",
+                 "profVlIntensity", "profVlMaxDist", "profVlTipBoost", "profVlTipRadius",
+                 "profOutStrength", "profOutFresnel", "profOutBack", "profOutFront", "profOutGlow" -> CalLightsIcons.FADING;
             default -> CalLightsIcons.HELP;
         };
     }
@@ -103,6 +105,15 @@ public final class TimelineTrackCatalog
             case "vlDensity" -> CALKeys.PROP_FOG_DENSITY_LABEL.get();
             case "beamStrength" -> CALKeys.PROP_FOG_DISPERSION_LABEL.get();
             case "anisotropy" -> CALKeys.PROP_FOG_ANISOTROPY_LABEL.get();
+            case "profVlIntensity" -> CALKeys.VL_INTENSITY.get();
+            case "profVlMaxDist" -> CALKeys.VL_MAX_DIST.get();
+            case "profVlTipBoost" -> CALKeys.VL_TIP_BOOST.get();
+            case "profVlTipRadius" -> CALKeys.VL_TIP_RADIUS.get();
+            case "profOutStrength" -> CALKeys.OUTLINE_STRENGTH.get();
+            case "profOutFresnel" -> CALKeys.OUTLINE_FRESNEL_POWER.get();
+            case "profOutBack" -> CALKeys.OUTLINE_BACK.get();
+            case "profOutFront" -> CALKeys.OUTLINE_FRONT_STRENGTH.get();
+            case "profOutGlow" -> CALKeys.OUTLINE_GLOW_STRENGTH.get();
             default -> property;
         };
     }
@@ -147,6 +158,15 @@ public final class TimelineTrackCatalog
             case "vlDensity" -> new float[] { 0.005F, 0.5F };
             case "beamStrength" -> new float[] { 0F, 5F };
             case "anisotropy" -> new float[] { -0.95F, 0.95F };
+            case "profVlIntensity" -> new float[] { 0F, 5F };
+            case "profVlMaxDist" -> new float[] { 1F, 256F };
+            case "profVlTipBoost" -> new float[] { 0F, 4F };
+            case "profVlTipRadius" -> new float[] { 0.01F, 4F };
+            case "profOutStrength" -> new float[] { 0F, 3F };
+            case "profOutFresnel" -> new float[] { 1F, 4F };
+            case "profOutBack" -> new float[] { 0F, 2F };
+            case "profOutFront" -> new float[] { 0F, 1.5F };
+            case "profOutGlow" -> new float[] { 0F, 0.75F };
             default -> new float[] { -1000F, 1000F };
         };
     }

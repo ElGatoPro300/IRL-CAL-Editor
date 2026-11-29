@@ -9,6 +9,7 @@
     "InGameOverlayRendererMixin",
     "GameRendererLightMixin",
     "WorldBlockChangeMixin",
+    "iris.CapturedRenderingStateClusterMixin",
     "iris.ProgramSamplersBuilderMixin",
     "iris.SamplerBindingCubeArrayMixin"
   ],

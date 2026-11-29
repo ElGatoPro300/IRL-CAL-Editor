@@ -176,7 +176,7 @@ public class EditorSettingsPopup
         {
             int startCatY = pY + HEADER_H + 6;
 
-            for (int i = 0; i <= 8; i++)
+            for (int i = 0; i <= 9; i++)
             {
                 int catY = startCatY + i * 22;
 
@@ -316,7 +316,8 @@ public class EditorSettingsPopup
             CALKeys.VOLUMETRICS.get(),
             CALKeys.OUTLINE.get(),
             CALKeys.AUTO_LIGHTS.get(),
-            CALKeys.GIZMO_TAB.get()
+            CALKeys.GIZMO_TAB.get(),
+            CALKeys.SURFACE_TAB.get()
         };
 
         for (int i = 0; i < categoryNames.length; i++)

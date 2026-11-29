@@ -1,5 +1,6 @@
 package elgatopro300.cal_lights.animation;
 
+import elgatopro300.cal_lights.manager.LightEffectsProfile;
 import elgatopro300.cal_lights.manager.LightInstance;
 
 import java.util.ArrayList;
@@ -41,6 +42,15 @@ public class LightAnimation {
     private transient float baseFogDispersion, baseFogDensity, baseFogAnisotropy;
     private transient float baseShadowEnabled;
     private transient float baseShadowSoftness;
+    private transient float baseProfVlIntensity;
+    private transient float baseProfVlMaxDist;
+    private transient float baseProfVlTipBoost;
+    private transient float baseProfVlTipRadius;
+    private transient float baseProfOutlineStrength;
+    private transient float baseProfOutlineFresnel;
+    private transient float baseProfOutlineBack;
+    private transient float baseProfOutlineFront;
+    private transient float baseProfOutlineGlow;
 
     public LightAnimation() {}
 
@@ -66,6 +76,16 @@ public class LightAnimation {
         baseFogAnisotropy = light.anisotropy;
         baseShadowEnabled = light.shadowEnabled ? 1f : 0f;
         baseShadowSoftness = light.bulbSize;
+        LightEffectsProfile p = light.getProfile();
+        baseProfVlIntensity = p.vlIntensity;
+        baseProfVlMaxDist = p.vlMaxDist;
+        baseProfVlTipBoost = p.vlTipBoost;
+        baseProfVlTipRadius = p.vlTipRadius;
+        baseProfOutlineStrength = p.outlineStrength;
+        baseProfOutlineFresnel = p.outlineFresnel;
+        baseProfOutlineBack = p.outlineBack;
+        baseProfOutlineFront = p.outlineFrontStrength;
+        baseProfOutlineGlow = p.outlineGlowStrength;
         baseCaptured = true;
     }
 
@@ -130,6 +150,15 @@ public class LightAnimation {
                     case "anisotropy"      -> light.anisotropy      = val;
                     case "shadowEnabled"   -> light.shadowEnabled   = val >= 0.5f;
                     case "bulbSize"        -> light.bulbSize        = Math.max(0f, val);
+                    case "profVlIntensity" -> { light.getProfile().customVl = true; light.getProfile().vlIntensity = Math.max(0f, val); }
+                    case "profVlMaxDist"   -> { light.getProfile().customVl = true; light.getProfile().vlMaxDist = Math.max(1f, val); }
+                    case "profVlTipBoost"  -> { light.getProfile().customVl = true; light.getProfile().vlTipBoost = Math.max(0f, val); }
+                    case "profVlTipRadius" -> { light.getProfile().customVl = true; light.getProfile().vlTipRadius = Math.max(0.01f, val); }
+                    case "profOutStrength" -> { light.getProfile().customOutline = true; light.getProfile().outlineStrength = Math.max(0f, val); }
+                    case "profOutFresnel"  -> { light.getProfile().customOutline = true; light.getProfile().outlineFresnel = Math.max(0.01f, val); }
+                    case "profOutBack"     -> { light.getProfile().customOutline = true; light.getProfile().outlineBack = Math.max(0f, val); }
+                    case "profOutFront"    -> { light.getProfile().customOutline = true; light.getProfile().outlineFront = true; light.getProfile().outlineFrontStrength = Math.max(0f, val); }
+                    case "profOutGlow"     -> { light.getProfile().customOutline = true; light.getProfile().outlineGlow = true; light.getProfile().outlineGlowStrength = Math.max(0f, val); }
                 }
             }
         }
@@ -162,6 +191,15 @@ public class LightAnimation {
             case "anisotropy"      -> baseFogAnisotropy;
             case "shadowEnabled"   -> baseShadowEnabled;
             case "bulbSize"        -> baseShadowSoftness;
+            case "profVlIntensity" -> baseProfVlIntensity;
+            case "profVlMaxDist"   -> baseProfVlMaxDist;
+            case "profVlTipBoost"  -> baseProfVlTipBoost;
+            case "profVlTipRadius" -> baseProfVlTipRadius;
+            case "profOutStrength" -> baseProfOutlineStrength;
+            case "profOutFresnel"  -> baseProfOutlineFresnel;
+            case "profOutBack"     -> baseProfOutlineBack;
+            case "profOutFront"    -> baseProfOutlineFront;
+            case "profOutGlow"     -> baseProfOutlineGlow;
             default                -> 0f;
         };
     }
@@ -185,11 +223,22 @@ public class LightAnimation {
 
     /** Synchronizes animation tracks to the fixed ones for the current light type. */
     public void synchronizeTracks(boolean isSpot) {
-        String[] fixedProps;
+        synchronizeTracks(isSpot, null);
+    }
+
+    /** Synchronizes animation tracks including per-light profile overrides when active. */
+    public void synchronizeTracks(boolean isSpot, LightEffectsProfile profile) {
+        List<String> fixedProps = new ArrayList<>();
         if (isSpot) {
-            fixedProps = new String[]{ "transform", "rotation", "color", "intensity", "angle", "soft", "distance", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize" };
+            fixedProps.addAll(List.of("transform", "rotation", "color", "intensity", "angle", "soft", "distance", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
         } else {
-            fixedProps = new String[]{ "transform", "color", "intensity", "radius", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize" };
+            fixedProps.addAll(List.of("transform", "color", "intensity", "radius", "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize"));
+        }
+        if (profile != null && profile.customVl) {
+            fixedProps.addAll(List.of("profVlIntensity", "profVlMaxDist", "profVlTipBoost", "profVlTipRadius"));
+        }
+        if (profile != null && profile.customOutline) {
+            fixedProps.addAll(List.of("profOutStrength", "profOutFresnel", "profOutBack", "profOutFront", "profOutGlow"));
         }
 
         List<LightAnimationTrack> newTracks = new ArrayList<>();
