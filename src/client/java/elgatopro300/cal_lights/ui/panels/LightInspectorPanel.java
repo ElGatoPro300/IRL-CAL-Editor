@@ -2,1200 +2,726 @@ package elgatopro300.cal_lights.ui.panels;
 
 import elgatopro300.cal_lights.animation.LightAnimation;
 import elgatopro300.cal_lights.graphics.CalLightsIcons;
-import elgatopro300.cal_lights.light.LightConfig;
-import elgatopro300.cal_lights.light.cookie.CookieArray;
 import elgatopro300.cal_lights.manager.CALUndoManager;
 import elgatopro300.cal_lights.manager.LightInstance;
 import elgatopro300.cal_lights.manager.LightManager;
-import elgatopro300.cal_lights.ui.CALEditorScreen;
 import elgatopro300.cal_lights.ui.CALKeys;
 import elgatopro300.cal_lights.ui.CLUIContext;
 import elgatopro300.cal_lights.ui.CLUIElement;
-import elgatopro300.cal_lights.ui.CalSettings;
-import elgatopro300.cal_lights.ui.L10n;
 import elgatopro300.cal_lights.ui.elements.CLUIColorPicker;
 import elgatopro300.cal_lights.ui.elements.CLUISwitch;
 import elgatopro300.cal_lights.ui.elements.CLUITrackpad;
+import elgatopro300.cal_lights.ui.panels.inspector.GoboInspectorSection;
+import elgatopro300.cal_lights.ui.panels.inspector.InspectorUiHelper;
+import elgatopro300.cal_lights.ui.panels.inspector.SpotDetailsInspectorSection;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.Vec3d;
 
 import org.lwjgl.glfw.GLFW;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-
-public class LightInspectorPanel extends CLUIElement {
+/**
+ * Right-sidebar inspector orchestrator for a selected {@link LightInstance}.
+ */
+public class LightInspectorPanel extends CLUIElement
+{
     private final LightInstance light;
-    
-    // Transform coordinates (Compact horizontal row)
+    private final Runnable onUpdate;
+
     private final CLUITrackpad trackX;
     private final CLUITrackpad trackY;
     private final CLUITrackpad trackZ;
-
-    // Spot Direction vectors (Rotation X, Y, Z)
-    private final CLUITrackpad trackRX;
-    private final CLUITrackpad trackRY;
-    private final CLUITrackpad trackRZ;
-
-    // Light general adjustments
     private final CLUITrackpad trackIntensity;
     private CLUIColorPicker colorPicker;
 
-    // Specific properties
-    private final CLUITrackpad trackRadius;
-    private final CLUITrackpad trackAngle;
-    private final CLUITrackpad trackSoft;
-    private final CLUITrackpad trackDistance;
-
-    // Volumetric Fog properties
     private final CLUITrackpad trackBeamStrength;
     private final CLUITrackpad trackVlDensity;
     private final CLUITrackpad trackAnisotropy;
-
-    // Shadow properties
     private final CLUITrackpad trackBulbSize;
 
-    // Exclusions properties
-    private boolean exclusionsExpanded = false;
-    private float exclusionsAnimH = -1f;
-    private final CLUISwitch entitiesOnlySwitch;
-    private final CLUISwitch blocksOnlySwitch;
-
-    // Gobo properties
-    private final CLUITrackpad trackGoboRotation;
-    private final CLUITrackpad trackCookieScale;
-    private final CLUISwitch cookieInvertSwitch;
-    private boolean goboExpanded = false;
-    private boolean goboSelectorExpanded = false;
-    private float goboAnimH = -1f;
-
-
-
-    // Animation
-    private final AnimationEditorPanel animationPanel;
-    private final Runnable onUpdate;
-
-    // Accordion Expansion States
-    private boolean transformExpanded = true;
-    private boolean lightExpanded = true;
-    private boolean specificExpanded = true;
-    private boolean fogExpanded = true;
-    private boolean shadowExpanded = true;
-    private boolean animationExpanded = false;
-    private boolean nameFocused = false;
-    private int renameCursorIdx = 0;
-
-    // Accordion Animated Heights
-    private float transformAnimH = -1f;
-    private float lightAnimH = -1f;
-    private float specificAnimH = -1f;
-    private float fogAnimH = -1f;
-    private float shadowAnimH = -1f;
-    private float animationAnimH = -1f;
-
-    // Inline Switches
     private final CLUISwitch fogSwitch;
     private final CLUISwitch shadowSwitch;
     private final CLUISwitch animationSwitch;
+    private final CLUISwitch entitiesOnlySwitch;
+    private final CLUISwitch blocksOnlySwitch;
 
-    // Scrolling vertical offset (Y coordinate offset)
-    private int scrollY = 0;
+    private final SpotDetailsInspectorSection spotDetailsSection;
+    private final GoboInspectorSection goboSection;
+    private final AnimationEditorPanel animationPanel;
 
-    public LightInspectorPanel(LightInstance light, Runnable onUpdate) {
+    private boolean animationExpanded;
+    private boolean transformExpanded = true;
+    private boolean lightExpanded = true;
+    private boolean fogExpanded = true;
+    private boolean shadowExpanded = true;
+    private boolean exclusionsExpanded;
+    private boolean nameFocused;
+    private int renameCursorIdx;
+
+    private float animationAnimH = -1F;
+    private float transformAnimH = -1F;
+    private float lightAnimH = -1F;
+    private float fogAnimH = -1F;
+    private float shadowAnimH = -1F;
+    private float exclusionsAnimH = -1F;
+    private int scrollY;
+
+    public LightInspectorPanel(LightInstance light, Runnable onUpdate)
+    {
         this.light = light;
         this.onUpdate = onUpdate;
 
-        // Position coordinates (Red, Green, Blue colored badges inside CLUITrackpad)
-        this.trackX = new CLUITrackpad("X", (float) light.x, -10000, 10000, val -> {
-            light.x = val;
-            if (onUpdate != null) onUpdate.run();
-        });
-        this.trackY = new CLUITrackpad("Y", (float) light.y, -10000, 10000, val -> {
-            light.y = val;
-            if (onUpdate != null) onUpdate.run();
-        });
-        this.trackZ = new CLUITrackpad("Z", (float) light.z, -10000, 10000, val -> {
-            light.z = val;
-            if (onUpdate != null) onUpdate.run();
-        });
+        this.trackX = new CLUITrackpad("X", (float) light.x, -10000F, 10000F, val -> { this.light.x = val; this.notifyUpdate(); });
+        this.trackY = new CLUITrackpad("Y", (float) light.y, -10000F, 10000F, val -> { this.light.y = val; this.notifyUpdate(); });
+        this.trackZ = new CLUITrackpad("Z", (float) light.z, -10000F, 10000F, val -> { this.light.z = val; this.notifyUpdate(); });
 
-        // Direction vectors represented as Rotation X, Y, Z
-        this.trackRX = new CLUITrackpad("RX", light.rx, -360000f, 360000f, val -> {
-            light.rx = val;
-            float[] dir = getDirFromRotXYZ(light.rx, light.ry, light.rz);
-            light.dx = dir[0];
-            light.dy = dir[1];
-            light.dz = dir[2];
-            if (onUpdate != null) onUpdate.run();
+        this.trackIntensity = new CLUITrackpad(CALKeys.PROP_INTENSITY, light.intensity, 0F, 20F, val ->
+        {
+            this.light.intensity = val;
+            this.notifyUpdate();
+        }).setArrowStep(0.05F);
+
+        this.colorPicker = new CLUIColorPicker(light.r, light.g, light.b, () ->
+        {
+            this.light.r = this.colorPicker.getR();
+            this.light.g = this.colorPicker.getG();
+            this.light.b = this.colorPicker.getB();
+            this.notifyUpdate();
         });
 
-        this.trackRY = new CLUITrackpad("RY", light.ry, -360000f, 360000f, val -> {
-            light.ry = val;
-            float[] dir = getDirFromRotXYZ(light.rx, light.ry, light.rz);
-            light.dx = dir[0];
-            light.dy = dir[1];
-            light.dz = dir[2];
-            if (onUpdate != null) onUpdate.run();
-        });
+        this.trackBeamStrength = new CLUITrackpad(CALKeys.PANEL_FOG_DISPERSION, light.beamStrength, 0F, 5F, val ->
+        {
+            this.light.beamStrength = val;
+            this.notifyUpdate();
+        }).setArrowStep(0.05F);
 
-        this.trackRZ = new CLUITrackpad("RZ", light.rz, -360000f, 360000f, val -> {
-            light.rz = val;
-            float[] dir = getDirFromRotXYZ(light.rx, light.ry, light.rz);
-            light.dx = dir[0];
-            light.dy = dir[1];
-            light.dz = dir[2];
-            if (onUpdate != null) onUpdate.run();
-        });
+        this.trackVlDensity = new CLUITrackpad(CALKeys.PANEL_FOG_DENSITY, light.vlDensity, 0.005F, 0.5F, val ->
+        {
+            this.light.vlDensity = val;
+            this.notifyUpdate();
+        }).setArrowStep(0.005F);
 
-        // General adjustments
-        this.trackIntensity = new CLUITrackpad(CALKeys.PROP_INTENSITY, light.intensity, 0.0f, 20.0f, val -> {
-            light.intensity = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(0.05f);
-        this.colorPicker = new CLUIColorPicker(light.r, light.g, light.b, () -> {
-            if (this.colorPicker != null) {
-                light.r = this.colorPicker.getR();
-                light.g = this.colorPicker.getG();
-                light.b = this.colorPicker.getB();
-                if (onUpdate != null) onUpdate.run();
-            }
-        });
+        this.trackAnisotropy = new CLUITrackpad(CALKeys.PANEL_FOG_ANISOTROPY, light.anisotropy, -0.95F, 0.95F, val ->
+        {
+            this.light.anisotropy = val;
+            this.notifyUpdate();
+        }).setArrowStep(0.05F);
 
-        // Specific point / spot adjustments
-        this.trackRadius = new CLUITrackpad(CALKeys.PROP_RADIUS, light.radius, 0.1f, 64.0f, val -> {
-            light.radius = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(0.5f);
-        this.trackAngle = new CLUITrackpad(CALKeys.PROP_OUTER_ANGLE, light.angle, 1.0f, 179.0f, val -> {
-            light.angle = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(1.0f);
-        this.trackSoft = new CLUITrackpad(CALKeys.PROP_SOFT, light.soft, 0.0f, 60.0f, val -> {
-            light.soft = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(1.0f);
-        this.trackDistance = new CLUITrackpad(CALKeys.PROP_DISTANCE, light.distance, 0.1f, 128.0f, val -> {
-            light.distance = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(1.0f);
+        this.trackBulbSize = new CLUITrackpad(CALKeys.PROP_SHADOW_SOFTNESS_LABEL, light.bulbSize, 0F, 2F, val ->
+        {
+            this.light.bulbSize = val;
+            this.notifyUpdate();
+        }).setArrowStep(0.1F);
 
-        // Volumetric fog adjustments
-        this.trackBeamStrength = new CLUITrackpad(CALKeys.PANEL_FOG_DISPERSION, light.beamStrength, 0.0f, 5.0f, val -> {
-            light.beamStrength = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(0.05f);
-        this.trackVlDensity = new CLUITrackpad(CALKeys.PANEL_FOG_DENSITY, light.vlDensity, 0.005f, 0.5f, val -> {
-            light.vlDensity = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(0.005f);
-        this.trackAnisotropy = new CLUITrackpad(CALKeys.PANEL_FOG_ANISOTROPY, light.anisotropy, -0.95f, 0.95f, val -> {
-            light.anisotropy = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(0.05f);
-
-        // Shadow adjustments
-        this.trackBulbSize = new CLUITrackpad(CALKeys.PROP_SHADOW_SOFTNESS_LABEL, light.bulbSize, 0.0f, 2.0f, val -> {
-            light.bulbSize = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(0.1f);
-
-        // Exclusions adjustments
-        this.entitiesOnlySwitch = new CLUISwitch(CALKeys.PROP_ENTITIES_ONLY, light.entitiesOnly, val -> {
-            light.entitiesOnly = val;
-            if (onUpdate != null) onUpdate.run();
-        });
-        this.blocksOnlySwitch = new CLUISwitch(CALKeys.PROP_BLOCKS_ONLY, light.blocksOnly, val -> {
-            light.blocksOnly = val;
-            if (onUpdate != null) onUpdate.run();
-        });
-
-        // Gobo/Cookie adjustments
-        this.trackGoboRotation = new CLUITrackpad(CALKeys.PROP_GOBO_ROTATION_LABEL, light.goboRotation, 0.0f, 360.0f, val -> {
-            light.goboRotation = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(1.0f);
-        this.trackCookieScale = new CLUITrackpad(CALKeys.PROP_COOKIE_SCALE, light.cookieScale, 0.1f, 4.0f, val -> {
-            light.cookieScale = val;
-            if (onUpdate != null) onUpdate.run();
-        }).setArrowStep(0.05f);
-        this.cookieInvertSwitch = new CLUISwitch(CALKeys.PROP_COOKIE_INVERT, light.cookieInvert, val -> {
-            light.cookieInvert = val;
-            if (onUpdate != null) onUpdate.run();
-        });
-
-
-
-        // Animation panel
-        this.animationPanel = new AnimationEditorPanel(light, onUpdate);
-
-        // Switches
-        this.fogSwitch = new CLUISwitch(CALKeys.PANEL_FOG_ENABLED, light.fogEnabled, val -> {
-            light.fogEnabled = val;
-            if (onUpdate != null) onUpdate.run();
-        });
-        this.shadowSwitch = new CLUISwitch(CALKeys.PANEL_SHADOW_ENABLED, light.shadowEnabled, val -> {
-            light.shadowEnabled = val;
-            if (onUpdate != null) onUpdate.run();
+        this.entitiesOnlySwitch = new CLUISwitch(CALKeys.PROP_ENTITIES_ONLY, light.entitiesOnly, val -> { this.light.entitiesOnly = val; this.notifyUpdate(); });
+        this.blocksOnlySwitch = new CLUISwitch(CALKeys.PROP_BLOCKS_ONLY, light.blocksOnly, val -> { this.light.blocksOnly = val; this.notifyUpdate(); });
+        this.fogSwitch = new CLUISwitch(CALKeys.PANEL_FOG_ENABLED, light.fogEnabled, val -> { this.light.fogEnabled = val; this.notifyUpdate(); });
+        this.shadowSwitch = new CLUISwitch(CALKeys.PANEL_SHADOW_ENABLED, light.shadowEnabled, val ->
+        {
+            this.light.shadowEnabled = val;
+            this.notifyUpdate();
         }).setColors(0xFF5C6BC0, 0xFF7986CB, 0xFF283593);
-        this.animationSwitch = new CLUISwitch(CALKeys.PANEL_FOG_ENABLED, light.animation != null && light.animation.enabled, val -> {
-            if (light.animation == null) {
-                light.animation = new LightAnimation();
+
+        this.animationSwitch = new CLUISwitch(CALKeys.PANEL_FOG_ENABLED, light.animation != null && light.animation.enabled, val ->
+        {
+            if (this.light.animation == null)
+            {
+                this.light.animation = new LightAnimation();
             }
-            light.animation.enabled = val;
-            if (light.animation.enabled) light.animation.resetBase();
-            if (onUpdate != null) onUpdate.run();
+
+            this.light.animation.enabled = val;
+
+            if (this.light.animation.enabled)
+            {
+                this.light.animation.resetBase();
+            }
+
+            this.notifyUpdate();
         });
+
+        this.spotDetailsSection = new SpotDetailsInspectorSection(light, onUpdate);
+        this.goboSection = new GoboInspectorSection(light, onUpdate);
+        this.animationPanel = new AnimationEditorPanel(light, onUpdate);
     }
 
     @Override
-    public boolean scroll(int mx, int my, double amount) {
-        // If cursor is over the animation panel, delegate to it
-        if (animationExpanded && animationPanel != null &&
-            mx >= animationPanel.x && mx < animationPanel.x + animationPanel.w &&
-            my >= animationPanel.y && my < animationPanel.y + animationPanel.h) {
-            return animationPanel.scroll(mx, my, amount);
+    public boolean scroll(int mx, int my, double amount)
+    {
+        if (this.animationExpanded && this.animationPanel != null
+            && mx >= this.animationPanel.x && mx < this.animationPanel.x + this.animationPanel.w
+            && my >= this.animationPanel.y && my < this.animationPanel.y + this.animationPanel.h)
+        {
+            return this.animationPanel.scroll(mx, my, amount);
         }
-        // Otherwise scroll the inspector
-        scrollY += (int)(amount * 16);
-        if (scrollY > 0) scrollY = 0;
-        
-        // Prevent scrolling infinitely downwards
-        int maxScroll = -800; 
-        if (scrollY < maxScroll) scrollY = maxScroll;
+
+        this.scrollY = Math.max(-800, Math.min(0, this.scrollY + (int) (amount * 16D)));
         return true;
     }
 
     @Override
-    public void render(CLUIContext ctx) {
-        // Calculate target animated heights for all collapsible inspector sections
-        float targetTransformH = transformExpanded ? (16 + 3 + 16 + 3) : 0;
-        float targetLightH = lightExpanded ? (16 + 3 + 16 + 3 + 16 + 3 + 110 + 3) : 0;
-        float targetSpecificH = specificExpanded ? (!light.isSpot ? (16 + 3) : (16 + 3 + 16 + 3 + 16 + 3 + 16 + 3 + 16 + 3 + 16 + 3)) : 0; // rotation row + angle + soft + distance + direction + aim look
-        float targetFogH = fogExpanded ? (light.fogEnabled ? (16 + 3 + 16 + 3 + 16 + 3 + 16 + 3) : (16 + 3)) : 0;
-        float targetShadowH = shadowExpanded ? (light.shadowEnabled ? (16 + 3 + 16 + 3) : (16 + 3)) : 0;
-        float targetExclusionsH = exclusionsExpanded ? (16 + 3 + 16 + 3) : 0;
-        float targetAnimationH = animationExpanded ? (16 + 3) : 0;
+    public void render(CLUIContext ctx)
+    {
+        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
+
+        this.animationAnimH = InspectorUiHelper.animateHeight(this.animationAnimH, this.animationExpanded ? rowStep : 0F);
+        this.transformAnimH = InspectorUiHelper.animateHeight(this.transformAnimH, this.transformExpanded ? rowStep * 2 : 0F);
+        this.lightAnimH = InspectorUiHelper.animateHeight(this.lightAnimH, this.lightExpanded ? (rowStep * 3 + 110 + InspectorUiHelper.GAP) : 0F);
+        this.fogAnimH = InspectorUiHelper.animateHeight(this.fogAnimH, this.fogExpanded ? (this.light.fogEnabled ? rowStep * 4 : rowStep) : 0F);
+        this.shadowAnimH = InspectorUiHelper.animateHeight(this.shadowAnimH, this.shadowExpanded ? (this.light.shadowEnabled ? rowStep * 2 : rowStep) : 0F);
+        this.exclusionsAnimH = InspectorUiHelper.animateHeight(this.exclusionsAnimH, this.exclusionsExpanded ? rowStep * 2 : 0F);
+
+        this.fogSwitch.setValue(this.light.fogEnabled);
+        this.shadowSwitch.setValue(this.light.shadowEnabled);
+        this.entitiesOnlySwitch.setValue(this.light.entitiesOnly);
+        this.blocksOnlySwitch.setValue(this.light.blocksOnly);
+        this.animationSwitch.setValue(this.light.animation != null && this.light.animation.enabled);
+
+        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, 0xFF141418);
+        ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, 0xFF22222A, 1);
+
+        String title = this.light.isSpot ? CALKeys.PANEL_SPOT_TITLE.get() : CALKeys.PANEL_POINT_TITLE.get();
+
+        ctx.batcher.text(title, this.x + 10, this.y + 10, 0xFFFFAA00);
+        ctx.batcher.clip(this.x + 2, this.y + 25, this.w - 4, this.h - 27);
+
+        int currentY = this.y + 25 + this.scrollY;
+
+        currentY = this.renderAnimationSection(ctx, currentY);
+        currentY = this.renderTransformSection(ctx, currentY, rowStep);
+        currentY = this.renderLightSection(ctx, currentY, rowStep);
+        currentY = this.spotDetailsSection.render(ctx, this.x, currentY, this.w);
+        currentY = this.renderFogSection(ctx, currentY, rowStep);
+        currentY = this.renderShadowSection(ctx, currentY, rowStep);
+        currentY = this.renderExclusionsSection(ctx, currentY, rowStep);
+        this.goboSection.render(ctx, this.x, currentY, this.w);
 
-        boolean showGobo = light.isSpot;
-        int numGobos = 1 + CookieArray.available().size();
-        float targetGoboH = showGobo ? (goboExpanded ? ((16 + 3) + (goboSelectorExpanded ? numGobos * (16 + 3) : 0) + (16 + 3) + (16 + 3) + (16 + 3) + (16 + 3) + (16 + 3)) : 0) : 0;
-
-        if (transformAnimH < 0) transformAnimH = targetTransformH;
-        if (lightAnimH < 0) lightAnimH = targetLightH;
-        if (specificAnimH < 0) specificAnimH = targetSpecificH;
-        if (fogAnimH < 0) fogAnimH = targetFogH;
-        if (shadowAnimH < 0) shadowAnimH = targetShadowH;
-        if (exclusionsAnimH < 0) exclusionsAnimH = targetExclusionsH;
-        if (animationAnimH < 0) animationAnimH = targetAnimationH;
-        if (goboAnimH < 0) goboAnimH = targetGoboH;
-
-        fogSwitch.setValue(light.fogEnabled);
-        shadowSwitch.setValue(light.shadowEnabled);
-        entitiesOnlySwitch.setValue(light.entitiesOnly);
-        blocksOnlySwitch.setValue(light.blocksOnly);
-        cookieInvertSwitch.setValue(light.cookieInvert);
-        animationSwitch.setValue(light.animation != null && light.animation.enabled);
-
-
-        if (CalSettings.INSTANCE.simplifyAnimations) {
-            transformAnimH = targetTransformH;
-            lightAnimH = targetLightH;
-            specificAnimH = targetSpecificH;
-            fogAnimH = targetFogH;
-            shadowAnimH = targetShadowH;
-            exclusionsAnimH = targetExclusionsH;
-            animationAnimH = targetAnimationH;
-            goboAnimH = targetGoboH;
-        } else {
-            transformAnimH += (targetTransformH - transformAnimH) * 0.25f;
-            lightAnimH += (targetLightH - lightAnimH) * 0.25f;
-            specificAnimH += (targetSpecificH - specificAnimH) * 0.25f;
-            fogAnimH += (targetFogH - fogAnimH) * 0.25f;
-            shadowAnimH += (targetShadowH - shadowAnimH) * 0.25f;
-            exclusionsAnimH += (targetExclusionsH - exclusionsAnimH) * 0.25f;
-            animationAnimH += (targetAnimationH - animationAnimH) * 0.25f;
-            goboAnimH += (targetGoboH - goboAnimH) * 0.25f;
-        }
-
-        // Draw solid background over right panel
-        ctx.batcher.box(x, y, x + w, y + h, 0xFF141418);
-        ctx.batcher.outline(x, y, x + w, y + h, 0xFF22222A, 1);
-
-        // Header (Title)
-        String title = light.isSpot ? CALKeys.PANEL_SPOT_TITLE.get() : CALKeys.PANEL_POINT_TITLE.get();
-        ctx.batcher.text(title, x + 10, y + 10, 0xFFFFAA00);
-
-        // Clip scrollable content to the panel body
-        ctx.batcher.clip(x + 2, y + 25, w - 4, h - 27);
-
-        int currentY = y + 25 + scrollY;
-        int elementH = 16;
-        int headerH = 18;
-        int gap = 3;
-
-        // ==========================================
-        // 0. ANIMACIONES (now at the very top!)
-        // ==========================================
-        boolean hoverAnimRow = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-        int animBg = hoverAnimRow ? 0xFFFF6F00 : 0xFFE65100;
-        ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, animBg);
-        ctx.batcher.icon(animationExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.text("🎬 " + CALKeys.ANIMATIONS.get(), x + 28, currentY + 5, 0xFFFFFFFF);
-        currentY += headerH + gap;
-
-        int animH_animation = (int) animationAnimH;
-        if (animH_animation > 0) {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH_animation);
-
-            // Toggle animation active state
-            animationSwitch.resize(x, currentY, w, elementH);
-            animationSwitch.render(ctx);
-
-            ctx.batcher.unclip();
-            currentY += animH_animation;
-        }
-
-        // ==========================================
-        // 1. TRANSFORMACION COLLAPSIBLE HEADER
-        // ==========================================
-        boolean hoverTrans = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-        int transBg = hoverTrans ? 0xFF2196F3 : 0xFF1976D2;
-        ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, transBg);
-        ctx.batcher.icon(transformExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.icon(CalLightsIcons.MOVE_TO, x + 28, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.text(CALKeys.TRANSFORM.get(), x + 46, currentY + 5, 0xFFFFFFFF);
-        currentY += headerH + gap;
-
-        int animH_trans = (int) transformAnimH;
-        if (animH_trans > 0) {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH_trans);
-            
-            int iconW = 16;
-            ctx.batcher.icon(CalLightsIcons.ALL_DIRECTIONS, x + 10, currentY, 0xFFFFFFFF);
-            int startX = x + 10 + iconW + 4;
-            int colW = (w - 20 - iconW - 4 - 4) / 3;
-            
-            trackX.resize(startX, currentY, colW, elementH);
-            trackX.setValue((float) light.x);
-            trackX.render(ctx);
-
-            trackY.resize(startX + colW + 2, currentY, colW, elementH);
-            trackY.setValue((float) light.y);
-            trackY.render(ctx);
-
-            trackZ.resize(startX + (colW + 2) * 2, currentY, colW, elementH);
-            trackZ.setValue((float) light.z);
-            trackZ.render(ctx);
-
-            int drawY = currentY + elementH + gap;
-            boolean hoverPlaceHere = ctx.mouseX >= x + 10 && ctx.mouseX < x + w - 10 && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-            int btnBg = hoverPlaceHere ? 0xFF2A2A35 : 0xFF1C1C22;
-            ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + elementH, btnBg);
-            ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + elementH, hoverPlaceHere ? 0xFFFFAA00 : 0xFF2D2D38, 1);
-            int textW = MinecraftClient.getInstance().textRenderer.getWidth(CALKeys.PROP_PLACE_HERE.get());
-            ctx.batcher.text(CALKeys.PROP_PLACE_HERE.get(), x + 10 + (w - 20 - textW) / 2, drawY + 4, 0xFFFFFFFF);
-
-            ctx.batcher.unclip();
-            currentY += animH_trans;
-        }
-
-        // ==========================================
-        // 2. LUZ (LIGHT ADJUSTMENTS)
-        // ==========================================
-        boolean hoverLight = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-        int lightBg = hoverLight ? 0xFF4CAF50 : 0xFF388E3C;
-        ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, lightBg);
-        ctx.batcher.icon(lightExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.icon(CalLightsIcons.LIGHT, x + 28, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.text(CALKeys.LIGHT_SETTINGS.get(), x + 46, currentY + 5, 0xFFFFFFFF);
-        currentY += headerH + gap;
-
-        int animH_light = (int) lightAnimH;
-        if (animH_light > 0) {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH_light);
-
-            // Rename input bar
-            int inputH = 16;
-            int inputBg = nameFocused ? 0xFF0D0D11 : 0xFF1A1A22;
-            ctx.batcher.box(x + 10, currentY, x + w - 10, currentY + inputH, inputBg);
-            ctx.batcher.outline(x + 10, currentY, x + w - 10, currentY + inputH, nameFocused ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
-            
-            // Draw placeholder or actual name text
-            String nameText = (light.name == null) ? "" : light.name;
-            if (nameText.isEmpty() && !nameFocused) {
-                ctx.batcher.text(CALKeys.RENAME_PLACEHOLDER.get(), x + 16, currentY + 4, 0xFF666677);
-            } else {
-                ctx.batcher.text(nameText, x + 16, currentY + 4, 0xFFFFFFFF);
-                
-                // Draw separate blinking cursor box!
-                if (nameFocused && System.currentTimeMillis() / 500 % 2 == 0) {
-                    int subW = MinecraftClient.getInstance().textRenderer.getWidth(nameText.substring(0, renameCursorIdx));
-                    int cursorX = x + 16 + subW;
-                    int cursorY = currentY + 3;
-                    ctx.batcher.box(cursorX, cursorY, cursorX + 1, cursorY + 10, 0xFFFFFFFF);
-                }
-            }
-            
-            int drawY = currentY + inputH + gap;
-
-            // Type switching button row [ POINT ] [ SPOT ]
-            int btnW = (w - 22) / 2;
-            
-            // POINT Button
-            boolean hoverPoint = ctx.mouseX >= x + 10 && ctx.mouseX < x + 10 + btnW && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-            int pointBg = (!light.isSpot) ? 0xFF00796B : (hoverPoint ? 0xFF2A2A35 : 0xFF1C1C22);
-            int pointBorder = (!light.isSpot) ? 0xFF00F0FF : 0xFF2D2D38;
-            ctx.batcher.box(x + 10, drawY, x + 10 + btnW, drawY + elementH, pointBg);
-            ctx.batcher.outline(x + 10, drawY, x + 10 + btnW, drawY + elementH, pointBorder, 1);
-            int pTextW = MinecraftClient.getInstance().textRenderer.getWidth(CALKeys.TYPE_POINT.get());
-            ctx.batcher.text(CALKeys.TYPE_POINT.get(), x + 10 + (btnW - pTextW) / 2, drawY + 4, 0xFFFFFFFF);
-
-            // SPOT Button
-            boolean hoverSpot = ctx.mouseX >= x + 10 + btnW + 2 && ctx.mouseX < x + w - 10 && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-            int spotBg = (light.isSpot) ? 0xFF00796B : (hoverSpot ? 0xFF2A2A35 : 0xFF1C1C22);
-            int spotBorder = (light.isSpot) ? 0xFF00F0FF : 0xFF2D2D38;
-            ctx.batcher.box(x + 10 + btnW + 2, drawY, x + w - 10, drawY + elementH, spotBg);
-            ctx.batcher.outline(x + 10 + btnW + 2, drawY, x + w - 10, drawY + elementH, spotBorder, 1);
-            int sTextW = MinecraftClient.getInstance().textRenderer.getWidth(CALKeys.TYPE_SPOT.get());
-            ctx.batcher.text(CALKeys.TYPE_SPOT.get(), x + 10 + btnW + 2 + (btnW - sTextW) / 2, drawY + 4, 0xFFFFFFFF);
-
-            drawY += elementH + gap;
-
-            // Intensity Trackpad
-            trackIntensity.resize(x + 10, drawY, w - 20, elementH);
-            trackIntensity.setValue(light.intensity);
-            trackIntensity.render(ctx);
-            drawY += elementH + gap;
-
-            // Color Picker
-            colorPicker.resize(x + 10, drawY, w - 20, 110);
-            colorPicker.setColors(light.r, light.g, light.b);
-            colorPicker.render(ctx);
-
-            ctx.batcher.unclip();
-            currentY += animH_light;
-        }
-
-        // ==========================================
-        // 3. SPECIFIC ADJUSTMENTS (POINT OR SPOT DETAILS)
-        // ==========================================
-        boolean hoverSpec = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-        int specBg = hoverSpec ? 0xFFE65100 : 0xFFEF6C00;
-        ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, specBg);
-        ctx.batcher.icon(specificExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-        int lightCol = 0xFF000000 | ((int) (light.r * 255) << 16) | ((int) (light.g * 255) << 8) | (int) (light.b * 255);
-        ctx.batcher.icon(light.isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT, x + 28, currentY + 1, lightCol);
-        String specTitle = light.isSpot ? CALKeys.PANEL_SPOT_SETTINGS.get() : CALKeys.PANEL_POINT_SETTINGS.get();
-        ctx.batcher.text(specTitle, x + 46, currentY + 5, 0xFFFFFFFF);
-        currentY += headerH + gap;
-
-        int animH_spec = (int) specificAnimH;
-        if (animH_spec > 0) {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH_spec);
-
-            if (!light.isSpot) {
-                // Radius slider for POINT light
-                trackRadius.resize(x + 10, currentY, w - 20, elementH);
-                trackRadius.setValue(light.radius);
-                trackRadius.render(ctx);
-            } else {
-                int iconW = 16;
-                ctx.batcher.icon(CalLightsIcons.REFRESH, x + 10, currentY, 0xFFFFFFFF);
-                int startX = x + 10 + iconW + 4;
-                int colW = (w - 20 - iconW - 4 - 4) / 3;
-                
-                trackRX.resize(startX, currentY, colW, elementH);
-                trackRX.setValue(light.rx);
-                trackRX.render(ctx);
-
-                trackRY.resize(startX + colW + 2, currentY, colW, elementH);
-                trackRY.setValue(light.ry);
-                trackRY.render(ctx);
-
-                trackRZ.resize(startX + (colW + 2) * 2, currentY, colW, elementH);
-                trackRZ.setValue(light.rz);
-                trackRZ.render(ctx);
-
-                int drawY = currentY + elementH + gap;
-
-                // Cone Angle (outer)
-                trackAngle.resize(x + 10, drawY, w - 20, elementH);
-                trackAngle.setValue(light.angle);
-                trackAngle.render(ctx);
-                drawY += elementH + gap;
-
-                // Softness (penumbra width)
-                trackSoft.resize(x + 10, drawY, w - 20, elementH);
-                trackSoft.setValue(light.soft);
-                trackSoft.render(ctx);
-                drawY += elementH + gap;
-
-                // Distance (range)
-                trackDistance.resize(x + 10, drawY, w - 20, elementH);
-                trackDistance.setValue(light.distance);
-                trackDistance.render(ctx);
-                drawY += elementH + gap;
-
-                // Direction label: Direction: dx / dy / dz
-                String dirText = String.format(Locale.ROOT, CALKeys.PROP_DIRECTION.get(), fmt(light.dx), fmt(light.dy), fmt(light.dz));
-                ctx.batcher.text(dirText, x + 10, drawY + 4, 0xFF888888);
-                drawY += elementH + gap;
-
-                // "Aim Look" Button
-                boolean hoverAimLook = ctx.mouseX >= x + 10 && ctx.mouseX < x + w - 10 && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-                int btnBg = hoverAimLook ? 0xFF2A2A35 : 0xFF1C1C22;
-                ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + elementH, btnBg);
-                ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + elementH, hoverAimLook ? 0xFFFFAA00 : 0xFF2D2D38, 1);
-                int textW = MinecraftClient.getInstance().textRenderer.getWidth(CALKeys.PROP_AIM_LOOK.get());
-                ctx.batcher.text(CALKeys.PROP_AIM_LOOK.get(), x + 10 + (w - 20 - textW) / 2, drawY + 4, 0xFFFFFFFF);
-            }
-
-            ctx.batcher.unclip();
-            currentY += animH_spec;
-        }
-
-        // ==========================================
-        // 4. NIEBLA VOLUMETRICA (VOLUMETRIC FOG)
-        // ==========================================
-        boolean hoverFog = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-        int fogBg = hoverFog ? 0xFF6D1B7B : 0xFF4A148C;
-        ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, fogBg);
-        ctx.batcher.icon(fogExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.icon(CalLightsIcons.FADING, x + 28, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.text(CALKeys.PANEL_VOLUMETRIC_FOG.get(), x + 46, currentY + 5, 0xFFFFFFFF);
-        currentY += headerH + gap;
-
-        int animH_fog = (int) fogAnimH;
-        if (animH_fog > 0) {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH_fog);
-
-            // BBS-style Toggle Switch for Fog Enabled
-            fogSwitch.resize(x, currentY, w, elementH);
-            fogSwitch.render(ctx);
-            
-            int drawY = currentY + elementH + gap;
-
-            if (light.fogEnabled) {
-                // Beam Strength
-                trackBeamStrength.resize(x + 10, drawY, w - 20, elementH);
-                trackBeamStrength.setValue(light.beamStrength);
-                trackBeamStrength.render(ctx);
-                drawY += elementH + gap;
-
-                // VL Density
-                trackVlDensity.resize(x + 10, drawY, w - 20, elementH);
-                trackVlDensity.setValue(light.vlDensity);
-                trackVlDensity.render(ctx);
-                drawY += elementH + gap;
-
-                // Anisotropy
-                trackAnisotropy.resize(x + 10, drawY, w - 20, elementH);
-                trackAnisotropy.setValue(light.anisotropy);
-                trackAnisotropy.render(ctx);
-            }
-
-            ctx.batcher.unclip();
-            currentY += animH_fog;
-        }
-
-        // ==========================================
-        // 5. SOMBRAS (SHADOWS)
-        // ==========================================
-        boolean hoverShadow = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-        int shadowBg = hoverShadow ? 0xFF1A237E : 0xFF0D1260;
-        ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, shadowBg);
-        ctx.batcher.icon(shadowExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.icon(CalLightsIcons.FADING, x + 28, currentY + 1, 0xFF8888FF);
-        ctx.batcher.text(CALKeys.PANEL_SHADOWS.get(), x + 46, currentY + 5, 0xFFFFFFFF);
-        currentY += headerH + gap;
-
-        int animH_shadow = (int) shadowAnimH;
-        if (animH_shadow > 0) {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH_shadow);
-
-            // Toggle switch for Shadow Enabled
-            shadowSwitch.resize(x, currentY, w, elementH);
-            shadowSwitch.render(ctx);
-            
-            int drawY = currentY + elementH + gap;
-
-            if (light.shadowEnabled) {
-                // Bulb Size (shadow softness)
-                trackBulbSize.resize(x + 10, drawY, w - 20, elementH);
-                trackBulbSize.setValue(light.bulbSize);
-                trackBulbSize.render(ctx);
-            }
-
-            ctx.batcher.unclip();
-            currentY += animH_shadow;
-        }
-
-        // ==========================================
-        // 5.5. EXCLUSIONES (EXCLUSIONS)
-        // ==========================================
-        boolean hoverExcl = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-        int exclBg = hoverExcl ? 0xFF00796B : 0xFF004D40; // teal theme
-        ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, exclBg);
-        ctx.batcher.icon(exclusionsExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.icon(CalLightsIcons.INVISIBLE, x + 28, currentY + 1, 0xFFFFFFFF);
-        ctx.batcher.text(CALKeys.PANEL_EXCLUSIONS.get(), x + 46, currentY + 5, 0xFFFFFFFF);
-        currentY += headerH + gap;
-
-        int animH_excl = (int) exclusionsAnimH;
-        if (animH_excl > 0) {
-            ctx.batcher.clip(x + 2, currentY, w - 4, animH_excl);
-
-            entitiesOnlySwitch.resize(x, currentY, w, elementH);
-            entitiesOnlySwitch.render(ctx);
-            int drawY = currentY + elementH + gap;
-
-            blocksOnlySwitch.resize(x, drawY, w, elementH);
-            blocksOnlySwitch.render(ctx);
-
-            ctx.batcher.unclip();
-            currentY += animH_excl;
-        }
-
-        // ==========================================
-        // 7. GOBO (GOBO PROJECTION)
-        // ==========================================
-        if (light.isSpot) {
-            boolean hoverGobo = ctx.mouseX >= x + 8 && ctx.mouseX < x + w - 8 && ctx.mouseY >= currentY && ctx.mouseY < currentY + headerH;
-            int goboBg = hoverGobo ? 0xFF00796B : 0xFF004D40;
-            ctx.batcher.box(x + 8, currentY, x + w - 8, currentY + headerH, goboBg);
-            ctx.batcher.icon(goboExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + 12, currentY + 1, 0xFFFFFFFF);
-            ctx.batcher.icon(CalLightsIcons.IMAGE, x + 28, currentY + 1, 0xFFFFFFFF);
-            ctx.batcher.text(CALKeys.PANEL_GOBO.get(), x + 46, currentY + 5, 0xFFFFFFFF);
-            currentY += headerH + gap;
-
-            int animH_gobo = (int) goboAnimH;
-            if (animH_gobo > 0) {
-                ctx.batcher.clip(x + 2, currentY, w - 4, animH_gobo);
-
-                // 1. Gobo selection box / dropdown button
-                int drawY = currentY;
-                boolean hoverSelect = ctx.mouseX >= x + 10 && ctx.mouseX < x + w - 10 && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-                int selectBg = hoverSelect ? 0xFF2A2A35 : 0xFF1C1C22;
-                ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + elementH, selectBg);
-                ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + elementH, goboSelectorExpanded ? 0xFFFFAA00 : 0xFF2D2D38, 1);
-                
-                String labelText = CALKeys.PROP_GOBO_NAME.get() + ": " + light.goboName;
-                ctx.batcher.text(labelText, x + 16, drawY + 4, 0xFFFFFFFF);
-                
-                // Draw small arrow indicator on the right side of the select button
-                ctx.batcher.icon(goboSelectorExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + w - 24, drawY, 0xFFE0E0E0);
-                drawY += elementH + gap;
-
-                // 2. If dropdown is expanded, draw the list of gobos
-                if (goboSelectorExpanded) {
-                    List<String> names = new ArrayList<>();
-                    names.add("None");
-                    names.addAll(CookieArray.available());
-
-                    for (String name : names) {
-                        boolean hoverItem = ctx.mouseX >= x + 12 && ctx.mouseX < x + w - 12 && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-                        boolean isCurrent = name.equals(light.goboName);
-                        int itemBg = isCurrent ? 0xFF00796B : (hoverItem ? 0xFF2A2A30 : 0xFF15151B);
-                        ctx.batcher.box(x + 12, drawY, x + w - 12, drawY + elementH, itemBg);
-                        ctx.batcher.outline(x + 12, drawY, x + w - 12, drawY + elementH, isCurrent ? 0xFF00F0FF : 0xFF222228, 1);
-                        ctx.batcher.text(name, x + 18, drawY + 4, 0xFFFFFFFF);
-                        drawY += elementH + gap;
-                    }
-                }
-
-                // 3. Rotation Trackpad
-                trackGoboRotation.resize(x + 10, drawY, w - 20, elementH);
-                trackGoboRotation.setValue(light.goboRotation);
-                trackGoboRotation.render(ctx);
-                drawY += elementH + gap;
-
-                // 4. Cookie Scale Trackpad
-                trackCookieScale.resize(x + 10, drawY, w - 20, elementH);
-                trackCookieScale.setValue(light.cookieScale);
-                trackCookieScale.render(ctx);
-                drawY += elementH + gap;
-
-                // 5. Cookie Invert Switch
-                cookieInvertSwitch.resize(x, drawY, w, elementH);
-                cookieInvertSwitch.render(ctx);
-                drawY += elementH + gap;
-
-                // 6. Refresh Button
-                boolean hoverRefresh = ctx.mouseX >= x + 10 && ctx.mouseX < x + w - 10 && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-                int refBg = hoverRefresh ? 0xFF2A2A35 : 0xFF1C1C22;
-                ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + elementH, refBg);
-                ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + elementH, hoverRefresh ? 0xFFFFAA00 : 0xFF2D2D38, 1);
-                int refTextW = MinecraftClient.getInstance().textRenderer.getWidth(CALKeys.PROP_GOBO_REFRESH.get());
-                ctx.batcher.text(CALKeys.PROP_GOBO_REFRESH.get(), x + 10 + (w - 20 - refTextW) / 2, drawY + 4, 0xFFFFFFFF);
-                drawY += elementH + gap;
-
-                // 7. Folder Button
-                boolean hoverFolder = ctx.mouseX >= x + 10 && ctx.mouseX < x + w - 10 && ctx.mouseY >= drawY && ctx.mouseY < drawY + elementH;
-                int foldBg = hoverFolder ? 0xFF2A2A35 : 0xFF1C1C22;
-                ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + elementH, foldBg);
-                ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + elementH, hoverFolder ? 0xFFFFAA00 : 0xFF2D2D38, 1);
-                int foldTextW = MinecraftClient.getInstance().textRenderer.getWidth(CALKeys.PROP_GOBO_FOLDER.get());
-                ctx.batcher.text(CALKeys.PROP_GOBO_FOLDER.get(), x + 10 + (w - 20 - foldTextW) / 2, drawY + 4, 0xFFFFFFFF);
-                drawY += elementH + gap;
-
-                ctx.batcher.unclip();
-                currentY += animH_gobo;
-            }
-        }
-
-
-
-        // Restore standard drawing state at the very end
         ctx.batcher.unclip();
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int btn) {
-        // Adjust coordinate context for mouse clicking based on scrolling offset
-        int relativeMy = my - scrollY;
+    public boolean mouseClicked(int mx, int my, int btn)
+    {
+        int relativeMy = my - this.scrollY;
+        int currentY = this.y + 25;
+        int headerStep = InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
 
-        int currentY = y + 25;
-        int headerH = 18;
-        int elementH = 16;
-        int gap = 3;
-
-        // 6. Animation accordion toggle (now at the very top!)
-        if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-            animationExpanded = !animationExpanded;
+        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
+        {
+            this.animationExpanded = !this.animationExpanded;
             return true;
         }
-        currentY += headerH + gap;
-        if (animationExpanded) {
-            // Animation enabled toggle
-            if (animationSwitch.mouseClicked(mx, my, btn)) return true;
-        }
-        currentY += (int) animationAnimH;
 
-        // 1. Transform expanded toggle click
-        if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-            transformExpanded = !transformExpanded;
+        currentY += headerStep;
+
+        if (this.animationExpanded && this.animationSwitch.mouseClicked(mx, my, btn))
+        {
             return true;
         }
-        currentY += headerH + gap;
-        if (transformExpanded) {
-            if (trackX.mouseClicked(mx, my, btn) || 
-                trackY.mouseClicked(mx, my, btn) || 
-                trackZ.mouseClicked(mx, my, btn)) {
+
+        currentY += (int) this.animationAnimH;
+
+        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
+        {
+            this.transformExpanded = !this.transformExpanded;
+            return true;
+        }
+
+        currentY += headerStep;
+
+        if (this.transformExpanded && this.handleTransformClick(mx, my, relativeMy, btn, currentY, rowStep))
+        {
+            return true;
+        }
+
+        currentY += (int) this.transformAnimH;
+
+        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
+        {
+            this.lightExpanded = !this.lightExpanded;
+            return true;
+        }
+
+        currentY += headerStep;
+
+        if (this.lightExpanded && this.handleLightSectionClick(mx, my, relativeMy, btn, currentY, rowStep))
+        {
+            return true;
+        }
+
+        currentY += (int) this.lightAnimH;
+
+        if (this.spotDetailsSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w))
+        {
+            return true;
+        }
+
+        currentY += headerStep + (int) this.getExpectedSpotHeight();
+
+        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
+        {
+            this.fogExpanded = !this.fogExpanded;
+            return true;
+        }
+
+        currentY += headerStep;
+
+        if (this.fogExpanded)
+        {
+            if (this.fogSwitch.mouseClicked(mx, my, btn))
+            {
                 return true;
             }
-            int drawY = currentY + elementH + gap;
-            if (mx >= x + 10 && mx < x + w - 10 && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                MinecraftClient mc = MinecraftClient.getInstance();
-                if (mc.player != null) {
-                    CALUndoManager.pushState();
-                    light.x = (float) mc.player.getX();
-                    light.y = (float) mc.player.getEyeY();
-                    light.z = (float) mc.player.getZ();
-                    if (onUpdate != null) onUpdate.run();
-                }
-                return true;
-            }
-        }
-        currentY += (int) transformAnimH;
 
-        // 2. Light expanded toggle click
-        if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-            lightExpanded = !lightExpanded;
-            return true;
-        }
-        currentY += headerH + gap;
-        if (lightExpanded) {
-            // Name Input Click
-            int inputH = 16;
-            if (mx >= x + 10 && mx < x + w - 10 && relativeMy >= currentY && relativeMy < currentY + inputH) {
-                nameFocused = true;
-                if (light.name == null) light.name = "";
-                renameCursorIdx = light.name.length();
-                return true;
-            } else {
-                nameFocused = false;
-            }
-            int drawY = currentY + inputH + gap;
-
-            int btnW = (w - 22) / 2;
-
-            // POINT Button Click
-            if (mx >= x + 10 && mx < x + 10 + btnW && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                if (light.isSpot) {
-                    LightManager.INSTANCE.convertLightType(light.id, false);
-                }
-                return true;
-            }
-            // SPOT Button Click
-            if (mx >= x + 10 + btnW + 2 && mx < x + w - 10 && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                if (!light.isSpot) {
-                    LightManager.INSTANCE.convertLightType(light.id, true);
-                }
-                return true;
-            }
-            drawY += elementH + gap;
-
-            // Intensity Slider
-            if (trackIntensity.mouseClicked(mx, my, btn)) return true;
-            drawY += elementH + gap;
-
-            // Color Picker
-            if (colorPicker.mouseClicked(mx, my, btn)) return true;
-        }
-        currentY += (int) lightAnimH;
-
-        // 3. Specific properties expanded toggle click
-        if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-            specificExpanded = !specificExpanded;
-            return true;
-        }
-        currentY += headerH + gap;
-        if (specificExpanded) {
-            if (!light.isSpot) {
-                if (trackRadius.mouseClicked(mx, my, btn)) return true;
-            } else {
-                if (trackRX.mouseClicked(mx, my, btn) || 
-                    trackRY.mouseClicked(mx, my, btn) || 
-                    trackRZ.mouseClicked(mx, my, btn)) {
-                    return true;
-                }
-                int drawY = currentY + elementH + gap;
-
-                if (trackAngle.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                if (trackSoft.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                if (trackDistance.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                // Skip the non-interactive Direction text row
-                drawY += elementH + gap;
-
-                if (mx >= x + 10 && mx < x + w - 10 && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                    MinecraftClient mc = MinecraftClient.getInstance();
-                    if (mc.player != null) {
-                        CALUndoManager.pushState();
-                        Vec3d look = mc.player.getRotationVector();
-                        light.dx = (float) look.x;
-                        light.dy = (float) look.y;
-                        light.dz = (float) look.z;
-                        float len = (float) Math.sqrt(look.x * look.x + look.y * look.y + look.z * look.z);
-                        if (len > 0.0001f) {
-                            float ndx = (float) (look.x / len);
-                            float ndy = (float) (look.y / len);
-                            float ndz = (float) (look.z / len);
-                            light.rx = (float) Math.toDegrees(Math.asin(ndy));
-                            light.ry = (float) Math.toDegrees(Math.atan2(-ndx, -ndz));
-                            if (light.ry < 0) light.ry += 360.0f;
-                        } else {
-                            light.rx = -90f;
-                            light.ry = 0f;
-                        }
-                        light.rz = 0f;
-                        if (onUpdate != null) onUpdate.run();
-                    }
-                    return true;
-                }
-            }
-        }
-        currentY += (int) specificAnimH;
-
-        // 4. Volumetric fog expanded toggle click
-        if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-            fogExpanded = !fogExpanded;
-            return true;
-        }
-        currentY += headerH + gap;
-        if (fogExpanded) {
-            // Checkbox click
-            if (fogSwitch.mouseClicked(mx, my, btn)) return true;
-            int drawY = currentY + elementH + gap;
-
-            if (light.fogEnabled) {
-                if (trackBeamStrength.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                if (trackVlDensity.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                if (trackAnisotropy.mouseClicked(mx, my, btn)) return true;
-            }
-        }
-        currentY += (int) fogAnimH;
-
-        // 5. Shadow expanded toggle click
-        if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-            shadowExpanded = !shadowExpanded;
-            return true;
-        }
-        currentY += headerH + gap;
-        if (shadowExpanded) {
-            // Shadow enabled toggle click
-            if (shadowSwitch.mouseClicked(mx, my, btn)) return true;
-            int drawY = currentY + elementH + gap;
-
-            if (light.shadowEnabled) {
-                if (trackBulbSize.mouseClicked(mx, my, btn)) return true;
-            }
-        }
-        currentY += (int) shadowAnimH;
-
-        // 5.5. Exclusiones expanded toggle click
-        if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-            exclusionsExpanded = !exclusionsExpanded;
-            return true;
-        }
-        currentY += headerH + gap;
-        if (exclusionsExpanded) {
-            if (entitiesOnlySwitch.mouseClicked(mx, my, btn) ||
-                blocksOnlySwitch.mouseClicked(mx, my, btn)) {
+            if (this.light.fogEnabled && (this.trackBeamStrength.mouseClicked(mx, my, btn)
+                || this.trackVlDensity.mouseClicked(mx, my, btn)
+                || this.trackAnisotropy.mouseClicked(mx, my, btn)))
+            {
                 return true;
             }
         }
-        currentY += (int) exclusionsAnimH;
 
-        // 7. Gobo expanded toggle click
-        if (light.isSpot) {
-            if (mx >= x + 8 && mx < x + w - 8 && relativeMy >= currentY && relativeMy < currentY + headerH) {
-                goboExpanded = !goboExpanded;
-                return true;
-            }
-            currentY += headerH + gap;
-            if (goboExpanded) {
-                int drawY = currentY;
+        currentY += (int) this.fogAnimH;
 
-                // Click select button
-                if (mx >= x + 10 && mx < x + w - 10 && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                    goboSelectorExpanded = !goboSelectorExpanded;
-                    return true;
-                }
-                drawY += elementH + gap;
-
-                // Click list items
-                if (goboSelectorExpanded) {
-                    List<String> names = new ArrayList<>();
-                    names.add("None");
-                    names.addAll(CookieArray.available());
-
-                    for (String name : names) {
-                        if (mx >= x + 12 && mx < x + w - 12 && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                            light.goboName = name;
-                            goboSelectorExpanded = false;
-                            if (onUpdate != null) onUpdate.run();
-                            return true;
-                        }
-                        drawY += elementH + gap;
-                    }
-                }
-
-                // Click rotation trackpad
-                if (trackGoboRotation.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                // Click cookie scale trackpad
-                if (trackCookieScale.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                // Click cookie invert switch
-                if (cookieInvertSwitch.mouseClicked(mx, my, btn)) return true;
-                drawY += elementH + gap;
-
-                // Click Refresh button
-                if (mx >= x + 10 && mx < x + w - 10 && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                    CookieArray.reload();
-                    if (onUpdate != null) onUpdate.run();
-                    return true;
-                }
-                drawY += elementH + gap;
-
-                // Click Folder button
-                if (mx >= x + 10 && mx < x + w - 10 && relativeMy >= drawY && relativeMy < drawY + elementH) {
-                    try {
-                        Path gobosDir = CookieArray.dir();
-                        if (!Files.exists(gobosDir)) {
-                            Files.createDirectories(gobosDir);
-                        }
-                        Util.getOperatingSystem().open(gobosDir.toFile());
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                    return true;
-                }
-                drawY += elementH + gap;
-            }
-            currentY += (int) goboAnimH;
+        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
+        {
+            this.shadowExpanded = !this.shadowExpanded;
+            return true;
         }
 
+        currentY += headerStep;
 
+        if (this.shadowExpanded)
+        {
+            if (this.shadowSwitch.mouseClicked(mx, my, btn))
+            {
+                return true;
+            }
+
+            if (this.light.shadowEnabled && this.trackBulbSize.mouseClicked(mx, my, btn))
+            {
+                return true;
+            }
+        }
+
+        currentY += (int) this.shadowAnimH;
+
+        if (InspectorUiHelper.isHeaderHit(mx, relativeMy, this.x, currentY, this.w))
+        {
+            this.exclusionsExpanded = !this.exclusionsExpanded;
+            return true;
+        }
+
+        currentY += headerStep;
+
+        if (this.exclusionsExpanded && (this.entitiesOnlySwitch.mouseClicked(mx, my, btn) || this.blocksOnlySwitch.mouseClicked(mx, my, btn)))
+        {
+            return true;
+        }
+
+        currentY += (int) this.exclusionsAnimH;
+        return this.goboSection.mouseClicked(mx, my, relativeMy, btn, this.x, currentY, this.w);
+    }
+
+    @Override
+    public boolean mouseReleased(int mx, int my, int btn)
+    {
+        return this.trackX.mouseReleased(mx, my, btn)
+            || this.trackY.mouseReleased(mx, my, btn)
+            || this.trackZ.mouseReleased(mx, my, btn)
+            || this.trackIntensity.mouseReleased(mx, my, btn)
+            || this.colorPicker.mouseReleased(mx, my, btn)
+            || this.trackBeamStrength.mouseReleased(mx, my, btn)
+            || this.trackVlDensity.mouseReleased(mx, my, btn)
+            || this.trackAnisotropy.mouseReleased(mx, my, btn)
+            || this.trackBulbSize.mouseReleased(mx, my, btn)
+            || this.spotDetailsSection.mouseReleased(mx, my, btn)
+            || this.goboSection.mouseReleased(mx, my, btn)
+            || this.animationPanel.mouseReleased(mx, my, btn);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
+    {
+        return this.trackX.mouseDragged(mx, my, btn, dx, dy)
+            || this.trackY.mouseDragged(mx, my, btn, dx, dy)
+            || this.trackZ.mouseDragged(mx, my, btn, dx, dy)
+            || this.trackIntensity.mouseDragged(mx, my, btn, dx, dy)
+            || this.colorPicker.mouseDragged(mx, my, btn, dx, dy)
+            || this.trackBeamStrength.mouseDragged(mx, my, btn, dx, dy)
+            || this.trackVlDensity.mouseDragged(mx, my, btn, dx, dy)
+            || this.trackAnisotropy.mouseDragged(mx, my, btn, dx, dy)
+            || this.trackBulbSize.mouseDragged(mx, my, btn, dx, dy)
+            || this.spotDetailsSection.mouseDragged(mx, my, btn, dx, dy)
+            || this.goboSection.mouseDragged(mx, my, btn, dx, dy)
+            || this.animationPanel.mouseDragged(mx, my, btn, dx, dy);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int action)
+    {
+        if (this.nameFocused)
+        {
+            if (key == GLFW.GLFW_KEY_LEFT && this.renameCursorIdx > 0)
+            {
+                this.renameCursorIdx--;
+            }
+            else if (key == GLFW.GLFW_KEY_RIGHT && this.renameCursorIdx < this.light.name.length())
+            {
+                this.renameCursorIdx++;
+            }
+            else if (key == GLFW.GLFW_KEY_BACKSPACE && this.renameCursorIdx > 0)
+            {
+                this.light.name = this.light.name.substring(0, this.renameCursorIdx - 1) + this.light.name.substring(this.renameCursorIdx);
+                this.renameCursorIdx--;
+            }
+            else if (key == GLFW.GLFW_KEY_DELETE && this.renameCursorIdx < this.light.name.length())
+            {
+                this.light.name = this.light.name.substring(0, this.renameCursorIdx) + this.light.name.substring(this.renameCursorIdx + 1);
+            }
+            else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_ESCAPE)
+            {
+                this.nameFocused = false;
+            }
+
+            return true;
+        }
+
+        if (CLUITrackpad.activeEditingTrackpad != null && CLUITrackpad.activeEditingTrackpad.handleKeyPressed(key, scan, action))
+        {
+            return true;
+        }
+
+        return this.lightExpanded && this.colorPicker != null && this.colorPicker.keyPressed(key, scan, action);
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers)
+    {
+        if (this.nameFocused)
+        {
+            if (chr >= 32 && chr < 127)
+            {
+                if (this.light.name == null)
+                {
+                    this.light.name = "";
+                }
+
+                this.light.name = this.light.name.substring(0, this.renameCursorIdx) + chr + this.light.name.substring(this.renameCursorIdx);
+                this.renameCursorIdx++;
+            }
+
+            return true;
+        }
+
+        if (CLUITrackpad.activeEditingTrackpad != null && CLUITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers))
+        {
+            return true;
+        }
+
+        return this.lightExpanded && this.colorPicker != null && this.colorPicker.charTyped(chr, modifiers);
+    }
+
+    private int renderAnimationSection(CLUIContext ctx, int currentY)
+    {
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.animationExpanded, null, 0xFFFFFFFF, "🎬 " + CALKeys.ANIMATIONS.get(), 0xFFE65100, 0xFFFF6F00);
+        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+
+        int animH = (int) this.animationAnimH;
+
+        if (animH > 0)
+        {
+            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
+            this.animationSwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
+            this.animationSwitch.render(ctx);
+            ctx.batcher.unclip();
+            currentY += animH;
+        }
+
+        return currentY;
+    }
+
+    private int renderTransformSection(CLUIContext ctx, int currentY, int rowStep)
+    {
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.transformExpanded, CalLightsIcons.MOVE_TO, 0xFFFFFFFF, CALKeys.TRANSFORM.get(), 0xFF1976D2, 0xFF2196F3);
+        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+
+        int animH = (int) this.transformAnimH;
+
+        if (animH > 0)
+        {
+            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
+            ctx.batcher.icon(CalLightsIcons.ALL_DIRECTIONS, this.x + 10, currentY, 0xFFFFFFFF);
+
+            int startX = this.x + 30;
+            int colW = (this.w - 44) / 3;
+
+            this.trackX.resize(startX, currentY, colW, InspectorUiHelper.ELEMENT_H);
+            this.trackX.setValue((float) this.light.x);
+            this.trackX.render(ctx);
+
+            this.trackY.resize(startX + colW + 2, currentY, colW, InspectorUiHelper.ELEMENT_H);
+            this.trackY.setValue((float) this.light.y);
+            this.trackY.render(ctx);
+
+            this.trackZ.resize(startX + (colW + 2) * 2, currentY, colW, InspectorUiHelper.ELEMENT_H);
+            this.trackZ.setValue((float) this.light.z);
+            this.trackZ.render(ctx);
+
+            InspectorUiHelper.drawCenteredButton(ctx, this.x, currentY + rowStep, this.w, CALKeys.PROP_PLACE_HERE.get());
+            ctx.batcher.unclip();
+            currentY += animH;
+        }
+
+        return currentY;
+    }
+
+    private int renderLightSection(CLUIContext ctx, int currentY, int rowStep)
+    {
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.lightExpanded, CalLightsIcons.LIGHT, 0xFFFFFFFF, CALKeys.LIGHT_SETTINGS.get(), 0xFF388E3C, 0xFF4CAF50);
+        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+
+        int animH = (int) this.lightAnimH;
+
+        if (animH > 0)
+        {
+            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
+            this.renderNameInput(ctx, currentY);
+
+            int drawY = currentY + rowStep;
+
+            this.renderTypeSwitchButtons(ctx, drawY);
+            drawY += rowStep;
+
+            this.trackIntensity.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
+            this.trackIntensity.setValue(this.light.intensity);
+            this.trackIntensity.render(ctx);
+            drawY += rowStep;
+
+            this.colorPicker.resize(this.x + 10, drawY, this.w - 20, 110);
+            this.colorPicker.setColors(this.light.r, this.light.g, this.light.b);
+            this.colorPicker.render(ctx);
+
+            ctx.batcher.unclip();
+            currentY += animH;
+        }
+
+        return currentY;
+    }
+
+    private void renderNameInput(CLUIContext ctx, int yPos)
+    {
+        ctx.batcher.box(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, this.nameFocused ? 0xFF0D0D11 : 0xFF1A1A22);
+        ctx.batcher.outline(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, this.nameFocused ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
+
+        String nameText = this.light.name == null ? "" : this.light.name;
+
+        if (nameText.isEmpty() && !this.nameFocused)
+        {
+            ctx.batcher.text(CALKeys.RENAME_PLACEHOLDER.get(), this.x + 16, yPos + 4, 0xFF666677);
+        }
+        else
+        {
+            ctx.batcher.text(nameText, this.x + 16, yPos + 4, 0xFFFFFFFF);
+
+            if (this.nameFocused && System.currentTimeMillis() / 500L % 2L == 0L)
+            {
+                int safeIdx = Math.min(this.renameCursorIdx, nameText.length());
+                int cursorX = this.x + 16 + MinecraftClient.getInstance().textRenderer.getWidth(nameText.substring(0, safeIdx));
+
+                ctx.batcher.box(cursorX, yPos + 3, cursorX + 1, yPos + 13, 0xFFFFFFFF);
+            }
+        }
+    }
+
+    private void renderTypeSwitchButtons(CLUIContext ctx, int drawY)
+    {
+        int btnW = (this.w - 22) / 2;
+
+        this.renderTypeButton(ctx, this.x + 10, drawY, btnW, CALKeys.TYPE_POINT.get(), !this.light.isSpot);
+        this.renderTypeButton(ctx, this.x + 10 + btnW + 2, drawY, btnW, CALKeys.TYPE_SPOT.get(), this.light.isSpot);
+    }
+
+    private void renderTypeButton(CLUIContext ctx, int btnX, int btnY, int btnW, String label, boolean active)
+    {
+        boolean hover = ctx.mouseX >= btnX && ctx.mouseX < btnX + btnW && ctx.mouseY >= btnY && ctx.mouseY < btnY + InspectorUiHelper.ELEMENT_H;
+        int bg = active ? 0xFF00796B : (hover ? 0xFF2A2A35 : 0xFF1C1C22);
+        int border = active ? 0xFF00F0FF : 0xFF2D2D38;
+        int textW = MinecraftClient.getInstance().textRenderer.getWidth(label);
+
+        ctx.batcher.box(btnX, btnY, btnX + btnW, btnY + InspectorUiHelper.ELEMENT_H, bg);
+        ctx.batcher.outline(btnX, btnY, btnX + btnW, btnY + InspectorUiHelper.ELEMENT_H, border, 1);
+        ctx.batcher.text(label, btnX + (btnW - textW) / 2, btnY + 4, 0xFFFFFFFF);
+    }
+
+    private int renderFogSection(CLUIContext ctx, int currentY, int rowStep)
+    {
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.fogExpanded, CalLightsIcons.FADING, 0xFFFFFFFF, CALKeys.PANEL_VOLUMETRIC_FOG.get(), 0xFF4A148C, 0xFF6D1B7B);
+        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+
+        int animH = (int) this.fogAnimH;
+
+        if (animH > 0)
+        {
+            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
+            this.fogSwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
+            this.fogSwitch.render(ctx);
+
+            if (this.light.fogEnabled)
+            {
+                int drawY = currentY + rowStep;
+
+                this.trackBeamStrength.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
+                this.trackBeamStrength.setValue(this.light.beamStrength);
+                this.trackBeamStrength.render(ctx);
+                drawY += rowStep;
+
+                this.trackVlDensity.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
+                this.trackVlDensity.setValue(this.light.vlDensity);
+                this.trackVlDensity.render(ctx);
+                drawY += rowStep;
+
+                this.trackAnisotropy.resize(this.x + 10, drawY, this.w - 20, InspectorUiHelper.ELEMENT_H);
+                this.trackAnisotropy.setValue(this.light.anisotropy);
+                this.trackAnisotropy.render(ctx);
+            }
+
+            ctx.batcher.unclip();
+            currentY += animH;
+        }
+
+        return currentY;
+    }
+
+    private int renderShadowSection(CLUIContext ctx, int currentY, int rowStep)
+    {
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.shadowExpanded, CalLightsIcons.FADING, 0xFF8888FF, CALKeys.PANEL_SHADOWS.get(), 0xFF0D1260, 0xFF1A237E);
+        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+
+        int animH = (int) this.shadowAnimH;
+
+        if (animH > 0)
+        {
+            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
+            this.shadowSwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
+            this.shadowSwitch.render(ctx);
+
+            if (this.light.shadowEnabled)
+            {
+                this.trackBulbSize.resize(this.x + 10, currentY + rowStep, this.w - 20, InspectorUiHelper.ELEMENT_H);
+                this.trackBulbSize.setValue(this.light.bulbSize);
+                this.trackBulbSize.render(ctx);
+            }
+
+            ctx.batcher.unclip();
+            currentY += animH;
+        }
+
+        return currentY;
+    }
+
+    private int renderExclusionsSection(CLUIContext ctx, int currentY, int rowStep)
+    {
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.exclusionsExpanded, CalLightsIcons.INVISIBLE, 0xFFFFFFFF, CALKeys.PANEL_EXCLUSIONS.get(), 0xFF004D40, 0xFF00796B);
+        currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
+
+        int animH = (int) this.exclusionsAnimH;
+
+        if (animH > 0)
+        {
+            ctx.batcher.clip(this.x + 2, currentY, this.w - 4, animH);
+            this.entitiesOnlySwitch.resize(this.x, currentY, this.w, InspectorUiHelper.ELEMENT_H);
+            this.entitiesOnlySwitch.render(ctx);
+            this.blocksOnlySwitch.resize(this.x, currentY + rowStep, this.w, InspectorUiHelper.ELEMENT_H);
+            this.blocksOnlySwitch.render(ctx);
+            ctx.batcher.unclip();
+            currentY += animH;
+        }
+
+        return currentY;
+    }
+
+    private boolean handleTransformClick(int mx, int my, int relativeMy, int btn, int currentY, int rowStep)
+    {
+        if (this.trackX.mouseClicked(mx, my, btn) || this.trackY.mouseClicked(mx, my, btn) || this.trackZ.mouseClicked(mx, my, btn))
+        {
+            return true;
+        }
+
+        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, this.x, currentY + rowStep, this.w))
+        {
+            MinecraftClient mc = MinecraftClient.getInstance();
+
+            if (mc.player != null)
+            {
+                CALUndoManager.pushState();
+                this.light.x = (float) mc.player.getX();
+                this.light.y = (float) mc.player.getEyeY();
+                this.light.z = (float) mc.player.getZ();
+                this.notifyUpdate();
+            }
+
+            return true;
+        }
 
         return false;
     }
 
-    @Override
-    public boolean mouseReleased(int mx, int my, int btn) {
-        return trackX.mouseReleased(mx, my, btn) ||
-               trackY.mouseReleased(mx, my, btn) ||
-               trackZ.mouseReleased(mx, my, btn) ||
-               trackRX.mouseReleased(mx, my, btn) ||
-               trackRY.mouseReleased(mx, my, btn) ||
-               trackRZ.mouseReleased(mx, my, btn) ||
-               trackIntensity.mouseReleased(mx, my, btn) ||
-               colorPicker.mouseReleased(mx, my, btn) ||
-               trackRadius.mouseReleased(mx, my, btn) ||
-               trackAngle.mouseReleased(mx, my, btn) ||
-               trackSoft.mouseReleased(mx, my, btn) ||
-               trackDistance.mouseReleased(mx, my, btn) ||
-               trackBeamStrength.mouseReleased(mx, my, btn) ||
-               trackVlDensity.mouseReleased(mx, my, btn) ||
-               trackAnisotropy.mouseReleased(mx, my, btn) ||
-               trackBulbSize.mouseReleased(mx, my, btn) ||
-               trackGoboRotation.mouseReleased(mx, my, btn) ||
-               trackCookieScale.mouseReleased(mx, my, btn) ||
-               animationPanel.mouseReleased(mx, my, btn);
-    }
+    private boolean handleLightSectionClick(int mx, int my, int relativeMy, int btn, int currentY, int rowStep)
+    {
+        if (InspectorUiHelper.isRowButtonHit(mx, relativeMy, this.x, currentY, this.w))
+        {
+            this.nameFocused = true;
 
-    @Override
-    public boolean mouseDragged(double mx, double my, int btn, double dx, double dy) {
-        return trackX.mouseDragged(mx, my, btn, dx, dy) ||
-               trackY.mouseDragged(mx, my, btn, dx, dy) ||
-               trackZ.mouseDragged(mx, my, btn, dx, dy) ||
-               trackRX.mouseDragged(mx, my, btn, dx, dy) ||
-               trackRY.mouseDragged(mx, my, btn, dx, dy) ||
-               trackRZ.mouseDragged(mx, my, btn, dx, dy) ||
-               trackIntensity.mouseDragged(mx, my, btn, dx, dy) ||
-               colorPicker.mouseDragged(mx, my, btn, dx, dy) ||
-               trackRadius.mouseDragged(mx, my, btn, dx, dy) ||
-               trackAngle.mouseDragged(mx, my, btn, dx, dy) ||
-               trackSoft.mouseDragged(mx, my, btn, dx, dy) ||
-               trackDistance.mouseDragged(mx, my, btn, dx, dy) ||
-               trackBeamStrength.mouseDragged(mx, my, btn, dx, dy) ||
-               trackVlDensity.mouseDragged(mx, my, btn, dx, dy) ||
-               trackAnisotropy.mouseDragged(mx, my, btn, dx, dy) ||
-               trackBulbSize.mouseDragged(mx, my, btn, dx, dy) ||
-               trackGoboRotation.mouseDragged(mx, my, btn, dx, dy) ||
-               trackCookieScale.mouseDragged(mx, my, btn, dx, dy) ||
-               animationPanel.mouseDragged(mx, my, btn, dx, dy);
-    }
-
-    @Override
-    public boolean keyPressed(int key, int scan, int action) {
-        if (nameFocused) {
-            if (key == GLFW.GLFW_KEY_LEFT) {
-                if (renameCursorIdx > 0) renameCursorIdx--;
-                return true;
-            } else if (key == GLFW.GLFW_KEY_RIGHT) {
-                if (renameCursorIdx < light.name.length()) renameCursorIdx++;
-                return true;
-            } else if (key == GLFW.GLFW_KEY_BACKSPACE) {
-                if (renameCursorIdx > 0) {
-                    light.name = light.name.substring(0, renameCursorIdx - 1) + light.name.substring(renameCursorIdx);
-                    renameCursorIdx--;
-                }
-                return true;
-            } else if (key == GLFW.GLFW_KEY_DELETE) {
-                if (renameCursorIdx < light.name.length()) {
-                    light.name = light.name.substring(0, renameCursorIdx) + light.name.substring(renameCursorIdx + 1);
-                }
-                return true;
-            } else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_ESCAPE) {
-                nameFocused = false;
-                return true;
+            if (this.light.name == null)
+            {
+                this.light.name = "";
             }
+
+            this.renameCursorIdx = this.light.name.length();
             return true;
         }
-        if (CLUITrackpad.activeEditingTrackpad != null) {
-            if (CLUITrackpad.activeEditingTrackpad.handleKeyPressed(key, scan, action)) {
-                return true;
+
+        this.nameFocused = false;
+
+        int drawY = currentY + rowStep;
+        int btnW = (this.w - 22) / 2;
+
+        if (mx >= this.x + 10 && mx < this.x + 10 + btnW && relativeMy >= drawY && relativeMy < drawY + InspectorUiHelper.ELEMENT_H)
+        {
+            if (this.light.isSpot)
+            {
+                LightManager.INSTANCE.convertLightType(this.light.id, false);
             }
-        }
-        if (lightExpanded && colorPicker != null && colorPicker.keyPressed(key, scan, action)) {
+
             return true;
         }
-        return false;
-    }
 
-    @Override
-    public boolean charTyped(char chr, int modifiers) {
-        if (nameFocused) {
-            if (chr >= 32 && chr < 127) {
-                if (light.name == null) light.name = "";
-                light.name = light.name.substring(0, renameCursorIdx) + chr + light.name.substring(renameCursorIdx);
-                renameCursorIdx++;
+        if (mx >= this.x + 10 + btnW + 2 && mx < this.x + this.w - 10 && relativeMy >= drawY && relativeMy < drawY + InspectorUiHelper.ELEMENT_H)
+        {
+            if (!this.light.isSpot)
+            {
+                LightManager.INSTANCE.convertLightType(this.light.id, true);
             }
+
             return true;
         }
-        if (CLUITrackpad.activeEditingTrackpad != null) {
-            if (CLUITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers)) {
-                return true;
-            }
+
+        return this.trackIntensity.mouseClicked(mx, my, btn) || this.colorPicker.mouseClicked(mx, my, btn);
+    }
+
+    private float getExpectedSpotHeight()
+    {
+        /* Keep click hit-testing aligned with rendered SpotDetailsInspectorSection animated height */
+        int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
+
+        return this.light.isSpot ? rowStep * 6 : rowStep;
+    }
+
+    private void notifyUpdate()
+    {
+        if (this.onUpdate != null)
+        {
+            this.onUpdate.run();
         }
-        if (lightExpanded && colorPicker != null && colorPicker.charTyped(chr, modifiers)) {
-            return true;
-        }
-        return false;
-    }
-
-    private int interpolateColor(int c1, int c2, float t) {
-        int a1 = (c1 >> 24) & 0xFF;
-        int r1 = (c1 >> 16) & 0xFF;
-        int g1 = (c1 >> 8) & 0xFF;
-        int b1 = c1 & 0xFF;
-
-        int a2 = (c2 >> 24) & 0xFF;
-        int r2 = (c2 >> 16) & 0xFF;
-        int g2 = (c2 >> 8) & 0xFF;
-        int b2 = c2 & 0xFF;
-
-        int a = (int) (a1 + (a2 - a1) * t);
-        int r = (int) (r1 + (r2 - r1) * t);
-        int g = (int) (g1 + (g2 - g1) * t);
-        int b = (int) (b1 + (b2 - b1) * t);
-
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    // Convert RX, RY, RZ in degrees to (dx, dy, dz) vector by rotating (0, 0, -1)
-    private static float[] getDirFromRotXYZ(float rx, float ry, float rz) {
-        float radX = (float) Math.toRadians(rx);
-        float radY = (float) Math.toRadians(ry);
-        float radZ = (float) Math.toRadians(rz);
-
-        float x = 0f;
-        float y = 0f;
-        float z = -1f;
-
-        // 1. Rotate around X axis (radX)
-        float cosX = (float) Math.cos(radX);
-        float sinX = (float) Math.sin(radX);
-        float y1 = y * cosX - z * sinX;
-        float z1 = y * sinX + z * cosX;
-        float x1 = x;
-
-        // 2. Rotate around Y axis (radY)
-        float cosY = (float) Math.cos(radY);
-        float sinY = (float) Math.sin(radY);
-        float x2 = x1 * cosY + z1 * sinY;
-        float y2 = y1;
-        float z2 = -x1 * sinY + z1 * cosY;
-
-        // 3. Rotate around Z axis (radZ)
-        float cosZ = (float) Math.cos(radZ);
-        float sinZ = (float) Math.sin(radZ);
-        float x3 = x2 * cosZ - y2 * sinZ;
-        float y3 = x2 * sinZ + y2 * cosZ;
-        float z3 = z2;
-
-        return new float[] { x3, y3, z3 };
-    }
-
-    private static String fmt(float v) {
-        return String.format(Locale.ROOT, "%.2f", v);
     }
 }

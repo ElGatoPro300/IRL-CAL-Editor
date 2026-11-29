@@ -6,13 +6,14 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.util.Util;
 
+import net.irisshaders.iris.Iris;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
-
-import net.irisshaders.iris.Iris;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class CALPatcherHost implements PatcherHost {
     private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Editor Patcher");

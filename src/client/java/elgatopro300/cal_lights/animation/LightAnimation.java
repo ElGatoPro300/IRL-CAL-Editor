@@ -1,7 +1,6 @@
 package elgatopro300.cal_lights.animation;
 
 import elgatopro300.cal_lights.manager.LightInstance;
-import elgatopro300.cal_lights.manager.LightManager;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -5,7 +5,6 @@ import elgatopro300.cal_lights.ui.CLUIContext;
 import elgatopro300.cal_lights.ui.CLUIElement;
 import elgatopro300.cal_lights.ui.CalSettings;
 import elgatopro300.cal_lights.ui.IKey;
-import elgatopro300.cal_lights.ui.panels.AnimationEditorPanel;
 
 import net.minecraft.client.MinecraftClient;
 
@@ -187,7 +186,9 @@ public class CLUITrackpad extends CLUIElement {
             if (activeEditingTrackpad == this) {
                 valStr = editBuffer;
             } else {
-                if (label.isEmpty() && AnimationEditorPanel.isTicksMode()) {
+                boolean ticksMode = CalSettings.INSTANCE.durationMode == null || CalSettings.INSTANCE.durationMode.equals("ticks");
+
+                if (label.isEmpty() && ticksMode) {
                     valStr = String.format("%.0f", value);
                 } else {
                     valStr = String.format("%.2f", value);

@@ -1,6 +1,8 @@
 {
-  "category.cal": "IRL CAL Editor",
-  "key.cal.editor": "Abrir Editor de Luces",
-  "key.cal.create_light": "Crear Luz Aleatoria",
-  "bbs.form.cal_light": "CAL Lights"
+    "bbs.form.cal_light": "CAL Lights",
+    "category.cal": "IRL CAL Editor",
+    "key.cal.create_light": "Crear Luz Aleatoria",
+    "key.cal.editor": "Abrir Editor de Luces",
+    "message.cal.created_point": "Luz puntual creada: %s",
+    "message.cal.created_spot": "Luz focal creada: %s"
 }

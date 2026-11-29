@@ -5,13 +5,11 @@ import elgatopro300.cal_lights.light.cookie.CookieArray;
 import elgatopro300.cal_lights.manager.LightInstance;
 import elgatopro300.cal_lights.manager.LightManager;
 
-import org.qualet.irl.light.FramePipeline;
 import org.qualet.irl.light.LightBuffer;
 import org.qualet.irl.light.LightMath;
 import org.qualet.irl.light.LightRegistry;
 import org.qualet.irl.light.VlGlobalsBuffer;
 import org.qualet.irl.light.shadow.PointDepthAtlas;
-import org.qualet.irl.light.shadow.ShadowBaker;
 
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Vec3d;

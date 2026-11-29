@@ -1,156 +1,185 @@
 package elgatopro300.cal_lights.manager;
 
 import elgatopro300.cal_lights.animation.LightAnimation;
+import elgatopro300.cal_lights.math.LightOrientationMath;
 
-public class LightInstance {
+/**
+ * Runtime representation of a point or spot light managed by the CAL editor.
+ */
+public class LightInstance
+{
     public final int id;
     public String name = "";
-    public boolean isSpot = false;
+    public boolean isSpot;
     public boolean visible = true;
-    
-    // Position
-    public double x, y, z;
-    
-    // Color (R, G, B floats 0-1)
-    public float r = 1f;
-    public float g = 1f;
-    public float b = 1f;
-    
-    // Intensity (0..20)
-    public float intensity = 1.0f;
-    
-    // Point light radius (0.1..64)
-    public float radius = 6.0f;
-    
-    // Spot light properties
-    public float dx = 0f;
-    public float dy = -1f;
-    public float dz = 0f; // pointing down by default
 
-    // Spot cone: angle = outer cone full angle in degrees (1..179),
-    //            soft  = penumbra width in degrees (0..60).
-    // innerAngle is derived: max(1, angle - soft).
-    // This matches the original IRL editor exactly.
-    public float angle = 35.0f;     // outer cone full angle (degrees)
-    public float soft  = 10.0f;     // penumbra/softness width (degrees)
-    public float distance = 12.0f;  // spot range in blocks (0.1..128)
+    public double x;
+    public double y;
+    public double z;
 
-    // Spot light rotations (X, Y, Z in degrees, convenience for editor UI)
-    public float rx = -90f;
-    public float ry = 0f;
-    public float rz = 0f;
+    public float r = 1F;
+    public float g = 1F;
+    public float b = 1F;
 
-    // Volumetric Fog properties
-    // These map to the IRL Core API as:
-    //   fogEnabled -> controls whether beamStrength is sent (beam or 0)
-    //   beamStrength -> bm parameter (0..5)
-    //   vlDensity -> dens parameter (0.005..0.5)
-    //   anisotropy -> aniso parameter (-0.95..0.95)
+    public float intensity = 1F;
+    public float radius = 6F;
+
+    public float dx;
+    public float dy = -1F;
+    public float dz;
+
+    /* Spot cone: angle = outer cone full angle (1..179 deg), soft = penumbra width (0..60 deg) */
+    public float angle = 35F;
+    public float soft = 10F;
+    public float distance = 12F;
+
+    public float rx = -90F;
+    public float ry;
+    public float rz;
+
     public boolean fogEnabled = true;
-    public float beamStrength = 1.0f;    // volumetric beam strength (0..5)
-    public float vlDensity = 0.05f;      // volumetric fog density (0.005..0.5)
-    public float anisotropy = 0.4f;      // volumetric scattering anisotropy (-0.95..0.95)
+    public float beamStrength = 1F;
+    public float vlDensity = 0.05F;
+    public float anisotropy = 0.4F;
 
-    // Shadow Mapping properties
-    public boolean shadowEnabled = false; // per-light shadow mapping switch
-    public float bulbSize = 0.0f;          // shadow softness / light source radius (0..2)
+    public boolean shadowEnabled;
+    public float bulbSize;
 
-    // Selective Lighting Filters
-    public boolean entitiesOnly = false;   // affect entities only (skip block lightmap)
-    public boolean blocksOnly   = false;   // affect blocks only (skip entity lighting)
+    public boolean entitiesOnly;
+    public boolean blocksOnly;
 
-    // Gobo / Cookie Texture Masking
-    public String goboName = "None";       // gobo asset identifier
-    public float goboRotation = 0.0f;     // gobo rotation angle in degrees
-    public float cookieScale = 1.0f;       // gobo texture UV scale
-    public boolean cookieInvert = false;   // invert gobo mask intensity
+    public String goboName = "None";
+    public float goboRotation;
+    public float cookieScale = 1F;
+    public boolean cookieInvert;
 
-    // Persist light across world saves
-    public boolean persistent = false;
-
-    // Tick counter for automatic disposal of non-persistent lights
+    public boolean persistent;
     public int counter = 2;
 
-    // Coordinates specialized for shaders (replays/model blocks)
-    public Double shaderX = null;
-    public Double shaderY = null;
-    public Double shaderZ = null;
-    public Float shaderDx = null;
-    public Float shaderDy = null;
-    public Float shaderDz = null;
+    public Double shaderX;
+    public Double shaderY;
+    public Double shaderZ;
+    public Float shaderDx;
+    public Float shaderDy;
+    public Float shaderDz;
 
-    public double getShaderX() { return shaderX != null ? shaderX : x; }
-    public double getShaderY() { return shaderY != null ? shaderY : y; }
-    public double getShaderZ() { return shaderZ != null ? shaderZ : z; }
-    public float getShaderDx() { return shaderDx != null ? shaderDx : dx; }
-    public float getShaderDy() { return shaderDy != null ? shaderDy : dy; }
-    public float getShaderDz() { return shaderDz != null ? shaderDz : dz; }
+    public LightAnimation animation;
 
-    /** Derived outer angle in degrees (= angle). */
-    public float getOuterAngleDeg() {
-        return angle;
-    }
-
-    /** Derived inner angle in degrees = max(1, angle - soft), clamped to <= angle. */
-    public float getInnerAngleDeg() {
-        float inner = Math.max(1f, angle - soft);
-        return Math.min(inner, angle);
-    }
-
-    /** Optional animation state. When non-null and enabled, overrides live values every tick. */
-    public LightAnimation animation = null;
-
-    public LightInstance(int id) {
+    public LightInstance(int id)
+    {
         this.id = id;
     }
 
-    public void mark() {
-        this.counter = 2; // stays alive for 2 ticks (prevents deletion on frame gaps)
+    public double getShaderX()
+    {
+        return this.shaderX != null ? this.shaderX : this.x;
     }
 
-    public void setPoint(double x, double y, double z, float r, float g, float b, float intensity, float radius) {
+    public double getShaderY()
+    {
+        return this.shaderY != null ? this.shaderY : this.y;
+    }
+
+    public double getShaderZ()
+    {
+        return this.shaderZ != null ? this.shaderZ : this.z;
+    }
+
+    public float getShaderDx()
+    {
+        return this.shaderDx != null ? this.shaderDx : this.dx;
+    }
+
+    public float getShaderDy()
+    {
+        return this.shaderDy != null ? this.shaderDy : this.dy;
+    }
+
+    public float getShaderDz()
+    {
+        return this.shaderDz != null ? this.shaderDz : this.dz;
+    }
+
+    /**
+     * Derived outer angle in degrees (= angle).
+     */
+    public float getOuterAngleDeg()
+    {
+        return this.angle;
+    }
+
+    /**
+     * Derived inner angle in degrees = max(1, angle - soft), clamped to <= angle.
+     */
+    public float getInnerAngleDeg()
+    {
+        float inner = Math.max(1F, this.angle - this.soft);
+
+        return Math.min(inner, this.angle);
+    }
+
+    public void mark()
+    {
+        /* Keeps non-persistent lights alive for 2 ticks to bridge frame gaps */
+        this.counter = 2;
+    }
+
+    public void setPoint(double x, double y, double z, float r, float g, float b, float intensity, float radius)
+    {
         this.isSpot = false;
-        this.x = x; this.y = y; this.z = z;
-        this.r = r; this.g = g; this.b = b;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.r = r;
+        this.g = g;
+        this.b = b;
         this.intensity = intensity;
         this.radius = radius;
-        this.shaderX = null;
-        this.shaderY = null;
-        this.shaderZ = null;
-        this.shaderDx = null;
-        this.shaderDy = null;
-        this.shaderDz = null;
+        this.clearShaderOverrides();
     }
 
-    public void setSpot(double x, double y, double z, float dx, float dy, float dz, float r, float g, float b, float intensity, float angle, float soft, float distance) {
+    public void setSpot(
+        double x,
+        double y,
+        double z,
+        float dx,
+        float dy,
+        float dz,
+        float r,
+        float g,
+        float b,
+        float intensity,
+        float angle,
+        float soft,
+        float distance
+    )
+    {
         this.isSpot = true;
-        this.x = x; this.y = y; this.z = z;
-        this.dx = dx; this.dy = dy; this.dz = dz;
-        this.r = r; this.g = g; this.b = b;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.dx = dx;
+        this.dy = dy;
+        this.dz = dz;
+        this.r = r;
+        this.g = g;
+        this.b = b;
         this.intensity = intensity;
         this.angle = angle;
         this.soft = soft;
         this.distance = distance;
+        this.clearShaderOverrides();
+
+        LightOrientationMath.updateEulerFromDirection(this, true, true, true);
+    }
+
+    private void clearShaderOverrides()
+    {
         this.shaderX = null;
         this.shaderY = null;
         this.shaderZ = null;
         this.shaderDx = null;
         this.shaderDy = null;
         this.shaderDz = null;
-
-        // Synchronize rotation Euler angles from the loaded direction vector
-        float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (len > 0.0001f) {
-            float ndx = dx / len;
-            float ndy = dy / len;
-            float ndz = dz / len;
-            this.rx = (float) Math.toDegrees(Math.asin(ndy));
-            this.ry = (float) Math.toDegrees(Math.atan2(-ndx, -ndz));
-            if (this.ry < 0) this.ry += 360.0f;
-        } else {
-            this.rx = -90f;
-            this.ry = 0f;
-        }
-        this.rz = 0f;
     }
 }
