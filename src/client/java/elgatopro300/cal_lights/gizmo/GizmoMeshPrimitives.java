@@ -173,7 +173,7 @@ public final class GizmoMeshPrimitives
     public void arc3D(
         BufferBuilder builder,
         MatrixStack stack,
-        LightGizmo.Axis axis,
+        GizmoAxis axis,
         float radius,
         float thickness,
         float r,
@@ -183,6 +183,29 @@ public final class GizmoMeshPrimitives
         float sweepDeg
     )
     {
+        this.arc3D(builder, stack, axis, radius, thickness, r, g, b, 1F, startDeg, sweepDeg, 64, 10, 0F);
+    }
+
+    /**
+     * Generates a 3D tubular torus arc with optional end tapering matching CML 3.0 {@code Draw.arc3D}.
+     */
+    public void arc3D(
+        BufferBuilder builder,
+        MatrixStack stack,
+        GizmoAxis axis,
+        float radius,
+        float thickness,
+        float r,
+        float g,
+        float b,
+        float a,
+        float startDeg,
+        float sweepDeg,
+        int maxSegU,
+        int maxSegV,
+        float taperDeg
+    )
+    {
         float absSweep = Math.abs(sweepDeg);
 
         if (absSweep < 0.01F || thickness <= 0F || radius <= 0F)
@@ -190,25 +213,24 @@ public final class GizmoMeshPrimitives
             return;
         }
 
-        int segU = Math.min(Math.max(12, Math.round(64F * absSweep / 360F)), this.scratchCosU.length - 1);
-        int segV = Math.min(10, this.scratchCosV.length - 1);
+        int segU = Math.min(Math.max(12, Math.round(maxSegU * absSweep / 360F)), this.scratchCosU.length - 1);
+        int segV = Math.min(maxSegV, this.scratchCosV.length - 1);
         double u0 = Math.toRadians(startDeg);
         double uStep = Math.toRadians(sweepDeg / (double) segU);
         double vStep = Math.PI * 2D / (double) segV;
 
         stack.push();
 
-        if (axis == LightGizmo.Axis.X)
+        if (axis == GizmoAxis.X)
         {
             stack.multiply(RotationAxis.POSITIVE_Z.rotation((float) (Math.PI / 2F)));
         }
-
-        if (axis == LightGizmo.Axis.Z)
+        else if (axis == GizmoAxis.Z)
         {
-            stack.multiply(RotationAxis.NEGATIVE_X.rotation((float) (Math.PI / 2F)));
+            stack.multiply(RotationAxis.POSITIVE_X.rotation((float) (Math.PI / 2F)));
         }
 
-        float tubeR = thickness * 0.5F;
+        float baseTubeR = thickness * 0.5F;
         Matrix4f mat = stack.peek().getPositionMatrix();
 
         for (int iv = 0; iv <= segV; iv++)
@@ -229,6 +251,10 @@ public final class GizmoMeshPrimitives
 
         for (int iu = 0; iu < segU; iu++)
         {
+            float degU1 = absSweep * iu / segU;
+            float degU2 = absSweep * (iu + 1) / segU;
+            float taper1 = taperFactor(degU1, absSweep, taperDeg);
+            float taper2 = taperFactor(degU2, absSweep, taperDeg);
             float cu1 = this.scratchCosU[iu];
             float su1 = this.scratchSinU[iu];
             float cu2 = this.scratchCosU[iu + 1];
@@ -236,31 +262,54 @@ public final class GizmoMeshPrimitives
 
             for (int iv = 0; iv < segV; iv++)
             {
-                float ring1 = radius + tubeR * this.scratchCosV[iv];
-                float ring2 = radius + tubeR * this.scratchCosV[iv + 1];
-                float y1 = tubeR * this.scratchSinV[iv];
-                float y2 = tubeR * this.scratchSinV[iv + 1];
+                float rT1 = baseTubeR * taper1;
+                float rT2 = baseTubeR * taper2;
+                float ring11 = radius + rT1 * this.scratchCosV[iv];
+                float ring12 = radius + rT1 * this.scratchCosV[iv + 1];
+                float ring21 = radius + rT2 * this.scratchCosV[iv];
+                float ring22 = radius + rT2 * this.scratchCosV[iv + 1];
+                float y11 = rT1 * this.scratchSinV[iv];
+                float y12 = rT1 * this.scratchSinV[iv + 1];
+                float y21 = rT2 * this.scratchSinV[iv];
+                float y22 = rT2 * this.scratchSinV[iv + 1];
 
-                float x11 = ring1 * cu1;
-                float z11 = ring1 * su1;
-                float x12 = ring2 * cu1;
-                float z12 = ring2 * su1;
-                float x21 = ring1 * cu2;
-                float z21 = ring1 * su2;
-                float x22 = ring2 * cu2;
-                float z22 = ring2 * su2;
+                float x11 = ring11 * cu1;
+                float z11 = ring11 * su1;
+                float x12 = ring12 * cu1;
+                float z12 = ring12 * su1;
+                float x21 = ring21 * cu2;
+                float z21 = ring21 * su2;
+                float x22 = ring22 * cu2;
+                float z22 = ring22 * su2;
 
-                builder.vertex(mat, x11, y1, z11).color(r, g, b, 1F);
-                builder.vertex(mat, x12, y2, z12).color(r, g, b, 1F);
-                builder.vertex(mat, x22, y2, z22).color(r, g, b, 1F);
+                builder.vertex(mat, x11, y11, z11).color(r, g, b, a);
+                builder.vertex(mat, x12, y12, z12).color(r, g, b, a);
+                builder.vertex(mat, x22, y22, z22).color(r, g, b, a);
 
-                builder.vertex(mat, x11, y1, z11).color(r, g, b, 1F);
-                builder.vertex(mat, x22, y2, z22).color(r, g, b, 1F);
-                builder.vertex(mat, x21, y1, z21).color(r, g, b, 1F);
+                builder.vertex(mat, x11, y11, z11).color(r, g, b, a);
+                builder.vertex(mat, x22, y22, z22).color(r, g, b, a);
+                builder.vertex(mat, x21, y21, z21).color(r, g, b, a);
             }
         }
 
         stack.pop();
+    }
+
+    private static float taperFactor(float distDeg, float totalDeg, float taperDeg)
+    {
+        if (taperDeg <= 0F || totalDeg >= 359.9F)
+        {
+            return 1F;
+        }
+
+        float edgeDist = Math.min(distDeg, totalDeg - distDeg);
+
+        if (edgeDist >= taperDeg)
+        {
+            return 1F;
+        }
+
+        return Math.max(0.05F, edgeDist / taperDeg);
     }
 
     public void fillBoxTo(

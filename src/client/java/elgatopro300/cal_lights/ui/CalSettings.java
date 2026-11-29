@@ -1,5 +1,7 @@
 package elgatopro300.cal_lights.ui;
 
+import elgatopro300.cal_lights.gizmo.GizmoSettingsSnapshot;
+
 import net.minecraft.client.MinecraftClient;
 
 import com.google.gson.Gson;
@@ -18,8 +20,23 @@ public class CalSettings {
     public int guiScale = 2;
     public boolean englishSelected = true; // false = Español, true = English
     public String language = "en_us";
-    public float gizmoSize = 10.0f; // default is 1.0f, ranges from 0.0f to 10.0f
-    public int gizmoMode = 3; // 0: TRANSLATE, 1: ROTATE, 2: SCALE, 3: COMBINED, 4: TOP
+    public float gizmoSize = 10.0F; // 10.0F -> 1.0F axesScale (0.0F..20.0F)
+    public int gizmoMode = 3; // 0: TRANSLATE, 1: SCALE, 2: ROTATE, 3: COMBINED, 4: TOP
+    public int gizmoSpace = 0; // 0: GLOBAL, 1: LOCAL
+    public float gizmoThickness = 1.0F;
+    public float gizmoOpacity = 1.0F;
+    public int gizmoStyle = 0; // 0: Style 1, 1: Style 2, 2: Style 3
+    public float gizmoPlaneSize = 2.0F;
+    public boolean gizmoKeepScreenSize = true;
+    public float gizmoKeepScreenSizeMin = 0.5F;
+    public boolean gizmoFlipAxes = true;
+    public boolean gizmoFullRotationRings = false;
+    public int gizmoTrackballScale = 1;
+    public boolean gizmoHideInactiveHandles = true;
+    public float gizmoHitbox = 1.0F;
+    public float gizmoGuideLength = 2.0F;
+    public float gizmoGuideThickness = 2.0F;
+    public float gizmoGuideOpacity = 0.35F;
     public boolean simplifyAnimations = false; // true = simple/no animation, false = premium visual slide transitions
     
     // Premium BBS-style Timeline preferences
@@ -42,6 +59,35 @@ public class CalSettings {
     public int keyInterpBack = GLFW.GLFW_KEY_B;
     public int keyInterpElastic = GLFW.GLFW_KEY_S;
     public int keyInterpBounce = GLFW.GLFW_KEY_O;
+
+    /**
+     * Creates an immutable Domain settings snapshot for the gizmo layout and math pipeline.
+     */
+    public GizmoSettingsSnapshot toGizmoSnapshot()
+    {
+        return new GizmoSettingsSnapshot(
+            Math.max(0.2F, this.gizmoSize / 10F),
+            this.gizmoThickness,
+            this.gizmoOpacity,
+            this.gizmoPlaneSize,
+            this.gizmoStyle,
+            this.gizmoTrackballScale,
+            this.gizmoHitbox,
+            this.gizmoKeepScreenSize,
+            this.gizmoKeepScreenSizeMin,
+            this.gizmoFlipAxes,
+            this.gizmoFullRotationRings,
+            this.gizmoHideInactiveHandles,
+            this.gizmoGuideLength,
+            this.gizmoGuideThickness,
+            this.gizmoGuideOpacity,
+            true,
+            true,
+            true,
+            true,
+            true
+        );
+    }
 
     private File getConfigFile() {
         return new File(MinecraftClient.getInstance().runDirectory, "config/cal_lights_settings.json");
@@ -71,6 +117,51 @@ public class CalSettings {
                 }
                 if (json.has("gizmoMode")) {
                     this.gizmoMode = json.get("gizmoMode").getAsInt();
+                }
+                if (json.has("gizmoSpace")) {
+                    this.gizmoSpace = json.get("gizmoSpace").getAsInt();
+                }
+                if (json.has("gizmoThickness")) {
+                    this.gizmoThickness = json.get("gizmoThickness").getAsFloat();
+                }
+                if (json.has("gizmoOpacity")) {
+                    this.gizmoOpacity = json.get("gizmoOpacity").getAsFloat();
+                }
+                if (json.has("gizmoStyle")) {
+                    this.gizmoStyle = json.get("gizmoStyle").getAsInt();
+                }
+                if (json.has("gizmoPlaneSize")) {
+                    this.gizmoPlaneSize = json.get("gizmoPlaneSize").getAsFloat();
+                }
+                if (json.has("gizmoKeepScreenSize")) {
+                    this.gizmoKeepScreenSize = json.get("gizmoKeepScreenSize").getAsBoolean();
+                }
+                if (json.has("gizmoKeepScreenSizeMin")) {
+                    this.gizmoKeepScreenSizeMin = json.get("gizmoKeepScreenSizeMin").getAsFloat();
+                }
+                if (json.has("gizmoFlipAxes")) {
+                    this.gizmoFlipAxes = json.get("gizmoFlipAxes").getAsBoolean();
+                }
+                if (json.has("gizmoFullRotationRings")) {
+                    this.gizmoFullRotationRings = json.get("gizmoFullRotationRings").getAsBoolean();
+                }
+                if (json.has("gizmoTrackballScale")) {
+                    this.gizmoTrackballScale = json.get("gizmoTrackballScale").getAsInt();
+                }
+                if (json.has("gizmoHideInactiveHandles")) {
+                    this.gizmoHideInactiveHandles = json.get("gizmoHideInactiveHandles").getAsBoolean();
+                }
+                if (json.has("gizmoHitbox")) {
+                    this.gizmoHitbox = json.get("gizmoHitbox").getAsFloat();
+                }
+                if (json.has("gizmoGuideLength")) {
+                    this.gizmoGuideLength = json.get("gizmoGuideLength").getAsFloat();
+                }
+                if (json.has("gizmoGuideThickness")) {
+                    this.gizmoGuideThickness = json.get("gizmoGuideThickness").getAsFloat();
+                }
+                if (json.has("gizmoGuideOpacity")) {
+                    this.gizmoGuideOpacity = json.get("gizmoGuideOpacity").getAsFloat();
                 }
                 if (json.has("durationMode")) {
                     this.durationMode = json.get("durationMode").getAsString();
@@ -111,6 +202,21 @@ public class CalSettings {
             json.addProperty("language", this.language);
             json.addProperty("gizmoSize", this.gizmoSize);
             json.addProperty("gizmoMode", this.gizmoMode);
+            json.addProperty("gizmoSpace", this.gizmoSpace);
+            json.addProperty("gizmoThickness", this.gizmoThickness);
+            json.addProperty("gizmoOpacity", this.gizmoOpacity);
+            json.addProperty("gizmoStyle", this.gizmoStyle);
+            json.addProperty("gizmoPlaneSize", this.gizmoPlaneSize);
+            json.addProperty("gizmoKeepScreenSize", this.gizmoKeepScreenSize);
+            json.addProperty("gizmoKeepScreenSizeMin", this.gizmoKeepScreenSizeMin);
+            json.addProperty("gizmoFlipAxes", this.gizmoFlipAxes);
+            json.addProperty("gizmoFullRotationRings", this.gizmoFullRotationRings);
+            json.addProperty("gizmoTrackballScale", this.gizmoTrackballScale);
+            json.addProperty("gizmoHideInactiveHandles", this.gizmoHideInactiveHandles);
+            json.addProperty("gizmoHitbox", this.gizmoHitbox);
+            json.addProperty("gizmoGuideLength", this.gizmoGuideLength);
+            json.addProperty("gizmoGuideThickness", this.gizmoGuideThickness);
+            json.addProperty("gizmoGuideOpacity", this.gizmoGuideOpacity);
             json.addProperty("durationMode", this.durationMode);
             json.addProperty("simplifyAnimations", this.simplifyAnimations);
             

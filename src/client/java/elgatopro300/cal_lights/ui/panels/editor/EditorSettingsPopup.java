@@ -7,6 +7,7 @@ import elgatopro300.cal_lights.ui.CALKeys;
 import elgatopro300.cal_lights.ui.CLUIContext;
 import elgatopro300.cal_lights.ui.CalSettings;
 import elgatopro300.cal_lights.ui.IKey;
+import elgatopro300.cal_lights.ui.elements.CLUITrackpad;
 import elgatopro300.cal_lights.ui.input.KeyNameHelper;
 import elgatopro300.cal_lights.ui.state.EditorSessionState;
 
@@ -43,6 +44,7 @@ public class EditorSettingsPopup
     private static final String[] LANG_LABELS = { "English", "Español", "Français", "Русский", "Português (BR)", "Português (PT)" };
 
     private final SettingsEngineTabs engineTabs = new SettingsEngineTabs();
+    private final SettingsGizmoTab gizmoTab = new SettingsGizmoTab();
 
     private boolean visible;
     private float popupScale;
@@ -80,6 +82,12 @@ public class EditorSettingsPopup
 
     public void open()
     {
+        this.visible = true;
+    }
+
+    public void openCategory(int category)
+    {
+        this.selectedCategory = category;
         this.visible = true;
     }
 
@@ -168,7 +176,7 @@ public class EditorSettingsPopup
         {
             int startCatY = pY + HEADER_H + 6;
 
-            for (int i = 0; i <= 7; i++)
+            for (int i = 0; i <= 8; i++)
             {
                 int catY = startCatY + i * 22;
 
@@ -207,6 +215,7 @@ public class EditorSettingsPopup
             return false;
         }
 
+        this.gizmoTab.mouseReleased(mx, my, btn);
         this.engineTabs.mouseReleased(this.selectedCategory, mx, my, btn);
         return true;
     }
@@ -223,8 +232,13 @@ public class EditorSettingsPopup
             int contentX = (screenW - MODAL_W) / 2 + SIDE_W + 10;
             float t = Math.max(0F, Math.min(1F, (float) (mx - contentX) / 160F));
 
-            CalSettings.INSTANCE.gizmoSize = t * 10F;
+            CalSettings.INSTANCE.gizmoSize = t * 20F;
             CalSettings.INSTANCE.save();
+            return true;
+        }
+
+        if (this.selectedCategory == 8 && this.gizmoTab.mouseDragged(mx, my, btn, dx, dy))
+        {
             return true;
         }
 
@@ -241,7 +255,12 @@ public class EditorSettingsPopup
 
         if (session.activeRebindingKeyIndex != -1)
         {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE)
+            if (CLUITrackpad.activeEditingTrackpad != null && CLUITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, 0, 0))
+        {
+            return true;
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE)
             {
                 session.activeRebindingKeyIndex = -1;
             }
@@ -251,6 +270,11 @@ public class EditorSettingsPopup
                 session.activeRebindingKeyIndex = -1;
             }
 
+            return true;
+        }
+
+        if (CLUITrackpad.activeEditingTrackpad != null && CLUITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, 0, 0))
+        {
             return true;
         }
 
@@ -291,7 +315,8 @@ public class EditorSettingsPopup
             CALKeys.SHADOWS.get(),
             CALKeys.VOLUMETRICS.get(),
             CALKeys.OUTLINE.get(),
-            CALKeys.AUTO_LIGHTS.get()
+            CALKeys.AUTO_LIGHTS.get(),
+            CALKeys.GIZMO_TAB.get()
         };
 
         for (int i = 0; i < categoryNames.length; i++)
@@ -320,6 +345,7 @@ public class EditorSettingsPopup
             case 1 -> this.renderInterfaceTab(ctx, contentX, pY);
             case 2 -> this.renderKeybindsTab(ctx, session, contentX, startY);
             case 3 -> this.renderPresetsTab(ctx, contentX, startY);
+            case 8 -> this.gizmoTab.render(ctx, contentX, startY);
             default -> this.engineTabs.renderTab(ctx, this.selectedCategory, contentX, startY);
         }
     }
@@ -372,7 +398,7 @@ public class EditorSettingsPopup
 
         int sliderY = sliderSectionY + 28;
         int trackW = 160;
-        float sliderT = Math.max(0F, Math.min(1F, CalSettings.INSTANCE.gizmoSize / 10F));
+        float sliderT = Math.max(0F, Math.min(1F, CalSettings.INSTANCE.gizmoSize / 20F));
         int handleX = contentX + (int) (sliderT * trackW);
 
         ctx.batcher.box(contentX, sliderY, handleX, sliderY + 3, 0xFF1976D2);
@@ -512,6 +538,7 @@ public class EditorSettingsPopup
             case 1 -> this.handleInterfaceClick(mx, my, pY, contentX);
             case 2 -> this.handleKeybindsClick(mx, my, session, startY, contentX);
             case 3 -> this.handlePresetsClick(mx, my, startY, contentX);
+            case 8 -> this.gizmoTab.mouseClicked(mx, my, btn, startY, contentX);
             default -> this.engineTabs.mouseClicked(this.selectedCategory, mx, my, btn, startY, contentX);
         };
     }
@@ -550,7 +577,7 @@ public class EditorSettingsPopup
         {
             float t = Math.max(0F, Math.min(1F, (float) (mx - contentX) / 160F));
 
-            CalSettings.INSTANCE.gizmoSize = t * 10F;
+            CalSettings.INSTANCE.gizmoSize = t * 20F;
             CalSettings.INSTANCE.save();
             this.draggingGizmoSlider = true;
             return true;

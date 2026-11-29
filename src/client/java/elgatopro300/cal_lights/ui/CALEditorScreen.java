@@ -1,6 +1,7 @@
 package elgatopro300.cal_lights.ui;
 
 import elgatopro300.cal_lights.gizmo.LightGizmo;
+import elgatopro300.cal_lights.ui.elements.CLUITrackpad;
 import elgatopro300.cal_lights.ui.panels.CALEditorPanel;
 import elgatopro300.cal_lights.ui.state.EditorSessionState;
 
@@ -27,6 +28,8 @@ public class CALEditorScreen extends CLUIScreen
     private double originalZ;
     private float originalYaw;
     private float originalPitch;
+    private double lastMouseX;
+    private double lastMouseY;
 
     public CALEditorScreen()
     {
@@ -114,14 +117,47 @@ public class CALEditorScreen extends CLUIScreen
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
+        if (LightGizmo.INSTANCE.isDragging() && LightGizmo.INSTANCE.onKeyPressed(keyCode, modifiers, this.lastMouseX, this.lastMouseY))
+        {
+            return true;
+        }
+
         this.sessionState.addPressedKey(keyCode);
-        return super.keyPressed(keyCode, scanCode, modifiers);
+
+        if (super.keyPressed(keyCode, scanCode, modifiers))
+        {
+            return true;
+        }
+
+        if (this.root instanceof CALEditorPanel panel
+            && !panel.showSettingsPopup
+            && !panel.showPatcherPopup
+            && !panel.searchFocused
+            && CLUITrackpad.activeEditingTrackpad == null
+            && LightGizmo.INSTANCE.onKeyPressed(keyCode, modifiers, this.lastMouseX, this.lastMouseY))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers)
+    {
+        if (LightGizmo.INSTANCE.onCharTyped(chr))
+        {
+            return true;
+        }
+
+        return super.charTyped(chr, modifiers);
     }
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers)
     {
         this.sessionState.removePressedKey(keyCode);
+        LightGizmo.INSTANCE.onKeyReleased(keyCode);
         return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
@@ -141,6 +177,17 @@ public class CALEditorScreen extends CLUIScreen
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button)
     {
+        this.lastMouseX = mouseX;
+        this.lastMouseY = mouseY;
+
+        if (LightGizmo.INSTANCE.isDragging() && LightGizmo.INSTANCE.getState().modalGesture)
+        {
+            if (LightGizmo.INSTANCE.onMouseClicked(mouseX, mouseY, button))
+            {
+                return true;
+            }
+        }
+
         if (this.root != null && this.root.mouseClicked((int) mouseX, (int) mouseY, button))
         {
             return true;
@@ -176,6 +223,9 @@ public class CALEditorScreen extends CLUIScreen
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY)
     {
+        this.lastMouseX = mouseX;
+        this.lastMouseY = mouseY;
+
         if (this.root != null && this.root.mouseDragged(mouseX, mouseY, button, deltaX, deltaY))
         {
             return true;
@@ -204,6 +254,8 @@ public class CALEditorScreen extends CLUIScreen
     @Override
     public void mouseMoved(double mouseX, double mouseY)
     {
+        this.lastMouseX = mouseX;
+        this.lastMouseY = mouseY;
         LightGizmo.INSTANCE.updateHover(mouseX, mouseY);
         super.mouseMoved(mouseX, mouseY);
     }
@@ -258,7 +310,7 @@ public class CALEditorScreen extends CLUIScreen
             searchFocused = panel.searchFocused;
         }
 
-        if (settingsOpen || searchFocused)
+        if (settingsOpen || searchFocused || LightGizmo.INSTANCE.isDragging())
         {
             return;
         }

@@ -1,10 +1,9 @@
 package elgatopro300.cal_lights.gizmo;
 
-import elgatopro300.cal_lights.manager.CALUndoManager;
 import elgatopro300.cal_lights.manager.LightInstance;
 import elgatopro300.cal_lights.manager.LightManager;
+import elgatopro300.cal_lights.math.GizmoGeometryMath;
 import elgatopro300.cal_lights.math.GizmoRayMath;
-import elgatopro300.cal_lights.math.LightOrientationMath;
 import elgatopro300.cal_lights.ui.CALEditorScreen;
 import elgatopro300.cal_lights.ui.CalSettings;
 
@@ -15,16 +14,18 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.Vec3d;
 
-import org.joml.Quaternionf;
+import org.joml.Matrix3f;
 import org.joml.Vector2d;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import org.lwjgl.glfw.GLFW;
+
 /**
- * 3D Gizmo coordinator for CAL Lights.
- * Delegates ray math to {@link GizmoRayMath} and rendering to {@link LightGizmoRenderer}.
+ * 3D Gizmo orchestrator for CAL Lights implementing BBS CML 3.0 modes, space toggling,
+ * handle picking, drag strategies, and modal keyboard gestures.
  */
 public class LightGizmo
 {
@@ -36,6 +37,11 @@ public class LightGizmo
     public void init()
     {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(this::captureMatrices);
+    }
+
+    public LightGizmoState getState()
+    {
+        return this.state;
     }
 
     public boolean isRenderLightIcons()
@@ -73,18 +79,41 @@ public class LightGizmo
         return this.state.selectedLight;
     }
 
-    public Mode getMode()
+    public GizmoMode getMode()
     {
+        this.state.mode = GizmoMode.fromOrdinal(CalSettings.INSTANCE.gizmoMode);
         return this.state.mode;
     }
 
-    public void setMode(Mode mode)
+    public void setMode(GizmoMode mode)
     {
         if (mode != null)
         {
             this.state.mode = mode;
             CalSettings.INSTANCE.gizmoMode = mode.ordinal();
+            CalSettings.INSTANCE.save();
         }
+    }
+
+    public GizmoSpace getSpace()
+    {
+        this.state.space = GizmoSpace.fromOrdinal(CalSettings.INSTANCE.gizmoSpace);
+        return this.state.space;
+    }
+
+    public void setSpace(GizmoSpace space)
+    {
+        if (space != null)
+        {
+            this.state.space = space;
+            CalSettings.INSTANCE.gizmoSpace = space.ordinal();
+            CalSettings.INSTANCE.save();
+        }
+    }
+
+    public void toggleSpace()
+    {
+        this.setSpace(this.getSpace().toggled());
     }
 
     public int getActiveHandle()
@@ -97,15 +126,24 @@ public class LightGizmo
         return this.state.hoveredHandle;
     }
 
+    public boolean isDragging()
+    {
+        return this.state.dragging;
+    }
+
     public void renderOverlay()
     {
         this.renderer.renderOverlay(this.state);
     }
 
+    /**
+     * Updates hover feedback for gizmo handles and forwards live cursor movement to active modal gestures.
+     */
     public void updateHover(double mouseX, double mouseY)
     {
-        if (this.state.dragging || this.state.selectedLight == null)
+        if (this.state.selectedLight == null)
         {
+            this.state.hoveredHandle = GizmoConstants.STENCIL_NONE;
             return;
         }
 
@@ -114,6 +152,17 @@ public class LightGizmo
         if (client.world == null)
         {
             this.state.hoveredHandle = GizmoConstants.STENCIL_NONE;
+            return;
+        }
+
+        if (this.state.dragging && this.state.modalGesture)
+        {
+            this.updateGestureAtCursor(mouseX, mouseY);
+            return;
+        }
+
+        if (this.state.dragging)
+        {
             return;
         }
 
@@ -129,8 +178,32 @@ public class LightGizmo
         );
     }
 
+    /**
+     * Handles mouse button presses for handle drags, billboard picking, or confirming/canceling modal gestures.
+     */
     public boolean onMouseClicked(double mouseX, double mouseY, int btn)
     {
+        if (this.state.dragging && this.state.modalGesture)
+        {
+            if (btn == 0)
+            {
+                GizmoDragController.commitDrag(this.state);
+                return true;
+            }
+
+            if (btn == 1)
+            {
+                GizmoDragController.cancelDrag(this.state);
+                return true;
+            }
+        }
+
+        if (btn == 1 && this.state.dragging)
+        {
+            GizmoDragController.cancelDrag(this.state);
+            return true;
+        }
+
         if (btn != 0)
         {
             return false;
@@ -155,7 +228,10 @@ public class LightGizmo
 
             if (clickedAxis != GizmoConstants.STENCIL_NONE)
             {
-                this.beginHandleDrag(clickedAxis, camera, rayStart, rayDir, mouseX, mouseY);
+                Vector3f camForward = cameraForwardVector(camera);
+                Vector2d center2D = this.projectLightCenter(this.state.selectedLight);
+
+                GizmoDragController.beginDrag(this.state, clickedAxis, false, rayStart, rayDir, camForward, center2D, mouseX, mouseY);
                 return true;
             }
         }
@@ -174,12 +250,9 @@ public class LightGizmo
 
     public boolean onMouseReleased(double mouseX, double mouseY, int btn)
     {
-        if (btn == 0 && this.state.dragging)
+        if (btn == 0 && this.state.dragging && !this.state.modalGesture)
         {
-            this.state.dragging = false;
-            this.state.activeHandle = GizmoConstants.STENCIL_NONE;
-            this.state.arcActive = false;
-            this.state.dragProgressActive = false;
+            GizmoDragController.commitDrag(this.state);
             return true;
         }
 
@@ -188,32 +261,125 @@ public class LightGizmo
 
     public boolean onMouseDragged(double mouseX, double mouseY, int btn, double dx, double dy)
     {
-        if (btn != 0 || !this.state.dragging || this.state.selectedLight == null || this.state.activeHandle == GizmoConstants.STENCIL_NONE)
+        if (!this.state.dragging || this.state.selectedLight == null || this.state.activeHandle == GizmoConstants.STENCIL_NONE)
         {
             return false;
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        Camera camera = client.gameRenderer.getCamera();
-        Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
-        Vec3d rayStartMc = camera.getPos();
-        Vector3d rayStart = new Vector3d(rayStartMc.x, rayStartMc.y, rayStartMc.z);
-        Vector3d rayDir = new Vector3d(rayDirMc.x, rayDirMc.y, rayDirMc.z);
-
-        if (GizmoConstants.isTranslateHandle(this.state.activeHandle))
+        if (btn != 0 && !this.state.modalGesture)
         {
-            this.dragTranslate(camera, rayStart, rayDir);
-        }
-        else if (GizmoConstants.isRotateHandle(this.state.activeHandle))
-        {
-            this.dragRotate(camera, rayStart, rayDir, mouseX, mouseY, dx, dy);
-        }
-        else if (GizmoConstants.isScaleHandle(this.state.activeHandle))
-        {
-            this.dragScale(rayStart, rayDir);
+            return false;
         }
 
+        this.updateGestureAtCursor(mouseX, mouseY);
         return true;
+    }
+
+    /**
+     * Handles modal Blender/CML 3.0 transform hotkeys (G/R/S, X/Y/Z, Shift+X/Y/Z, Backspace, Enter, Esc)
+     * inside the viewport.
+     */
+    public boolean onKeyPressed(int keyCode, int modifiers, double mouseX, double mouseY)
+    {
+        if (this.state.selectedLight == null)
+        {
+            return false;
+        }
+
+        boolean shift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
+        boolean ctrl = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
+
+        if (this.state.dragging)
+        {
+            return this.handleActiveGestureKey(keyCode, shift, ctrl, mouseX, mouseY);
+        }
+
+        if (ctrl)
+        {
+            return false;
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_S && shift)
+        {
+            this.startOrSwitchMode(GizmoMode.SCALE, GizmoConstants.STENCIL_SCALE_ALL, mouseX, mouseY);
+            return true;
+        }
+
+        if (shift)
+        {
+            return false;
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_G)
+        {
+            this.startOrSwitchMode(GizmoMode.TRANSLATE, GizmoConstants.STENCIL_SCREEN, mouseX, mouseY);
+            return true;
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_R)
+        {
+            this.startOrSwitchMode(GizmoMode.ROTATE, GizmoConstants.STENCIL_VIEW, mouseX, mouseY);
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Handles numeric typing (digits, '.', '-') during an active modal transform gesture.
+     */
+    public boolean onCharTyped(char chr)
+    {
+        if (!this.state.dragging || !this.state.modalGesture)
+        {
+            return false;
+        }
+
+        if (Character.isDigit(chr) || chr == '.' || chr == '-')
+        {
+            if (chr == '-' && this.state.numericBuffer.indexOf("-") >= 0)
+            {
+                if (this.state.numericBuffer.charAt(0) == '-')
+                {
+                    this.state.numericBuffer.deleteCharAt(0);
+                }
+            }
+            else if (chr == '-')
+            {
+                this.state.numericBuffer.insert(0, '-');
+            }
+            else if (chr == '.' && this.state.numericBuffer.indexOf(".") >= 0)
+            {
+                return true;
+            }
+            else
+            {
+                this.state.numericBuffer.append(chr);
+            }
+
+            Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
+
+            GizmoDragController.applyNumericInput(this.state, cameraForwardVector(camera));
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Updates Shift/Ctrl modifier precision flags on key release.
+     */
+    public void onKeyReleased(int keyCode)
+    {
+        if (keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT)
+        {
+            this.state.finePrecision = false;
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL)
+        {
+            this.state.snapToGrid = false;
+        }
     }
 
     public Vec3d getRayDirection(double mouseX, double mouseY)
@@ -257,212 +423,154 @@ public class LightGizmo
         this.state.captured = true;
     }
 
-    private void beginHandleDrag(
-        int clickedAxis,
-        Camera camera,
-        Vector3d rayStart,
-        Vector3d rayDir,
-        double mouseX,
-        double mouseY
-    )
+    private void startOrSwitchMode(GizmoMode mode, int defaultModalHandle, double mouseX, double mouseY)
     {
-        LightInstance selected = this.state.selectedLight;
-
-        this.state.activeHandle = clickedAxis;
-        CALUndoManager.pushState();
-        this.state.dragging = true;
-        this.state.dragStartLightPos = new Vector3d(selected.x, selected.y, selected.z);
-        this.state.dragStartRadius = selected.radius;
-        this.state.dragStartDistance = selected.distance;
-
-        if (GizmoConstants.isTranslateHandle(clickedAxis))
+        if (this.getMode() != mode && this.getMode() != GizmoMode.COMBINED)
         {
-            this.state.dragStartMousePos = this.projectForTranslateHandle(clickedAxis, camera, rayStart, rayDir);
-        }
-        else if (GizmoConstants.isRotateHandle(clickedAxis))
-        {
-            this.state.arcActive = true;
-            this.state.arcSweep = 0F;
-
-            if (clickedAxis == GizmoConstants.STENCIL_ROTATE_X) { this.state.arcAxis = Axis.X; this.state.arcView = false; }
-            else if (clickedAxis == GizmoConstants.STENCIL_ROTATE_Y) { this.state.arcAxis = Axis.Y; this.state.arcView = false; }
-            else if (clickedAxis == GizmoConstants.STENCIL_ROTATE_Z) { this.state.arcAxis = Axis.Z; this.state.arcView = false; }
-            else if (clickedAxis == GizmoConstants.STENCIL_VIEW) { this.state.arcAxis = Axis.Y; this.state.arcView = true; }
-
-            if (clickedAxis == GizmoConstants.STENCIL_VIEW || clickedAxis == GizmoConstants.STENCIL_TRACKBALL)
-            {
-                this.state.dragStartMouseAngle = this.getMouseAngleAroundLight(mouseX, mouseY, selected);
-            }
-            else
-            {
-                this.state.dragStart3DAngle = GizmoRayMath.compute3DRingAngle(
-                    rayStart,
-                    rayDir,
-                    this.state.dragStartLightPos,
-                    this.state.arcAxis
-                );
-                this.state.arcStartU = (float) this.state.dragStart3DAngle;
-            }
-        }
-        else if (GizmoConstants.isScaleHandle(clickedAxis))
-        {
-            int axisIdx = clickedAxis == GizmoConstants.STENCIL_SCALE_X ? 0 : clickedAxis == GizmoConstants.STENCIL_SCALE_Y ? 1 : 2;
-
-            this.state.dragStartMousePos = GizmoRayMath.projectMouseOnAxis(rayStart, rayDir, this.state.dragStartLightPos, axisIdx);
-            this.state.dragProgressActive = true;
-            this.state.dragProgressStart.set(0F, 0F, 0F);
-            this.state.dragProgressEnd.set(0F, 0F, 0F);
-        }
-    }
-
-    private Vector3d projectForTranslateHandle(int handle, Camera camera, Vector3d rayStart, Vector3d rayDir)
-    {
-        if (handle == GizmoConstants.STENCIL_X || handle == GizmoConstants.STENCIL_Y || handle == GizmoConstants.STENCIL_Z)
-        {
-            int axisIdx = handle == GizmoConstants.STENCIL_X ? 0 : handle == GizmoConstants.STENCIL_Y ? 1 : 2;
-
-            return GizmoRayMath.projectMouseOnAxis(rayStart, rayDir, this.state.dragStartLightPos, axisIdx);
+            this.setMode(mode);
+            return;
         }
 
-        if (handle == GizmoConstants.STENCIL_XZ || handle == GizmoConstants.STENCIL_XY || handle == GizmoConstants.STENCIL_ZY)
-        {
-            int planeIdx = handle == GizmoConstants.STENCIL_XZ ? 3 : handle == GizmoConstants.STENCIL_XY ? 4 : 5;
+        MinecraftClient client = MinecraftClient.getInstance();
 
-            return GizmoRayMath.projectMouseOnPlane(rayStart, rayDir, this.state.dragStartLightPos, planeIdx);
-        }
-
-        Vec3d camDir = Vec3d.fromPolar(camera.getPitch(), camera.getYaw());
-
-        return GizmoRayMath.projectMouseFree(rayStart, rayDir, this.state.dragStartLightPos, new Vector3d(camDir.x, camDir.y, camDir.z));
-    }
-
-    private void dragTranslate(Camera camera, Vector3d rayStart, Vector3d rayDir)
-    {
-        Vector3d currentProj = this.projectForTranslateHandle(this.state.activeHandle, camera, rayStart, rayDir);
-
-        if (currentProj == null || this.state.dragStartMousePos == null)
+        if (client.world == null)
         {
             return;
         }
 
-        Vector3d delta = new Vector3d(currentProj).sub(this.state.dragStartMousePos);
-        double nx = this.state.dragStartLightPos.x + delta.x;
-        double ny = this.state.dragStartLightPos.y + delta.y;
-        double nz = this.state.dragStartLightPos.z + delta.z;
+        Camera camera = client.gameRenderer.getCamera();
+        Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
+        Vec3d rayStartMc = camera.getPos();
 
-        if (this.state.snapToGrid)
-        {
-            nx = Math.round(nx * 2D) / 2D;
-            ny = Math.round(ny * 2D) / 2D;
-            nz = Math.round(nz * 2D) / 2D;
-        }
-
-        LightInstance light = this.state.selectedLight;
-        int handle = this.state.activeHandle;
-
-        if (handle == GizmoConstants.STENCIL_X) { light.x = nx; }
-        else if (handle == GizmoConstants.STENCIL_Y) { light.y = ny; }
-        else if (handle == GizmoConstants.STENCIL_Z) { light.z = nz; }
-        else if (handle == GizmoConstants.STENCIL_XZ) { light.x = nx; light.z = nz; }
-        else if (handle == GizmoConstants.STENCIL_XY) { light.x = nx; light.y = ny; }
-        else if (handle == GizmoConstants.STENCIL_ZY) { light.z = nz; light.y = ny; }
-        else if (handle == GizmoConstants.STENCIL_FREE) { light.x = nx; light.y = ny; light.z = nz; }
+        GizmoDragController.beginDrag(
+            this.state,
+            defaultModalHandle,
+            true,
+            new Vector3d(rayStartMc.x, rayStartMc.y, rayStartMc.z),
+            new Vector3d(rayDirMc.x, rayDirMc.y, rayDirMc.z),
+            cameraForwardVector(camera),
+            this.projectLightCenter(this.state.selectedLight),
+            mouseX,
+            mouseY
+        );
     }
 
-    private void dragRotate(Camera camera, Vector3d rayStart, Vector3d rayDir, double mouseX, double mouseY, double dx, double dy)
+    private boolean handleActiveGestureKey(int keyCode, boolean shift, boolean ctrl, double mouseX, double mouseY)
     {
-        LightInstance light = this.state.selectedLight;
-        int handle = this.state.activeHandle;
+        this.state.finePrecision = shift;
+        this.state.snapToGrid = ctrl;
 
-        if (handle == GizmoConstants.STENCIL_VIEW)
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE)
         {
-            double currentAngle = this.getMouseAngleAroundLight(mouseX, mouseY, light);
-            double deltaDeg = GizmoRayMath.normalizeAngleDelta(currentAngle - this.state.dragStartMouseAngle);
-
-            this.state.dragStartMouseAngle = currentAngle;
-            this.state.arcSweep += (float) deltaDeg;
-
-            Quaternionf rot = new Quaternionf().rotationAxis(
-                (float) Math.toRadians(deltaDeg),
-                -this.state.lastCamDir.x,
-                -this.state.lastCamDir.y,
-                -this.state.lastCamDir.z
-            );
-            Vector3f d = new Vector3f(light.dx, light.dy, light.dz).rotate(rot);
-
-            light.dx = d.x;
-            light.dy = d.y;
-            light.dz = d.z;
-            LightOrientationMath.updateEulerFromDirection(light, false, false, false);
+            GizmoDragController.cancelDrag(this.state);
+            return true;
         }
-        else if (handle == GizmoConstants.STENCIL_TRACKBALL)
+
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_SPACE)
         {
-            float yawRad = (float) Math.toRadians(camera.getYaw());
-            float pitchRad = (float) Math.toRadians(camera.getPitch());
-            Vector3f camRight = new Vector3f((float) -Math.cos(yawRad), 0F, (float) -Math.sin(yawRad));
-            Vector3f camUp = new Vector3f(
-                (float) (-Math.sin(pitchRad) * Math.sin(yawRad)),
-                (float) Math.cos(pitchRad),
-                (float) (Math.sin(pitchRad) * Math.cos(yawRad))
-            );
-            Quaternionf qY = new Quaternionf().rotationAxis((float) Math.toRadians(dx * 0.4D), camUp.x, camUp.y, camUp.z);
-            Quaternionf qX = new Quaternionf().rotationAxis((float) Math.toRadians(dy * 0.4D), camRight.x, camRight.y, camRight.z);
-            Vector3f d = new Vector3f(light.dx, light.dy, light.dz).rotate(qY).rotate(qX);
-
-            light.dx = d.x;
-            light.dy = d.y;
-            light.dz = d.z;
-            LightOrientationMath.updateEulerFromDirection(light, false, false, false);
+            GizmoDragController.commitDrag(this.state);
+            return true;
         }
-        else
+
+        if (keyCode == GLFW.GLFW_KEY_BACKSPACE && this.state.isNumericActive())
         {
-            double currentAngle = GizmoRayMath.compute3DRingAngle(
-                rayStart,
-                rayDir,
-                new Vector3d(light.x, light.y, light.z),
-                this.state.arcAxis
-            );
-            double deltaDeg = GizmoRayMath.normalizeAngleDelta(currentAngle - this.state.dragStart3DAngle);
+            this.state.numericBuffer.deleteCharAt(this.state.numericBuffer.length() - 1);
+            Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
 
-            this.state.dragStart3DAngle = currentAngle;
-            this.state.arcSweep += (float) deltaDeg;
-
-            if (handle == GizmoConstants.STENCIL_ROTATE_X) { light.rx += (float) deltaDeg; }
-            else if (handle == GizmoConstants.STENCIL_ROTATE_Y) { light.ry += (float) deltaDeg; }
-            else if (handle == GizmoConstants.STENCIL_ROTATE_Z) { light.rz += (float) deltaDeg; }
-
-            LightOrientationMath.applyEulerToSpotDirection(light);
+            GizmoDragController.applyNumericInput(this.state, cameraForwardVector(camera));
+            return true;
         }
+
+        int targetHandle = this.resolveConstraintHandle(keyCode, shift);
+
+        if (targetHandle != GizmoConstants.STENCIL_NONE)
+        {
+            Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
+            Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
+            Vec3d rayStartMc = camera.getPos();
+
+            GizmoDragController.switchModalConstraint(
+                this.state,
+                targetHandle,
+                new Vector3d(rayStartMc.x, rayStartMc.y, rayStartMc.z),
+                new Vector3d(rayDirMc.x, rayDirMc.y, rayDirMc.z),
+                cameraForwardVector(camera),
+                this.projectLightCenter(this.state.selectedLight),
+                mouseX,
+                mouseY
+            );
+            return true;
+        }
+
+        return false;
     }
 
-    private void dragScale(Vector3d rayStart, Vector3d rayDir)
+    private int resolveConstraintHandle(int keyCode, boolean shift)
     {
-        int axisIdx = this.state.activeHandle == GizmoConstants.STENCIL_SCALE_X ? 0 : this.state.activeHandle == GizmoConstants.STENCIL_SCALE_Y ? 1 : 2;
-        Vector3d currentProj = GizmoRayMath.projectMouseOnAxis(rayStart, rayDir, this.state.dragStartLightPos, axisIdx);
+        boolean isMove = GizmoConstants.isTranslateHandle(this.state.activeHandle);
+        boolean isRotate = GizmoConstants.isRotateHandle(this.state.activeHandle);
+        boolean isScale = GizmoConstants.isScaleHandle(this.state.activeHandle);
 
-        if (currentProj == null || this.state.dragStartMousePos == null)
+        if (keyCode == GLFW.GLFW_KEY_G)
         {
-            return;
+            return isMove && this.state.activeHandle == GizmoConstants.STENCIL_SCREEN ? GizmoConstants.STENCIL_X : GizmoConstants.STENCIL_SCREEN;
         }
 
-        Vector3d delta = new Vector3d(currentProj).sub(this.state.dragStartMousePos);
-        double distDelta = delta.x + delta.y + delta.z;
-        LightInstance light = this.state.selectedLight;
-
-        if (!light.isSpot)
+        if (keyCode == GLFW.GLFW_KEY_R)
         {
-            light.radius = (float) Math.max(0.1D, this.state.dragStartRadius + distDelta * 2D);
-        }
-        else
-        {
-            light.distance = (float) Math.max(0.5D, this.state.dragStartDistance + distDelta * 3D);
+            return this.state.activeHandle == GizmoConstants.STENCIL_VIEW ? GizmoConstants.STENCIL_TRACKBALL : GizmoConstants.STENCIL_VIEW;
         }
 
-        float scale = 0.3F;
+        if (keyCode == GLFW.GLFW_KEY_S)
+        {
+            return isScale && this.state.activeHandle == GizmoConstants.STENCIL_SCALE_ALL ? GizmoConstants.STENCIL_SCALE_X : GizmoConstants.STENCIL_SCALE_ALL;
+        }
 
-        if (axisIdx == 0) { this.state.dragProgressEnd.set((float) delta.x * scale, 0F, 0F); }
-        else if (axisIdx == 1) { this.state.dragProgressEnd.set(0F, (float) delta.y * scale, 0F); }
-        else { this.state.dragProgressEnd.set(0F, 0F, (float) delta.z * scale); }
+        if (keyCode == GLFW.GLFW_KEY_X)
+        {
+            if (isRotate) return GizmoConstants.STENCIL_ROTATE_X;
+            if (isScale) return shift ? GizmoConstants.STENCIL_SCALE_ZY : GizmoConstants.STENCIL_SCALE_X;
+            return shift ? GizmoConstants.STENCIL_ZY : GizmoConstants.STENCIL_X;
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_Y)
+        {
+            if (isRotate) return GizmoConstants.STENCIL_ROTATE_Y;
+            if (isScale) return shift ? GizmoConstants.STENCIL_SCALE_XZ : GizmoConstants.STENCIL_SCALE_Y;
+            return shift ? GizmoConstants.STENCIL_XZ : GizmoConstants.STENCIL_Y;
+        }
+
+        if (keyCode == GLFW.GLFW_KEY_Z)
+        {
+            if (isRotate) return GizmoConstants.STENCIL_ROTATE_Z;
+            if (isScale) return shift ? GizmoConstants.STENCIL_SCALE_XY : GizmoConstants.STENCIL_SCALE_Z;
+            return shift ? GizmoConstants.STENCIL_XY : GizmoConstants.STENCIL_Z;
+        }
+
+        return GizmoConstants.STENCIL_NONE;
+    }
+
+    private void updateGestureAtCursor(double mouseX, double mouseY)
+    {
+        MinecraftClient client = MinecraftClient.getInstance();
+        Camera camera = client.gameRenderer.getCamera();
+        Vec3d rayDirMc = this.getRayDirection(mouseX, mouseY);
+        Vec3d rayStartMc = camera.getPos();
+        Vector3f forward = cameraForwardVector(camera);
+        Vector3f right = cameraRightVector(camera);
+        Vector3f up = cameraUpVector(camera);
+
+        GizmoDragController.updateDrag(
+            this.state,
+            new Vector3d(rayStartMc.x, rayStartMc.y, rayStartMc.z),
+            new Vector3d(rayDirMc.x, rayDirMc.y, rayDirMc.z),
+            forward,
+            right,
+            up,
+            this.projectLightCenter(this.state.selectedLight),
+            mouseX,
+            mouseY
+        );
     }
 
     private int pickAxisHandle(Vector3d rayStart, Vector3d rayDir, LightInstance light, double mouseX, double mouseY)
@@ -472,48 +580,56 @@ public class LightGizmo
         Vec3d camPosMc = camera.getPos();
         Vector3d camPos = new Vector3d(camPosMc.x, camPosMc.y, camPosMc.z);
         Vector3d lightPos = new Vector3d(light.x, light.y, light.z);
-        double dist = rayStart.distance(lightPos);
-        double scale = 1.4D * Math.max(0.5D, dist * 0.12D) * (CalSettings.INSTANCE.gizmoSize / 10D);
+        GizmoSettingsSnapshot settings = CalSettings.INSTANCE.toGizmoSnapshot();
+        Matrix3f basis = GizmoGeometryMath.basisForLight(light, this.getSpace());
+        double scale = this.state.lastDistanceScale > 1.0E-5F ? this.state.lastDistanceScale : 1.4D * Math.max(0.5D, rayStart.distance(lightPos) * 0.12D) * settings.axesScale;
+
+        GizmoHandleLayout.Layout layout = GizmoHandleLayout.layout(
+            this.getMode(),
+            null,
+            null,
+            settings,
+            GizmoGeometryMath.innerScale(this.getMode(), settings),
+            this.state.lastSx,
+            this.state.lastSy,
+            this.state.lastSz,
+            true
+        );
 
         int width = client.getWindow().getScaledWidth();
         int height = client.getWindow().getScaledHeight();
-        Vector2d center2D = GizmoRayMath.projectToScreen(
-            lightPos,
-            camPos,
-            this.state.capturedModelView,
-            this.state.lastProjectionMatrix,
-            width,
-            height
-        );
-
+        Vector2d center2D = GizmoRayMath.projectToScreen(lightPos, camPos, this.state.capturedModelView, this.state.lastProjectionMatrix, width, height);
         Vector2d edge2D = null;
 
         if (center2D != null)
         {
-            float yawRad = (float) Math.toRadians(camera.getYaw());
-            double viewRingWorldR = 0.22D * GizmoConstants.COMBINED_ROTATE_SCALE * GizmoConstants.VIEW_RING_SCALE * scale;
-            Vector3d edgeWorld = new Vector3d(lightPos).add(-Math.cos(yawRad) * viewRingWorldR, 0D, -Math.sin(yawRad) * viewRingWorldR);
+            Vector3f camRight = cameraRightVector(camera);
+            double viewRingWorldR = layout.ringRadius * GizmoConstants.VIEW_RING_SCALE * scale;
+            Vector3d edgeWorld = new Vector3d(lightPos).fma(viewRingWorldR, new Vector3d(camRight.x, camRight.y, camRight.z));
 
-            edge2D = GizmoRayMath.projectToScreen(
-                edgeWorld,
-                camPos,
-                this.state.capturedModelView,
-                this.state.lastProjectionMatrix,
-                width,
-                height
-            );
+            edge2D = GizmoRayMath.projectToScreen(edgeWorld, camPos, this.state.capturedModelView, this.state.lastProjectionMatrix, width, height);
+        }
+
+        Vector3f camDir = new Vector3f((float) (camPos.x - lightPos.x), (float) (camPos.y - lightPos.y), (float) (camPos.z - lightPos.z));
+
+        if (camDir.lengthSquared() > 1.0E-8F)
+        {
+            camDir.normalize();
+        }
+        else
+        {
+            camDir.set(0F, 1F, 0F);
         }
 
         return GizmoRayMath.pickAxisHandle(
             rayStart,
             rayDir,
             lightPos,
+            basis,
             scale,
-            this.state.mode,
-            this.state.lastSx,
-            this.state.lastSy,
-            this.state.lastSz,
-            this.state.lastCamDir,
+            layout,
+            settings,
+            camDir,
             center2D,
             edge2D,
             mouseX,
@@ -521,16 +637,17 @@ public class LightGizmo
         );
     }
 
-    private double getMouseAngleAroundLight(double mouseX, double mouseY, LightInstance light)
+    private Vector2d projectLightCenter(LightInstance light)
     {
         if (light == null)
         {
-            return 0D;
+            return null;
         }
 
         MinecraftClient client = MinecraftClient.getInstance();
         Vec3d camPosMc = client.gameRenderer.getCamera().getPos();
-        Vector2d center = GizmoRayMath.projectToScreen(
+
+        return GizmoRayMath.projectToScreen(
             new Vector3d(light.x, light.y, light.z),
             new Vector3d(camPosMc.x, camPosMc.y, camPosMc.z),
             this.state.capturedModelView,
@@ -538,22 +655,31 @@ public class LightGizmo
             client.getWindow().getScaledWidth(),
             client.getWindow().getScaledHeight()
         );
-
-        if (center == null)
-        {
-            return 0D;
-        }
-
-        return Math.toDegrees(Math.atan2(mouseY - center.y, mouseX - center.x));
     }
 
-    public enum Mode
+    private static Vector3f cameraForwardVector(Camera camera)
     {
-        TRANSLATE, ROTATE, COMBINED, TOP
+        Vec3d dir = Vec3d.fromPolar(camera.getPitch(), camera.getYaw());
+
+        return new Vector3f((float) dir.x, (float) dir.y, (float) dir.z).normalize();
     }
 
-    public enum Axis
+    private static Vector3f cameraRightVector(Camera camera)
     {
-        X, Y, Z
+        float yawRad = (float) Math.toRadians(camera.getYaw());
+
+        return new Vector3f((float) -Math.cos(yawRad), 0F, (float) -Math.sin(yawRad)).normalize();
+    }
+
+    private static Vector3f cameraUpVector(Camera camera)
+    {
+        float yawRad = (float) Math.toRadians(camera.getYaw());
+        float pitchRad = (float) Math.toRadians(camera.getPitch());
+
+        return new Vector3f(
+            (float) (-Math.sin(pitchRad) * Math.sin(yawRad)),
+            (float) Math.cos(pitchRad),
+            (float) (Math.sin(pitchRad) * Math.cos(yawRad))
+        ).normalize();
     }
 }

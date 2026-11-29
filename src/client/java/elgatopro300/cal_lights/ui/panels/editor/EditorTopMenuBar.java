@@ -1,5 +1,7 @@
 package elgatopro300.cal_lights.ui.panels.editor;
 
+import elgatopro300.cal_lights.gizmo.GizmoMode;
+import elgatopro300.cal_lights.gizmo.GizmoSpace;
 import elgatopro300.cal_lights.gizmo.LightGizmo;
 import elgatopro300.cal_lights.graphics.CalLightsIcons;
 import elgatopro300.cal_lights.manager.LightSaveManager;
@@ -246,18 +248,26 @@ public class EditorTopMenuBar
         }
 
         int modeStartX = leftPanelW + 235;
-        LightGizmo.Mode[] modes = { LightGizmo.Mode.TRANSLATE, LightGizmo.Mode.ROTATE, LightGizmo.Mode.COMBINED };
-        int modeBtnW = 60;
+        GizmoMode[] modes = { GizmoMode.TRANSLATE, GizmoMode.SCALE, GizmoMode.ROTATE, GizmoMode.COMBINED, GizmoMode.TOP };
+        int modeBtnW = 54;
 
         for (int i = 0; i < modes.length; i++)
         {
-            int btnX = modeStartX + i * (modeBtnW + 4);
+            int btnX = modeStartX + i * (modeBtnW + 3);
 
             if (mx >= btnX && mx < btnX + modeBtnW && my >= TOP_MENU_H + 2 && my < TOP_MENU_H + 18)
             {
                 LightGizmo.INSTANCE.setMode(modes[i]);
                 return true;
             }
+        }
+
+        int spaceX = modeStartX + modes.length * (modeBtnW + 3) + 4;
+
+        if (mx >= spaceX && mx < spaceX + 54 && my >= TOP_MENU_H + 2 && my < TOP_MENU_H + 18)
+        {
+            LightGizmo.INSTANCE.toggleSpace();
+            return true;
         }
 
         return false;
@@ -283,14 +293,20 @@ public class EditorTopMenuBar
         ctx.batcher.text(session.showTimeline ? CALKeys.INSPECTOR.get() : CALKeys.TIMELINE.get(), animLeftW + 137, topY + TOP_MENU_H + 5, 0xFFFFFFFF);
 
         int modeStartX = animLeftW + 235;
-        LightGizmo.Mode currentMode = LightGizmo.INSTANCE.getMode();
-        LightGizmo.Mode[] modes = { LightGizmo.Mode.TRANSLATE, LightGizmo.Mode.ROTATE, LightGizmo.Mode.COMBINED };
-        IKey[] modeLabels = { CALKeys.GIZMO_MODE_MOVE, CALKeys.GIZMO_MODE_ROTATE, CALKeys.GIZMO_MODE_COMBINED };
-        int modeBtnW = 60;
+        GizmoMode currentMode = LightGizmo.INSTANCE.getMode();
+        GizmoMode[] modes = { GizmoMode.TRANSLATE, GizmoMode.SCALE, GizmoMode.ROTATE, GizmoMode.COMBINED, GizmoMode.TOP };
+        IKey[] modeLabels = {
+            CALKeys.GIZMO_MODE_MOVE,
+            CALKeys.GIZMO_MODE_SCALE,
+            CALKeys.GIZMO_MODE_ROTATE,
+            CALKeys.GIZMO_MODE_COMBINED,
+            CALKeys.GIZMO_MODE_TOP
+        };
+        int modeBtnW = 54;
 
         for (int i = 0; i < modes.length; i++)
         {
-            int btnX = modeStartX + i * (modeBtnW + 4);
+            int btnX = modeStartX + i * (modeBtnW + 3);
             boolean isSelected = currentMode == modes[i];
             boolean hoverMode = ctx.mouseX >= btnX && ctx.mouseX < btnX + modeBtnW && ctx.mouseY >= topY + TOP_MENU_H + 2 && ctx.mouseY < topY + TOP_MENU_H + 18;
             int bg = isSelected ? 0xFF1565C0 : (hoverMode ? 0xFF3A3A4A : 0xFF1E1E24);
@@ -302,6 +318,16 @@ public class EditorTopMenuBar
             ctx.batcher.outline(btnX, topY + TOP_MENU_H + 2, btnX + modeBtnW, topY + TOP_MENU_H + 18, border, 1);
             ctx.batcher.text(labelStr, btnX + (modeBtnW - lblW) / 2, topY + TOP_MENU_H + 5, isSelected ? 0xFFFFFFFF : (hoverMode ? 0xFFFFAA00 : 0xFFCCCCCC));
         }
+
+        int spaceX = modeStartX + modes.length * (modeBtnW + 3) + 4;
+        boolean isLocal = LightGizmo.INSTANCE.getSpace() == GizmoSpace.LOCAL;
+        boolean hoverSpace = ctx.mouseX >= spaceX && ctx.mouseX < spaceX + 54 && ctx.mouseY >= topY + TOP_MENU_H + 2 && ctx.mouseY < topY + TOP_MENU_H + 18;
+        String spaceLabel = (isLocal ? CALKeys.GIZMO_SPACE_LOCAL : CALKeys.GIZMO_SPACE_GLOBAL).get();
+        int spaceW = MinecraftClient.getInstance().textRenderer.getWidth(spaceLabel);
+
+        ctx.batcher.box(spaceX, topY + TOP_MENU_H + 2, spaceX + 54, topY + TOP_MENU_H + 18, isLocal ? 0xFFD97706 : (hoverSpace ? 0xFF3A3A4A : 0xFF1E1E24));
+        ctx.batcher.outline(spaceX, topY + TOP_MENU_H + 2, spaceX + 54, topY + TOP_MENU_H + 18, isLocal ? 0xFFFFCC80 : (hoverSpace ? 0xFFFFAA00 : 0xFF3E3E4D), 1);
+        ctx.batcher.text(spaceLabel, spaceX + (54 - spaceW) / 2, topY + TOP_MENU_H + 5, 0xFFFFFFFF);
     }
 
     private void renderDropdownMenu(

@@ -5,6 +5,7 @@ import elgatopro300.cal_lights.graphics.CLTexture;
 import elgatopro300.cal_lights.graphics.CalLightsIcons;
 import elgatopro300.cal_lights.manager.LightInstance;
 import elgatopro300.cal_lights.manager.LightManager;
+import elgatopro300.cal_lights.math.GizmoGeometryMath;
 import elgatopro300.cal_lights.ui.CALEditorScreen;
 import elgatopro300.cal_lights.ui.CalSettings;
 
@@ -19,9 +20,11 @@ import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
+import org.joml.Vector4f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
@@ -29,12 +32,17 @@ import com.mojang.blaze3d.systems.VertexSorter;
 import java.util.Collection;
 
 /**
- * Adapter-layer 3D overlay renderer for light billboards, range/cone indicators, and gizmo handles.
+ * Adapter-layer 3D overlay renderer for light billboards, range/cone indicators,
+ * and the CML 3.0 depth-occluded gizmo pipeline.
  */
 public class LightGizmoRenderer
 {
     private final GizmoMeshPrimitives primitives = new GizmoMeshPrimitives();
+    private final GizmoRingsPass rings = new GizmoRingsPass(this.primitives);
 
+    /**
+     * Renders light billboards, selected range indicators, and the 3D gizmo over the composited world.
+     */
     public void renderOverlay(LightGizmoState state)
     {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -49,14 +57,11 @@ public class LightGizmoRenderer
             return;
         }
 
-        if (CalSettings.INSTANCE.gizmoMode >= 0 && CalSettings.INSTANCE.gizmoMode < LightGizmo.Mode.values().length)
-        {
-            state.mode = LightGizmo.Mode.values()[CalSettings.INSTANCE.gizmoMode];
-        }
+        state.mode = GizmoMode.fromOrdinal(CalSettings.INSTANCE.gizmoMode);
+        state.space = GizmoSpace.fromOrdinal(CalSettings.INSTANCE.gizmoSpace);
 
         Camera camera = client.gameRenderer.getCamera();
         Vec3d camPos = camera.getPos();
-
         Matrix4f prevProjection = RenderSystem.getProjectionMatrix();
         VertexSorter prevSorter = RenderSystem.getVertexSorting();
 
@@ -127,7 +132,7 @@ public class LightGizmoRenderer
             {
                 int tintColor = light == state.selectedLight
                     ? 0xFFFFAA00
-                    : (0xFF000000 | ((int) (light.r * 255) << 16) | ((int) (light.g * 255) << 8) | (int) (light.b * 255));
+                    : (0xFF000000 | ((int) (light.r * 255F) << 16) | ((int) (light.g * 255F) << 8) | (int) (light.b * 255F));
 
                 icon.tintTexture.bind();
                 RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
@@ -142,6 +147,7 @@ public class LightGizmoRenderer
                 icon.texture.bind();
                 RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
                 int color = light == state.selectedLight ? 0xFFFFAA00 : 0xFFFFFFFF;
+
                 this.drawBillboardQuad(stack, size, icon.texture, icon.x, icon.y, icon.w, icon.h, color);
             }
 
@@ -375,380 +381,85 @@ public class LightGizmoRenderer
 
     private void drawGizmo3D(LightGizmoState state, MatrixStack stack, Vec3d camPos, LightInstance light)
     {
+        GizmoSettingsSnapshot settings = CalSettings.INSTANCE.toGizmoSnapshot();
+        Matrix3f basis = state.dragging ? state.dragStartBasis : GizmoGeometryMath.basisForLight(light, state.space);
+
+        state.currentBasis.set(basis);
+
         stack.push();
         stack.translate(light.x - camPos.x, light.y - camPos.y, light.z - camPos.z);
 
-        double dist = camPos.distanceTo(new Vec3d(light.x, light.y, light.z));
-        float distanceFactor = (float) (dist * 0.12D);
-        float scale = 1.4F * Math.max(0.5F, distanceFactor) * (CalSettings.INSTANCE.gizmoSize / 10F);
+        stack.push();
+        stack.peek().getPositionMatrix().mul(new Matrix4f(basis));
+        stack.peek().getNormalMatrix().mul(basis);
 
-        this.updateFlipSigns(state, camPos, light);
+        float distanceScale = GizmoGeometryMath.getScale(stack.peek().getPositionMatrix(), state.lastProjectionMatrix, settings);
 
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
+        state.lastDistanceScale = distanceScale;
+        stack.scale(distanceScale, distanceScale, distanceScale);
 
-        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
+        this.updateFlipSigns(state, stack, settings);
 
-        if (state.mode == LightGizmo.Mode.ROTATE)
-        {
-            this.drawRotate(state, builder, stack, scale);
-        }
-        else if (state.mode == LightGizmo.Mode.COMBINED)
-        {
-            this.drawCombined(state, builder, stack, scale);
-        }
-        else if (state.mode == LightGizmo.Mode.TOP)
-        {
-            this.drawTop(state, builder, stack, scale);
-        }
-        else
-        {
-            this.drawTranslate(state, builder, stack, scale);
-        }
+        GizmoHandle activeHandle = state.dragging ? GizmoHandle.byIndex(state.activeHandle) : null;
+        GizmoHandle hoveredHandle = GizmoHandle.byIndex(state.hoveredHandle);
+        GizmoHandleLayout.Layout layout = GizmoHandleLayout.layout(
+            state.mode,
+            activeHandle,
+            hoveredHandle,
+            settings,
+            GizmoGeometryMath.innerScale(state.mode, settings),
+            state.lastSx,
+            state.lastSy,
+            state.lastSz,
+            false
+        );
 
-        this.drawActiveGuide(state, builder, stack, scale);
-        this.drawDragProgress(state, builder, stack, scale);
+        GizmoGeometryPass.drawOccludedGizmo(stack, state, layout, settings, this.rings, this.primitives);
+        GizmoGeometryPass.drawDragProgress(stack, state, this.primitives);
 
-        try
-        {
-            BufferRenderer.drawWithGlobalProgram(builder.end());
-        }
-        catch (IllegalStateException ignored)
-        {
-        }
+        stack.pop();
 
-        RenderSystem.enableCull();
+        GizmoGeometryPass.drawInfiniteLines(stack, state, settings, this.primitives, basis);
+
         stack.pop();
     }
 
-    private void updateFlipSigns(LightGizmoState state, Vec3d camPos, LightInstance light)
+    private void updateFlipSigns(LightGizmoState state, MatrixStack stack, GizmoSettingsSnapshot settings)
     {
+        if (!settings.flipAxes)
+        {
+            state.lastSx = 1F;
+            state.lastSy = 1F;
+            state.lastSz = 1F;
+            return;
+        }
+
+        Matrix4f inv = new Matrix4f(stack.peek().getPositionMatrix());
+
+        if (!Float.isFinite(inv.determinant()) || Math.abs(inv.determinant()) < 1.0E-8F)
+        {
+            return;
+        }
+
+        inv.invert();
+
+        Vector4f localCam = inv.transform(new Vector4f(0F, 0F, 0F, 1F));
+        float dist = (float) Math.sqrt(localCam.x * localCam.x + localCam.y * localCam.y + localCam.z * localCam.z);
+
+        if (dist > 1.0E-6F)
+        {
+            state.lastCamDir.set(localCam.x / dist, localCam.y / dist, localCam.z / dist);
+        }
+
         if (state.dragging)
         {
             return;
         }
 
-        double dx = camPos.x - light.x;
-        double dy = camPos.y - light.y;
-        double dz = camPos.z - light.z;
-        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        float band = Math.max(0.02F, dist * 0.02F);
 
-        state.lastSx = dx >= 0D ? 1F : -1F;
-        state.lastSy = dy >= 0D ? 1F : -1F;
-        state.lastSz = dz >= 0D ? 1F : -1F;
-
-        if (len > 1.0E-6D)
-        {
-            state.lastCamDir.set((float) (dx / len), (float) (dy / len), (float) (dz / len));
-        }
-    }
-
-    private void drawTranslate(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float scale)
-    {
-        float moveScale = scale * GizmoConstants.COMBINED_MOVE_SCALE;
-        float axisSize = 0.22F * GizmoConstants.COMBINED_ROTATE_SCALE * scale * 0.50F;
-        float axisOffset = 0.0075F * moveScale;
-        float planeInner = 0.08F * moveScale;
-        float planeOuter = 0.18F * moveScale;
-        float offset = 0.001F * moveScale;
-
-        this.drawMoveBars(state, builder, stack, axisSize, axisOffset);
-        this.drawMovePlanes(state, builder, stack, planeInner, planeOuter, offset);
-        this.drawScreenCube(state, builder, stack, axisOffset);
-    }
-
-    private void drawMoveBars(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float axisSize, float axisOffset)
-    {
-        float[] xCol = state.pickColor(GizmoConstants.STENCIL_X, GizmoConstants.COLOR_X_IDLE, GizmoConstants.COLOR_X_HOVER);
-        float[] yCol = state.pickColor(GizmoConstants.STENCIL_Y, GizmoConstants.COLOR_Y_IDLE, GizmoConstants.COLOR_Y_HOVER);
-        float[] zCol = state.pickColor(GizmoConstants.STENCIL_Z, GizmoConstants.COLOR_Z_IDLE, GizmoConstants.COLOR_Z_HOVER);
-
-        float tipLength = Math.abs(axisSize) * 0.35F;
-        float tipRadius = axisOffset * 2.4F;
-        int coneSegments = 10;
-
-        if (state.showHandle(GizmoConstants.STENCIL_X))
-        {
-            this.primitives.fillBox(builder, stack, 0F, -axisOffset, -axisOffset, axisSize * state.lastSx, axisOffset, axisOffset, xCol[0], xCol[1], xCol[2], 1F);
-            this.primitives.cone(builder, stack, (axisSize + tipLength) * state.lastSx, 0F, 0F, axisSize * state.lastSx, 0F, 0F, tipRadius, coneSegments, xCol[0], xCol[1], xCol[2], 1F);
-        }
-
-        if (state.showHandle(GizmoConstants.STENCIL_Y))
-        {
-            this.primitives.fillBox(builder, stack, -axisOffset, 0F, -axisOffset, axisOffset, axisSize * state.lastSy, axisOffset, yCol[0], yCol[1], yCol[2], 1F);
-            this.primitives.cone(builder, stack, 0F, (axisSize + tipLength) * state.lastSy, 0F, 0F, axisSize * state.lastSy, 0F, tipRadius, coneSegments, yCol[0], yCol[1], yCol[2], 1F);
-        }
-
-        if (state.showHandle(GizmoConstants.STENCIL_Z))
-        {
-            this.primitives.fillBox(builder, stack, -axisOffset, -axisOffset, 0F, axisOffset, axisOffset, axisSize * state.lastSz, zCol[0], zCol[1], zCol[2], 1F);
-            this.primitives.cone(builder, stack, 0F, 0F, (axisSize + tipLength) * state.lastSz, 0F, 0F, axisSize * state.lastSz, tipRadius, coneSegments, zCol[0], zCol[1], zCol[2], 1F);
-        }
-    }
-
-    private void drawMovePlanes(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float planeInner, float planeOuter, float offset)
-    {
-        float xzAlpha = state.pickPlaneAlpha(GizmoConstants.STENCIL_XZ);
-        float xyAlpha = state.pickPlaneAlpha(GizmoConstants.STENCIL_XY);
-        float zyAlpha = state.pickPlaneAlpha(GizmoConstants.STENCIL_ZY);
-
-        float[] xzCol = state.pickColor(GizmoConstants.STENCIL_XZ, GizmoConstants.COLOR_XZ_IDLE, GizmoConstants.COLOR_XZ_HOVER);
-        float[] xyCol = state.pickColor(GizmoConstants.STENCIL_XY, GizmoConstants.COLOR_XY_IDLE, GizmoConstants.COLOR_XY_HOVER);
-        float[] zyCol = state.pickColor(GizmoConstants.STENCIL_ZY, GizmoConstants.COLOR_ZY_IDLE, GizmoConstants.COLOR_ZY_HOVER);
-
-        if (state.showHandle(GizmoConstants.STENCIL_XZ))
-        {
-            this.primitives.fillBox(builder, stack, planeInner * state.lastSx, -offset, planeInner * state.lastSz, planeOuter * state.lastSx, offset, planeOuter * state.lastSz, xzCol[0], xzCol[1], xzCol[2], xzAlpha);
-        }
-
-        if (state.showHandle(GizmoConstants.STENCIL_XY))
-        {
-            this.primitives.fillBox(builder, stack, planeInner * state.lastSx, planeInner * state.lastSy, -offset, planeOuter * state.lastSx, planeOuter * state.lastSy, offset, xyCol[0], xyCol[1], xyCol[2], xyAlpha);
-        }
-
-        if (state.showHandle(GizmoConstants.STENCIL_ZY))
-        {
-            this.primitives.fillBox(builder, stack, -offset, planeInner * state.lastSy, planeInner * state.lastSz, offset, planeOuter * state.lastSy, planeOuter * state.lastSz, zyCol[0], zyCol[1], zyCol[2], zyAlpha);
-        }
-    }
-
-    private void drawScreenCube(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float axisOffset)
-    {
-        if (!state.showHandle(GizmoConstants.STENCIL_FREE))
-        {
-            return;
-        }
-
-        float[] color = state.pickColor(GizmoConstants.STENCIL_FREE, GizmoConstants.COLOR_FREE_IDLE, GizmoConstants.COLOR_FREE_IDLE);
-
-        this.primitives.fillBox(builder, stack, -axisOffset, -axisOffset, -axisOffset, axisOffset, axisOffset, axisOffset, color[0], color[1], color[2], 1F);
-    }
-
-    private void drawTop(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float scale)
-    {
-        float radius = 0.22F * scale;
-        float topRadius = radius * 1.85F * 0.5F;
-        float sa = state.activeHandle == GizmoConstants.STENCIL_TRACKBALL ? 0.32F : 0.16F;
-
-        this.primitives.sphere(builder, stack, topRadius, 16, 24, 0.92F, 0.92F, 0.92F, sa);
-    }
-
-    private void drawRotate(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float scale)
-    {
-        float rotateRadius = 0.22F * scale * GizmoConstants.COMBINED_ROTATE_SCALE;
-        float ringThickness = 0.010F * scale;
-
-        this.drawTrackball(state, builder, stack, rotateRadius * 1.85F * 0.5F);
-        this.drawRings(state, builder, stack, rotateRadius, ringThickness);
-        this.drawViewRing(state, builder, stack, rotateRadius * GizmoConstants.VIEW_RING_SCALE, ringThickness);
-    }
-
-    private void drawRings(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float radius, float ringThickness)
-    {
-        int idX = GizmoConstants.STENCIL_ROTATE_X;
-        int idY = GizmoConstants.STENCIL_ROTATE_Y;
-        int idZ = GizmoConstants.STENCIL_ROTATE_Z;
-
-        float[] xCol = state.pickColor(idX, GizmoConstants.COLOR_X_IDLE, GizmoConstants.COLOR_X_HOVER);
-        float[] yCol = state.pickColor(idY, GizmoConstants.COLOR_Y_IDLE, GizmoConstants.COLOR_Y_HOVER);
-        float[] zCol = state.pickColor(idZ, GizmoConstants.COLOR_Z_IDLE, GizmoConstants.COLOR_Z_HOVER);
-
-        if (state.showHandle(idZ))
-        {
-            this.primitives.arc3D(builder, stack, LightGizmo.Axis.Z, radius, ringThickness, zCol[0], zCol[1], zCol[2], 0F, 360F);
-        }
-
-        if (state.showHandle(idX))
-        {
-            this.primitives.arc3D(builder, stack, LightGizmo.Axis.X, radius, ringThickness, xCol[0], xCol[1], xCol[2], 0F, 360F);
-        }
-
-        if (state.showHandle(idY))
-        {
-            this.primitives.arc3D(builder, stack, LightGizmo.Axis.Y, radius, ringThickness, yCol[0], yCol[1], yCol[2], 0F, 360F);
-        }
-
-        if (state.arcActive && !state.arcView && (state.activeHandle == idX || state.activeHandle == idY || state.activeHandle == idZ))
-        {
-            this.drawRotationSweepArc(state, builder, stack, state.arcAxis, radius * 0.85F, ringThickness * 1.5F, false);
-        }
-    }
-
-    private void drawTrackball(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float radius)
-    {
-        if (!state.showHandle(GizmoConstants.STENCIL_TRACKBALL))
-        {
-            return;
-        }
-
-        float alpha = state.activeHandle == GizmoConstants.STENCIL_TRACKBALL ? 0.28F : 0.14F;
-
-        this.primitives.sphere(builder, stack, radius, 16, 24, 0.92F, 0.92F, 0.92F, alpha);
-    }
-
-    private void drawViewRing(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float radius, float ringThickness)
-    {
-        if (!state.showHandle(GizmoConstants.STENCIL_VIEW))
-        {
-            return;
-        }
-
-        float[] color = state.pickColor(GizmoConstants.STENCIL_VIEW, GizmoConstants.COLOR_VIEW_IDLE, GizmoConstants.COLOR_VIEW_HOVER);
-
-        stack.push();
-        stack.multiply(new Quaternionf().rotationTo(0F, 1F, 0F, state.lastCamDir.x, state.lastCamDir.y, state.lastCamDir.z));
-        this.primitives.arc3D(builder, stack, LightGizmo.Axis.Y, radius, ringThickness, color[0], color[1], color[2], 0F, 360F);
-
-        if (state.arcActive && state.arcView && state.activeHandle == GizmoConstants.STENCIL_VIEW)
-        {
-            this.drawRotationSweepArc(state, builder, stack, LightGizmo.Axis.Y, radius * 0.9F, ringThickness * 1.5F, true);
-        }
-
-        stack.pop();
-    }
-
-    private void drawRotationSweepArc(
-        LightGizmoState state,
-        BufferBuilder builder,
-        MatrixStack stack,
-        LightGizmo.Axis axis,
-        float radius,
-        float thickness,
-        boolean viewRing
-    )
-    {
-        if (Math.abs(state.arcSweep) <= 0.01F)
-        {
-            return;
-        }
-
-        float[] color = viewRing
-            ? GizmoConstants.COLOR_ACTIVE
-            : (axis == LightGizmo.Axis.X ? GizmoConstants.COLOR_X_HOVER : axis == LightGizmo.Axis.Y ? GizmoConstants.COLOR_Y_HOVER : GizmoConstants.COLOR_Z_HOVER);
-
-        this.primitives.arc3D(builder, stack, axis, radius, thickness, color[0], color[1], color[2], state.arcStartU, state.arcSweep);
-    }
-
-    private void drawCombined(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float scale)
-    {
-        float moveScale = scale * GizmoConstants.COMBINED_MOVE_SCALE;
-        float rotateRadius = 0.22F * scale * GizmoConstants.COMBINED_ROTATE_SCALE;
-        float axisSize = rotateRadius * 0.50F;
-        float axisOffset = 0.0075F * moveScale;
-        float planeInner = 0.08F * moveScale;
-        float planeOuter = 0.18F * moveScale;
-        float offset = 0.001F * moveScale;
-        float ringThickness = 0.010F * scale;
-
-        this.drawTrackball(state, builder, stack, rotateRadius * 1.85F * 0.5F);
-        this.drawMoveBars(state, builder, stack, axisSize, axisOffset);
-        this.drawMovePlanes(state, builder, stack, planeInner, planeOuter, offset);
-        this.drawScreenCube(state, builder, stack, axisOffset);
-        this.drawRings(state, builder, stack, rotateRadius, ringThickness);
-        this.drawViewRing(state, builder, stack, rotateRadius * GizmoConstants.VIEW_RING_SCALE, ringThickness);
-    }
-
-    private void drawActiveGuide(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float scale)
-    {
-        if (state.activeHandle == GizmoConstants.STENCIL_XY)
-        {
-            this.drawGuideLine(builder, stack, scale, LightGizmo.Axis.X, GizmoConstants.COLOR_X_HOVER);
-            this.drawGuideLine(builder, stack, scale, LightGizmo.Axis.Y, GizmoConstants.COLOR_Y_HOVER);
-            return;
-        }
-
-        if (state.activeHandle == GizmoConstants.STENCIL_XZ)
-        {
-            this.drawGuideLine(builder, stack, scale, LightGizmo.Axis.X, GizmoConstants.COLOR_X_HOVER);
-            this.drawGuideLine(builder, stack, scale, LightGizmo.Axis.Z, GizmoConstants.COLOR_Z_HOVER);
-            return;
-        }
-
-        if (state.activeHandle == GizmoConstants.STENCIL_ZY)
-        {
-            this.drawGuideLine(builder, stack, scale, LightGizmo.Axis.Z, GizmoConstants.COLOR_Z_HOVER);
-            this.drawGuideLine(builder, stack, scale, LightGizmo.Axis.Y, GizmoConstants.COLOR_Y_HOVER);
-            return;
-        }
-
-        LightGizmo.Axis axis = null;
-        float[] color = null;
-
-        if (state.activeHandle == GizmoConstants.STENCIL_X || state.activeHandle == GizmoConstants.STENCIL_SCALE_X || state.activeHandle == GizmoConstants.STENCIL_ROTATE_X)
-        {
-            axis = LightGizmo.Axis.X;
-            color = GizmoConstants.COLOR_X_HOVER;
-        }
-        else if (state.activeHandle == GizmoConstants.STENCIL_Y || state.activeHandle == GizmoConstants.STENCIL_SCALE_Y || state.activeHandle == GizmoConstants.STENCIL_ROTATE_Y)
-        {
-            axis = LightGizmo.Axis.Y;
-            color = GizmoConstants.COLOR_Y_HOVER;
-        }
-        else if (state.activeHandle == GizmoConstants.STENCIL_Z || state.activeHandle == GizmoConstants.STENCIL_SCALE_Z || state.activeHandle == GizmoConstants.STENCIL_ROTATE_Z)
-        {
-            axis = LightGizmo.Axis.Z;
-            color = GizmoConstants.COLOR_Z_HOVER;
-        }
-
-        if (axis != null)
-        {
-            this.drawGuideLine(builder, stack, scale, axis, color);
-        }
-    }
-
-    private void drawGuideLine(BufferBuilder builder, MatrixStack stack, float scale, LightGizmo.Axis axis, float[] color)
-    {
-        float length = 10F * scale * 2F;
-        float t = 0.0025F * scale * 2F;
-
-        if (axis == LightGizmo.Axis.X)
-        {
-            this.primitives.fillBox(builder, stack, -length, -t, -t, length, t, t, color[0], color[1], color[2], 0.35F);
-        }
-        else if (axis == LightGizmo.Axis.Y)
-        {
-            this.primitives.fillBox(builder, stack, -t, -length, -t, t, length, t, color[0], color[1], color[2], 0.35F);
-        }
-        else
-        {
-            this.primitives.fillBox(builder, stack, -t, -t, -length, t, t, length, color[0], color[1], color[2], 0.35F);
-        }
-    }
-
-    private void drawDragProgress(LightGizmoState state, BufferBuilder builder, MatrixStack stack, float scale)
-    {
-        if (!state.dragProgressActive)
-        {
-            return;
-        }
-
-        float dx = state.dragProgressEnd.x - state.dragProgressStart.x;
-        float dy = state.dragProgressEnd.y - state.dragProgressStart.y;
-        float dz = state.dragProgressEnd.z - state.dragProgressStart.z;
-
-        if (dx * dx + dy * dy + dz * dz < 1.0E-10F)
-        {
-            return;
-        }
-
-        float t = 0.006F * scale * 2F;
-
-        this.primitives.fillBoxTo(
-            builder,
-            stack,
-            state.dragProgressStart.x,
-            state.dragProgressStart.y,
-            state.dragProgressStart.z,
-            state.dragProgressEnd.x,
-            state.dragProgressEnd.y,
-            state.dragProgressEnd.z,
-            t,
-            GizmoConstants.COLOR_ACTIVE[0],
-            GizmoConstants.COLOR_ACTIVE[1],
-            GizmoConstants.COLOR_ACTIVE[2],
-            0.9F
-        );
+        state.lastSx = GizmoGeometryMath.flipSignWithHysteresis(localCam.x, state.lastSx, band);
+        state.lastSy = GizmoGeometryMath.flipSignWithHysteresis(localCam.y, state.lastSy, band);
+        state.lastSz = GizmoGeometryMath.flipSignWithHysteresis(localCam.z, state.lastSz, band);
     }
 }

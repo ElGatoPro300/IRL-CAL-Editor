@@ -14,6 +14,8 @@ import elgatopro300.cal_lights.ui.elements.CLUITrackpad;
 import elgatopro300.cal_lights.ui.panels.editor.EditorSettingsPopup;
 import elgatopro300.cal_lights.ui.panels.editor.EditorStatusBar;
 import elgatopro300.cal_lights.ui.panels.editor.EditorTopMenuBar;
+import elgatopro300.cal_lights.ui.panels.editor.GizmoGestureHud;
+import elgatopro300.cal_lights.ui.panels.editor.GizmoViewportToolbar;
 import elgatopro300.cal_lights.ui.panels.editor.LightOutlinerPanel;
 import elgatopro300.cal_lights.ui.panels.editor.ViewportContextMenu;
 import elgatopro300.cal_lights.ui.state.EditorSessionState;
@@ -33,6 +35,7 @@ public class CALEditorPanel extends CLUIElement
 {
     private final EditorSessionState session;
     private final EditorTopMenuBar topMenuBar = new EditorTopMenuBar();
+    private final GizmoViewportToolbar gizmoToolbar = new GizmoViewportToolbar();
     private final LightOutlinerPanel outlinerPanel;
     private final EditorSettingsPopup settingsPopup = new EditorSettingsPopup();
     private final ViewportContextMenu contextMenu;
@@ -160,6 +163,17 @@ public class CALEditorPanel extends CLUIElement
         this.topMenuBar.renderTopAndToolbar(ctx, this.session, this.w, topY, animLeftW, animRightW, contentH);
         this.outlinerPanel.render(ctx, selected, animLeftW, topY, botY, headerOffset);
         this.renderRightInspector(ctx, animRightW, topY, headerOffset);
+
+        if (!this.closing)
+        {
+            int viewX = animLeftW;
+            int viewY = topY + headerOffset;
+            int viewW = this.w - animLeftW - animRightW;
+            int viewH = contentH - viewY;
+
+            this.gizmoToolbar.render(ctx, viewX, viewY);
+            GizmoGestureHud.render(ctx, viewX, viewY, viewW, viewH);
+        }
 
         if (animTimelineH > 0 && this.timelinePanel != null)
         {
@@ -352,7 +366,17 @@ public class CALEditorPanel extends CLUIElement
         }
 
         this.searchFocused = this.outlinerPanel.isSearchFocused();
-        return this.topMenuBar.handleToolbarClick(mx, my, leftPanelW, this.session, this::rebuildSettings);
+
+        if (this.topMenuBar.handleToolbarClick(mx, my, leftPanelW, this.session, this::rebuildSettings))
+        {
+            return true;
+        }
+
+        return this.gizmoToolbar.mouseClicked(mx, my, btn, leftPanelW, headerOffset, () ->
+        {
+            this.settingsPopup.openCategory(8);
+            this.showSettingsPopup = true;
+        });
     }
 
     @Override
@@ -520,8 +544,18 @@ public class CALEditorPanel extends CLUIElement
     @Override
     public boolean charTyped(char chr, int modifiers)
     {
-        if (this.showPatcherPopup || this.settingsPopup.isVisible())
+        if (this.showPatcherPopup)
         {
+            return true;
+        }
+
+        if (this.settingsPopup.isVisible())
+        {
+            if (CLUITrackpad.activeEditingTrackpad != null)
+            {
+                CLUITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers);
+            }
+
             return true;
         }
 
