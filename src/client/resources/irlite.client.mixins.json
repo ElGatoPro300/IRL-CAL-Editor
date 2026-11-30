@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "elgatopro300.irlcal.bbs.mixin.client",
+  "plugin": "elgatopro300.irlcal.bbs.mixin.client.IrliteMixinPlugin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [
+    "ExtraFormSectionMixin",
+    "FormUtilsClientMixin",
+    "UIFilmControllerMixin",
+    "UIPickableFormRendererMixin",
+    "LightKeyframeEditorMixin",
+    "UISettingsOverlayPanelMixin",
+    "bbs.FilmsAccessor",
+    "bbs.FormStatePlayersAccessor",
+    "bbs.ModelVaoShadowRevisionMixin",
+    "bbs.MobFormRendererAccessor",
+    "bbs.ReplaySelectionTrackMixin",
+    "bbs.TextureShadowRevisionMixin",
+    "bbs.WorldBlockEntityTickersAccessor",
+    "iris.CompositeRendererTimerMixin",
+    "iris.ReplayUniformMixin",
+    "UIKeyframeSheetMixin",
+    "IRLightsCategoryIconMixin",
+    "bbs.SoftDrawQueueMixin",
+    "bbs.SoftEntryRunnerMixin",
+    "bbs.SoftDrawGateMixin",
+    "iris.SoftBlendMixin"${native_depth_mixin}
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

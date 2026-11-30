@@ -39,12 +39,11 @@ DEFAULT_JAVA_SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 
 # Import groups order
 IMPORT_GROUPS = [
-    # IRL CAL Editor / Local Project
-    "elgatopro300.cal_lights",
+    # IRL CAL Editor (unified package root)
+    "elgatopro300.irlcal",
     "elgatopro300",
-    # IRL Core / Companion
-    "org.qualet.irl",
-    "qualet.irlite",
+    # External optional adapters
+    "org.qualet",
     # BBS (optional reference / compat)
     "mchorse.bbs_mod",
     "mchorse",

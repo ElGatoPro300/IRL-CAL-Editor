@@ -1,135 +1,160 @@
 plugins {
-	id 'fabric-loom' version '1.17-SNAPSHOT'
-	id 'maven-publish'
+    id 'fabric-loom' version '1.19-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' apply false
+    id 'maven-publish'
 }
 
-version = project.mod_version + "-" + minecraft_version
+/* The matrix coordinator never loads a target's Loom project in its own process. */
+if (gradle.startParameter.taskNames.any { it.tokenize(':').last() == 'buildAll' }) {
+    apply from: 'gradle/build-all.gradle'
+    return
+}
+
+def requestedMinecraft = providers.gradleProperty('mc').getOrElse(project.minecraft_version)
+def officialNamespace = requestedMinecraft.startsWith('26.')
+apply plugin: officialNamespace ? 'net.fabricmc.fabric-loom' : 'fabric-loom'
+
+apply from: 'gradle/minecraft-targets.gradle'
+def target = minecraftTarget
+
+version = project.mod_version + '-' + project.minecraft_version
 group = project.maven_group
-
-base {
-	archivesName = project.archives_base_name
-}
+base { archivesName = project.archives_base_name }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
-	exclusiveContent {
-		forRepository {
-			maven {
-				name = "Modrinth"
-				url = "https://api.modrinth.com/maven"
-			}
-		}
-		filter {
-			includeGroup "maven.modrinth"
-		}
-	}
-
-	flatDir {
-        dirs 'libs'
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
     }
 }
 
+apply from: 'gradle/local-libraries.gradle'
+
 loom {
     splitEnvironmentSourceSets()
-
-	mods {
-		"irl-cal-editor" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
-
-	mixin {
-		defaultRefmapName = "cal-lights-refmap.json"
-		useLegacyMixinAp = true
-	}
+    runs { client { runDir providers.gradleProperty('runDir').getOrElse('run') } }
+    mods {
+        'irlcal_editor' {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
 }
 
-def irlCoreJar = "irl-core-${project.irl_core_version}-${project.minecraft_version}.jar"
+def generatedOfficial = file('build/source-bridge/official')
+if (officialNamespace) {
+    def prepareSources = tasks.register('prepareOfficialSources', Exec) {
+        inputs.files(['src/main/java', 'src/domain/java', 'src/client/java',
+            'src/platform/mc12111/client/java', 'src/platform/calUi12111/client/java',
+            'src/platform/keyGlfw/client/java', 'src/platform/casterModern/client/java',
+            'src/platform/iris18/client/java', 'src/platform/irisModernProfile/client/java',
+            'src/platform/blendSetup/client/java', 'src/platform/coreModern/client/java',
+            'src/platform/coreMc12111/client/java', 'src/platform/coreIrisModern/client/java',
+            'src/platform/coreGlModern/client/java', 'src/platform/coreIrisShared/client/java'].collect { fileTree(it) { include '**/*.java' } })
+        inputs.files(fileTree('tools/source_bridge') { include '*.py' }, fileTree('gradle/source-bridge') { include '*.gradle', 'gradle.properties' })
+        inputs.file 'gradle/minecraft-targets.json'
+        def bridgeLibraries = new File(file(providers.gradleProperty('libDir').getOrElse('lib')), '1.21.11')
+        inputs.files fileTree(bridgeLibraries) { include '*.jar' }
+        outputs.dir generatedOfficial
+        commandLine new File(projectDir, System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows') ? 'gradlew.bat' : 'gradlew'),
+            '-p', file('gradle/source-bridge'), 'prepareOfficialSources', '--console=plain'
+        if (providers.gradleProperty('libDir').isPresent()) {
+            args '-PlibDir=' + file(providers.gradleProperty('libDir').get()).absolutePath
+        }
+    }
+    tasks.withType(JavaCompile).configureEach { dependsOn prepareSources }
+    tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn prepareSources }
+}
+
+sourceSets {
+    if (officialNamespace) {
+        main.java.setSrcDirs([new File(generatedOfficial, 'main'), new File(generatedOfficial, 'domain')])
+        client.java.setSrcDirs([new File(generatedOfficial, 'client'), new File(generatedOfficial, 'caster'), new File(generatedOfficial, 'coreBackend')])
+    } else {
+        main.java.srcDir 'src/domain/java'
+    }
+    def clientAdapters = [
+        !officialNamespace ? "src/platform/${target.coreBackend}/client/java" : null,
+        "src/platform/${target.minecraftAdapter}/client/java",
+        "src/platform/${target.calUiAdapter}/client/java",
+        "src/platform/${target.keyAdapter ?: 'keyGlfw'}/client/java",
+        "src/platform/${officialNamespace ? (target.depthAdapter ?: 'empty') : (target.casterAdapter ?: 'casterImmediate')}/client/java",
+        "src/platform/${target.irisAdapter}/client/java",
+        "src/platform/${target.irisProfileAdapter ?: 'irisLegacyProfile'}/client/java",
+        "src/platform/${target.blendAdapter ?: (target.shaderBlendMethod == 'bind' ? 'blendBind' : 'blendApply')}/client/java",
+        "src/platform/${target.coreNative}/client/java",
+        target.coreMc ? "src/platform/${target.coreMc}/client/java" : null,
+        "src/platform/${target.coreIris}/client/java",
+        "src/platform/${target.coreGl}/client/java",
+        target.coreCamera ? "src/platform/${target.coreCamera}/client/java" : null,
+        target.coreAtlas ? "src/platform/${target.coreAtlas}/client/java" : null,
+        'src/platform/coreIrisShared/client/java'
+    ].findAll { it != null && file(it).exists() }.unique()
+    client.java.srcDirs(*clientAdapters)
+}
 
 dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    if (!officialNamespace) mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    def implementationScope = officialNamespace ? 'implementation' : 'modImplementation'
+    def withBbs = providers.gradleProperty('withBbs').orNull == 'true'
+    def bbsScope = officialNamespace ? (withBbs ? 'implementation' : 'compileOnly') : (withBbs ? 'modImplementation' : 'modCompileOnly')
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-	
-	// Uncomment the following line to enable the deprecated Fabric API modules. 
-	// These are included in the Fabric API production distribution and allow you to update your mod to the latest modules at a later more convenient time.
-
-	// modImplementation "net.fabricmc.fabric-api:fabric-api-deprecated:${project.fabric_version}"
-	modImplementation "maven.modrinth:sodium:mc1.21.1-0.6.13-fabric"
-	modImplementation "maven.modrinth:bbs-cml-edition:1.10.3-1.21.1"
-	modImplementation "maven.modrinth:iris:1.8.8+1.21.1-fabric"
-
-	modImplementation "org.anarres:jcpp:1.4.14"
-	modImplementation "io.github.douira:glsl-transformer:2.0.0-pre13"
-
-	implementation 'io.github.java-diff-utils:java-diff-utils:4.15'
-	
-	// Local dependencies (Put these jars in 'libs' folder)
-	modImplementation files("libs/${irlCoreJar}")
+    add(implementationScope, "net.fabricmc:fabric-loader:${project.loader_version}")
+    add(implementationScope, "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
+    add(bbsScope, files(localCmlJar))
+    add(implementationScope, "maven.modrinth:sodium:${target.sodium}")
+    add(implementationScope, "maven.modrinth:iris:${target.iris}")
+    add(implementationScope, 'org.anarres:jcpp:1.4.14')
+    add(implementationScope, "io.github.douira:glsl-transformer:${target.glslTransformer ?: '2.0.0-pre13'}")
+    implementation 'io.github.java-diff-utils:java-diff-utils:4.15'
 }
 
 processResources {
-	inputs.property "version", project.version
-	inputs.property "minecraft_version", project.minecraft_version
-	inputs.property "irl_core_jar", irlCoreJar
+    def properties = [
+        version: project.version,
+        minecraft_version: project.minecraft_version,
+        java_version: target.java
+    ]
+    inputs.properties properties
+    filesMatching('fabric.mod.json') { expand properties }
+    filesMatching('cal.mixins.json') { expand java_version: target.java }
+}
 
-	filesMatching("fabric.mod.json") {
-		expand(
-			"version": project.version,
-			"minecraft_version": project.minecraft_version,
-			"irl_core_jar": irlCoreJar
-		)
-	}
+tasks.named('processClientResources') {
+    def depthMixin = target.classicShadowDepth ? ',"bbs.ClassicShadowDepthMixin"' : ''
+    inputs.property('javaVersion', target.java)
+    inputs.property('classicShadowDepth', target.classicShadowDepth ?: false)
+    filesMatching('cal.client.mixins.json') { expand java_version: target.java }
+    filesMatching('irlite.client.mixins.json') { expand java_version: target.java, native_depth_mixin: depthMixin }
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+    options.encoding = 'UTF-8'
+    options.release = target.java
 }
 
 java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.toVersion(target.java)
+    targetCompatibility = JavaVersion.toVersion(target.java)
 }
 
 jar {
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-	from("LICENSE") {
-		rename { "${it}_${project.base.archivesName.get()}"}
-	}
-
-	from("libs/${irlCoreJar}") {
-		into "META-INF/jars"
-	}
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('LICENSE.md') { rename { "LICENSE_${project.base.archivesName.get()}.md" } }
 }
 
-// configure the maven publication
-publishing {
-	publications {
-		mavenJava(MavenPublication) {
-			from components.java
-		}
-	}
+tasks.withType(JavaExec).configureEach {
+    systemProperty 'irlite.platform.shaderBlendMethod', target.shaderBlendMethod
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(target.java) }
+}
 
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
-	}
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {}
 }

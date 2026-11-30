@@ -13,12 +13,22 @@
     "license": "MIT",
     "icon": "assets/cal/icon.png",
     "environment": "*",
+    "provides": [
+        "irlite",
+        "irl-core"
+    ],
     "entrypoints": {
         "main": [
-            "elgatopro300.cal_lights.CALLights"
+            "elgatopro300.irlcal.CALLights"
         ],
         "client": [
-            "elgatopro300.cal_lights.CALLightsClient"
+            "elgatopro300.irlcal.CALLightsClient"
+        ],
+        "bbs-addon": [
+            "elgatopro300.irlcal.bbs.IrlightsAddon"
+        ],
+        "bbs-client-addon": [
+            "elgatopro300.irlcal.bbs.client.IrlightsClientAddon"
         ]
     },
     "mixins": [
@@ -26,21 +36,23 @@
         {
             "config": "cal.client.mixins.json",
             "environment": "client"
-        }
-    ],
-    "jars": [
+        },
         {
-            "file": "META-INF/jars/${irl_core_jar}"
+            "config": "irlite.client.mixins.json",
+            "environment": "client"
         }
     ],
     "depends": {
         "fabricloader": ">=0.19.0",
-        "minecraft": "~${minecraft_version}",
-        "java": ">=21",
-        "fabric-api": "*",
-        "irl-core": "*"
+        "minecraft": "=${minecraft_version}",
+        "java": ">=${java_version}",
+        "fabric-api": "*"
     },
     "suggests": {
-        "irlite": "*"
+        "bbs": ">=3.0-beta-10"
+    },
+    "breaks": {
+        "irlite": "*",
+        "irl-core": "*"
     }
 }

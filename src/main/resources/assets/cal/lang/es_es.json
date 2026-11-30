@@ -3,6 +3,7 @@
     "category.cal": "IRL CAL Editor",
     "key.cal.create_light": "Crear Luz Aleatoria",
     "key.cal.editor": "Abrir Editor de Luces",
+    "key.category.cal.cal": "IRL CAL Editor",
     "message.cal.created_point": "Luz puntual creada: %s",
     "message.cal.created_spot": "Luz focal creada: %s"
 }

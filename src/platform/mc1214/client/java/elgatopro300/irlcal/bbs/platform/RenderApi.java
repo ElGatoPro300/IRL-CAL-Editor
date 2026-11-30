@@ -1,0 +1,171 @@
+package elgatopro300.irlcal.bbs.platform;
+
+import elgatopro300.irlcal.bbs.client.diag.VlProfiler;
+
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
+
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+
+/** Mapping-sensitive standalone-safe drawing operations for Minecraft 1.21.4. */
+public final class RenderApi
+{
+    private RenderApi()
+    {}
+
+    public static Identifier identifier(String namespace, String path)
+    {
+        return Identifier.of(namespace, path);
+    }
+
+    public static BufferBuilder begin(VertexFormat format)
+    {
+        return Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, format);
+    }
+
+    public static void colorVertex(BufferBuilder builder, Matrix4f matrix, float x, float y, float z, float r, float g, float b, float a)
+    {
+        builder.vertex(matrix, x, y, z).color(r, g, b, a);
+    }
+
+    public static void textureVertex(BufferBuilder builder, Matrix4f matrix, float x, float y, float z, float u, float v, float r, float g, float b)
+    {
+        builder.vertex(matrix, x, y, z).texture(u, v).color(r, g, b, 1F);
+    }
+
+    public static void pushModelView()
+    {
+        RenderSystem.getModelViewStack().pushMatrix();
+    }
+
+    public static void popModelView()
+    {
+        RenderSystem.getModelViewStack().popMatrix();
+    }
+
+    public static void modelView(Matrix4f matrix)
+    {
+        RenderSystem.getModelViewStack().set(matrix);
+    }
+
+    public static int overlay(LivingEntity entity, float tickDelta)
+    {
+        return OverlayTexture.getUv(0F, entity.hurtTime > 0 || entity.deathTime > 0);
+    }
+
+    public static void renderEntity(Entity entity, double x, double y, double z, float yaw, float tickDelta, MatrixStack stack, VertexConsumerProvider.Immediate buffers, int light)
+    {
+        MinecraftClient.getInstance().getEntityRenderDispatcher().render(entity, x, y, z, tickDelta, stack, buffers, light);
+    }
+
+    public static void enableBlend()
+    {
+        RenderSystem.enableBlend();
+    }
+
+    public static void disableBlend()
+    {
+        RenderSystem.disableBlend();
+    }
+
+    public static void defaultBlendFunc()
+    {
+        RenderSystem.defaultBlendFunc();
+    }
+
+    public static void enableDepthTest()
+    {
+        RenderSystem.enableDepthTest();
+    }
+
+    public static void disableDepthTest()
+    {
+        RenderSystem.disableDepthTest();
+    }
+
+    public static void enableCull()
+    {
+        RenderSystem.enableCull();
+    }
+
+    public static void disableCull()
+    {
+        RenderSystem.disableCull();
+    }
+
+    public static void depthMask(boolean value)
+    {
+        RenderSystem.depthMask(value);
+    }
+
+    public static Vec3d cameraPosition(Camera camera)
+    {
+        return camera.getPos();
+    }
+
+    public static Quaternionf cameraRotation(Camera camera)
+    {
+        return new Quaternionf(camera.getRotation());
+    }
+
+    public static Camera camera()
+    {
+        return MinecraftClient.getInstance().gameRenderer.getCamera();
+    }
+
+    public static Screen screen()
+    {
+        return MinecraftClient.getInstance().currentScreen;
+    }
+
+    public static Matrix4f modelViewMatrix()
+    {
+        return new Matrix4f(RenderSystem.getModelViewMatrix());
+    }
+
+    public static void flushEntityBuffers()
+    {
+        MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers().draw();
+    }
+
+    public static void rotateYaw(MatrixStack stack, float yaw)
+    {
+        stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw));
+    }
+
+    public static int fullLight()
+    {
+        return LightmapTextureManager.pack(15, 15);
+    }
+
+    public static void registerProfilerHud()
+    {
+        HudRenderCallback.EVENT.register((context, delta) ->
+            VlProfiler.renderHud((message, x, y, color) ->
+                context.drawText(MinecraftClient.getInstance().textRenderer, message, x, y, color, true)));
+    }
+
+    public static void chat(String message)
+    {
+        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(Text.literal(message));
+    }
+}

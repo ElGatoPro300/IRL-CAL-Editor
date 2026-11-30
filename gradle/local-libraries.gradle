@@ -1,0 +1,77 @@
+import groovy.json.JsonSlurper
+import java.util.jar.Manifest
+import java.util.zip.ZipFile
+
+/* Resolve only the CML host library for the selected Minecraft target. Never load a mixed fileTree. */
+def libraryRoot = file(providers.gradleProperty('libDir').getOrElse(project.findProperty('localLibraryRoot') ?: 'lib'))
+def libraryFolder = new File(libraryRoot, project.minecraft_version)
+def inspect = { File jar ->
+    new ZipFile(jar).withCloseable { zip ->
+        def metadata = zip.getEntry('fabric.mod.json')
+        if (metadata == null) {
+            throw new GradleException("Missing fabric.mod.json in ${jar}")
+        }
+        def mod = zip.getInputStream(metadata).withCloseable { stream -> new JsonSlurper().parse(stream) }
+        def manifestEntry = zip.getEntry('META-INF/MANIFEST.MF')
+        def attributes = manifestEntry == null ? new java.util.jar.Attributes() : zip.getInputStream(manifestEntry).withCloseable { stream ->
+            new Manifest(stream).mainAttributes
+        }
+        [file: jar, id: mod.id, version: mod.version, minecraft: attributes.getValue('Fabric-Minecraft-Version'),
+            namespace: attributes.getValue('Fabric-Mapping-Namespace')]
+    }
+}
+def select = { String id, String override ->
+    def supplied = providers.gradleProperty(override).orNull
+    def candidates = supplied == null ? (libraryFolder.listFiles()?.findAll {
+        it.isFile() && it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') && !it.name.endsWith('-dev.jar')
+    } ?: []) : [file(supplied)]
+    def entries = candidates.collect { jar ->
+        if (!jar.isFile()) throw new GradleException("Local library does not exist: ${jar}")
+        inspect(jar)
+    }.findAll { it.id == id }
+    if (entries.size() != 1) {
+        throw new GradleException("Expected one '${id}' JAR for Minecraft ${project.minecraft_version} in ${libraryFolder}; found ${entries.size()}. Use -P${override}=<matching remapped jar> to override.")
+    }
+    def entry = entries.first()
+    if (entry.minecraft != project.minecraft_version) {
+        throw new GradleException("Wrong Minecraft library: ${entry.file.name} was built for ${entry.minecraft ?: 'an unknown version'}, expected ${project.minecraft_version}.")
+    }
+    def expectedNamespace = project.findProperty('minecraftTarget')?.namespace ?: 'intermediary'
+    if (entry.namespace != expectedNamespace) {
+        throw new GradleException("Local library must use ${expectedNamespace} mappings: ${entry.file} (namespace ${entry.namespace ?: 'unknown'}).")
+    }
+    entry
+}
+def cml = select('bbs', 'cmlJar')
+/* cml_version is the oldest CML accepted: 3.0-beta-10 accepts beta-10, later betas and any later release. */
+def hostRank = { String version ->
+    def match = (version =~ /^(\d+)\.(\d+)(?:\.(\d+))?(?:-beta-(\d+))?/)
+    if (!match.find()) {
+        throw new GradleException("Cannot read the CML version '${version}'; expected something like 3.0-beta-10.")
+    }
+    /* A release ranks above every beta of the same number */
+    [match.group(1) as int, match.group(2) as int, (match.group(3) ?: '0') as int, match.group(4) == null ? 1 : 0, (match.group(4) ?: '0') as int]
+}
+def requiredHost = providers.gradleProperty('cml_version').getOrElse('3.0-beta-10')
+def requiredRank = hostRank(requiredHost)
+def foundRank = hostRank(cml.version.toString())
+def tooOld = false
+for (int i = 0; i < requiredRank.size(); i++) {
+    if (foundRank[i] != requiredRank[i]) {
+        tooOld = foundRank[i] < requiredRank[i]
+        break
+    }
+}
+if (tooOld) {
+    throw new GradleException("Expected CML ${requiredHost} or newer; found ${cml.version} in ${cml.file}")
+}
+ext.localCmlJar = cml.file
+
+tasks.register('verifyLocalLibraries') {
+    group = 'verification'
+    description = 'Show the exact local CML library selected for this Minecraft version.'
+    inputs.files(cml.file)
+    doLast {
+        logger.lifecycle("Minecraft ${project.minecraft_version}: CML ${cml.version} -> ${cml.file}")
+    }
+}
