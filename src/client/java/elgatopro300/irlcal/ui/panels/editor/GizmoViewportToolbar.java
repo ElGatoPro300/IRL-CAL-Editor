@@ -79,9 +79,10 @@ public class GizmoViewportToolbar
 
         int spaceY = y + MODES.length * BTN_H;
         boolean hoverSpace = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= spaceY && ctx.mouseY < spaceY + BTN_H;
+        CLIcon spaceIcon = currentSpace == GizmoSpace.LOCAL ? CalLightsIcons.SPACE_LOCAL : CalLightsIcons.SPACE_GLOBAL;
 
         ctx.batcher.box(x, spaceY, x + BAR_W, spaceY + 1, 0xFF2E303A);
-        this.drawButton(ctx, x, spaceY, CalLightsIcons.GLOBE, currentSpace == GizmoSpace.LOCAL, hoverSpace, 0xFFD97706);
+        this.drawButton(ctx, x, spaceY, spaceIcon, currentSpace == GizmoSpace.LOCAL, hoverSpace, 0xFFD97706);
 
         if (hoverSpace)
         {

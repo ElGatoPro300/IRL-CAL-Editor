@@ -4,8 +4,17 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-public class CalLightsIcons {
+/**
+ * Icon registry matching BBS CML 3.0's {@code icons.png} + {@code icons_extra.png}
+ * atlases alongside CAL light &amp; flare textures.
+ */
+public class CalLightsIcons
+{
+    public static final Map<String, CLIcon> ALL_ICONS = new HashMap<>();
+    public static final CLIcon NONE = new CLIcon(null, "none", 0, 0);
+
     public static CLTexture ICONS_TEXTURE;
+    public static CLTexture ICONS_EXTRA_TEXTURE;
     public static CLTexture FLARE_TEXTURE;
     public static CLTexture FLARE_GLOW_TEXTURE;
     public static CLTexture FLARE_RAY_TEXTURE;
@@ -13,14 +22,13 @@ public class CalLightsIcons {
     public static CLTexture POINT_LIGHT_TINT_TEXTURE;
     public static CLTexture SPOT_LIGHT_STATIC_TEXTURE;
     public static CLTexture SPOT_LIGHT_TINT_TEXTURE;
-    public static final Map<String, CLIcon> ALL_ICONS = new HashMap<>();
 
-    // Standard mappings
+    /* CAL custom light & gizmo icons */
     public static CLIcon POINT_LIGHT;
     public static CLIcon SPOT_LIGHT;
     public static CLIcon GIZMO;
 
-    // Remapped Atlas Icons
+    /* Row y=0 */
     public static CLIcon GEAR;
     public static CLIcon MORE;
     public static CLIcon SAVED;
@@ -39,6 +47,7 @@ public class CalLightsIcons {
     public static CLIcon CUT;
     public static CLIcon REFRESH;
 
+    /* Row y=16 */
     public static CLIcon DOWNLOAD;
     public static CLIcon UPLOAD;
     public static CLIcon SERVER;
@@ -58,6 +67,7 @@ public class CalLightsIcons {
     public static CLIcon REVERSE;
     public static CLIcon BLOCK;
 
+    /* Row y=32 */
     public static CLIcon FAVORITE;
     public static CLIcon VISIBLE;
     public static CLIcon INVISIBLE;
@@ -75,6 +85,7 @@ public class CalLightsIcons {
     public static CLIcon MOVE_TO;
     public static CLIcon GRAPH;
 
+    /* Row y=48 */
     public static CLIcon WRENCH;
     public static CLIcon EXCLAMATION;
     public static CLIcon LEFTLOAD;
@@ -92,6 +103,7 @@ public class CalLightsIcons {
     public static CLIcon UNDO;
     public static CLIcon CONSOLE;
 
+    /* Row y=64 */
     public static CLIcon IN;
     public static CLIcon OUT;
     public static CLIcon PROPERTIES;
@@ -109,6 +121,7 @@ public class CalLightsIcons {
     public static CLIcon PLAYER;
     public static CLIcon TRASH;
 
+    /* Row y=80 */
     public static CLIcon YOUTUBE;
     public static CLIcon TWITTER;
     public static CLIcon CHICKEN;
@@ -126,6 +139,7 @@ public class CalLightsIcons {
     public static CLIcon LOOKING;
     public static CLIcon EXTERNAL;
 
+    /* Row y=96 */
     public static CLIcon FILM;
     public static CLIcon OUTLINE;
     public static CLIcon BRICKS;
@@ -143,6 +157,7 @@ public class CalLightsIcons {
     public static CLIcon ARROW_DOWN;
     public static CLIcon ARROW_RIGHT;
 
+    /* Row y=112 */
     public static CLIcon ARROW_LEFT;
     public static CLIcon HEART;
     public static CLIcon SHARD;
@@ -159,9 +174,78 @@ public class CalLightsIcons {
     public static CLIcon TRIGGER;
     public static CLIcon KEY;
     public static CLIcon VOICE;
-    public static CLIcon COLOR;
 
-    // Easing / Interpolations icons
+    /* Row y=128 */
+    public static CLIcon TWITCH;
+    public static CLIcon BILIBILI;
+    public static CLIcon TIKTOK;
+    public static CLIcon LINK;
+    public static CLIcon USER;
+    public static CLIcon MORPH;
+    public static CLIcon SCALE;
+    public static CLIcon X;
+    public static CLIcon Y;
+    public static CLIcon Z;
+    public static CLIcon VIDEO_CAMERA;
+    public static CLIcon COLOR;
+    public static CLIcon CLIP_HANLDE_LEFT;
+    public static CLIcon CLIP_HANLDE_RIGHT;
+    public static CLIcon ACTION;
+    public static CLIcon DROP;
+    public static CLIcon ONION_SKIN;
+
+    /* Row y=144 */
+    public static CLIcon SUN;
+    public static CLIcon STOPWATCH;
+    public static CLIcon HEART_ALT;
+    public static CLIcon SKULL;
+    public static CLIcon SHAPES;
+    public static CLIcon SQUARE;
+    public static CLIcon TRIANGLE;
+    public static CLIcon DIAMOND;
+    public static CLIcon CIRCLE;
+    public static CLIcon TRI_STAR;
+    public static CLIcon FOUR_STAR;
+    public static CLIcon FIVE_STAR;
+    public static CLIcon SIX_STAR;
+    public static CLIcon LIKE;
+    public static CLIcon DISLIKE;
+    public static CLIcon LAYOUT;
+
+    /* Row y=160 */
+    public static CLIcon HORIZONTAL;
+    public static CLIcon VERTICAL;
+    public static CLIcon IK;
+    public static CLIcon PHYSICS;
+    public static CLIcon EYEDROPPER;
+    public static CLIcon MODEL_EDITOR;
+    public static CLIcon GEOMETRY_EDITOR;
+    public static CLIcon WARNING;
+    public static CLIcon HORIZONTAL_ARROW;
+    public static CLIcon VERTICAL_ARROW;
+    public static CLIcon INVENTORY;
+    public static CLIcon SPACE_GLOBAL;
+    public static CLIcon SPACE_LOCAL;
+    public static CLIcon SPACE_VIEW;
+    public static CLIcon SPACE_PARENT;
+    public static CLIcon BRUSH;
+    public static CLIcon ERASER;
+
+    /* Row y=176 */
+    public static CLIcon DROPPER;
+    public static CLIcon DEGRADED;
+    public static CLIcon HELMET;
+    public static CLIcon CHESTPLATE;
+    public static CLIcon LEGINGS;
+    public static CLIcon BOOTS;
+    public static CLIcon NEWSPAPER;
+    public static CLIcon PICKAXE;
+    public static CLIcon SWORD;
+    public static CLIcon DISCORD;
+    public static CLIcon IMAGEN;
+    public static CLIcon MOON;
+
+    /* Easing & interpolation rows y=208, 224, 240 */
     public static CLIcon INTERP_LINEAR;
     public static CLIcon INTERP_CONST;
     public static CLIcon INTERP_STEP;
@@ -175,7 +259,13 @@ public class CalLightsIcons {
     public static CLIcon INTERP_BOUNCE_INOUT;
     public static CLIcon INTERP_SINE_INOUT;
     public static CLIcon INTERP_CIRCLE_INOUT;
+    public static CLIcon INTERP_BEZIER;
+    public static CLIcon INTERP_AKIMA;
+    public static CLIcon INTERP_MAKIMA;
 
+    public static CLIcon INTERP_CUBIC;
+    public static CLIcon INTERP_HERMITE;
+    public static CLIcon INTERP_TCB;
     public static CLIcon INTERP_QUAD_OUT;
     public static CLIcon INTERP_CUBIC_OUT;
     public static CLIcon INTERP_QUART_OUT;
@@ -186,7 +276,12 @@ public class CalLightsIcons {
     public static CLIcon INTERP_BOUNCE_OUT;
     public static CLIcon INTERP_SINE_OUT;
     public static CLIcon INTERP_CIRCLE_OUT;
+    public static CLIcon INTERP_BSPLINE;
+    public static CLIcon INTERP_MONOTONE;
 
+    public static CLIcon INTERP_NURBS;
+    public static CLIcon INTERP_SMOOTHSTEP;
+    public static CLIcon INTERP_SMOOTHERSTEP;
     public static CLIcon INTERP_QUAD_IN;
     public static CLIcon INTERP_CUBIC_IN;
     public static CLIcon INTERP_QUART_IN;
@@ -198,250 +293,363 @@ public class CalLightsIcons {
     public static CLIcon INTERP_SINE_IN;
     public static CLIcon INTERP_CIRCLE_IN;
 
-    public static void init() {
-        InputStream stream = CalLightsIcons.class
-            .getResourceAsStream("/assets/cal/assets/textures/icons.png");
-        if (stream == null) {
-            stream = CalLightsIcons.class
-                .getResourceAsStream("/assets/cal/textures/icons.png");
-        }
-        if (stream == null) {
-            throw new RuntimeException("Could not find icons.png resource in classpath!");
-        }
-        ICONS_TEXTURE = new CLTexture(stream, true);
+    /* Extra 64x64 atlas (icons_extra.png) */
+    public static CLIcon CHECKBOARD;
+    public static CLIcon DISABLED;
+    public static CLIcon CURSOR;
+    public static CLIcon KEY_CAP_LEFT;
+    public static CLIcon KEY_CAP_REPEATABLE;
+    public static CLIcon KEY_CAP_RIGHT;
+    public static CLIcon MOUSE_LMB;
+    public static CLIcon MOUSE_RMB;
+    public static CLIcon MOUSE_BODY;
 
-        InputStream flareStream = CalLightsIcons.class
-            .getResourceAsStream("/assets/cal/assets/textures/flare.png");
-        if (flareStream == null) {
-            flareStream = CalLightsIcons.class
-                .getResourceAsStream("/assets/cal/textures/flare.png");
-        }
-        if (flareStream != null) {
-            FLARE_TEXTURE = new CLTexture(flareStream);
-        }
-
-        InputStream flareGlowStream = CalLightsIcons.class
-            .getResourceAsStream("/assets/cal/assets/textures/flare_glow.png");
-        if (flareGlowStream == null) {
-            flareGlowStream = CalLightsIcons.class
-                .getResourceAsStream("/assets/cal/textures/flare_glow.png");
-        }
-        if (flareGlowStream != null) {
-            FLARE_GLOW_TEXTURE = new CLTexture(flareGlowStream);
-        }
-
-        InputStream flareRayStream = CalLightsIcons.class
-            .getResourceAsStream("/assets/cal/assets/textures/flare_ray.png");
-        if (flareRayStream == null) {
-            flareRayStream = CalLightsIcons.class
-                .getResourceAsStream("/assets/cal/textures/flare_ray.png");
-        }
-        if (flareRayStream != null) {
-            FLARE_RAY_TEXTURE = new CLTexture(flareRayStream);
-        }
-
-        InputStream pointStaticStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/assets/textures/point_texture_static.png");
-        if (pointStaticStream == null) pointStaticStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/textures/point_texture_static.png");
-        POINT_LIGHT_STATIC_TEXTURE = new CLTexture(pointStaticStream, true);
-
-        InputStream pointTintStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/assets/textures/point_texture_tint.png");
-        if (pointTintStream == null) pointTintStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/textures/point_texture_tint.png");
-        POINT_LIGHT_TINT_TEXTURE = new CLTexture(pointTintStream, true);
-
-        InputStream spotStaticStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/assets/textures/spot_texture_static.png");
-        if (spotStaticStream == null) spotStaticStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/textures/spot_texture_static.png");
-        SPOT_LIGHT_STATIC_TEXTURE = new CLTexture(spotStaticStream, true);
-
-        InputStream spotTintStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/assets/textures/spot_texture_tint.png");
-        if (spotTintStream == null) spotTintStream = CalLightsIcons.class.getResourceAsStream("/assets/cal/textures/spot_texture_tint.png");
-        SPOT_LIGHT_TINT_TEXTURE = new CLTexture(spotTintStream, true);
-
-        // Core lights
-        POINT_LIGHT   = register("point_light", new CLIcon(POINT_LIGHT_STATIC_TEXTURE, POINT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
-        SPOT_LIGHT    = register("spot_light", new CLIcon(SPOT_LIGHT_STATIC_TEXTURE, SPOT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
-        GIZMO         = register("gizmo", new CLIcon(ICONS_TEXTURE, 0, 32, 16, 16));
-
-        // Remap entire Atlas
-        GEAR          = register("gear", new CLIcon(ICONS_TEXTURE, 0, 0, 16, 16));
-        MORE          = register("more", new CLIcon(ICONS_TEXTURE, 16, 0, 16, 16));
-        SAVED         = register("saved", new CLIcon(ICONS_TEXTURE, 32, 0, 16, 16));
-        SAVE          = register("save", new CLIcon(ICONS_TEXTURE, 48, 0, 16, 16));
-        ADD           = register("add", new CLIcon(ICONS_TEXTURE, 64, 0, 16, 16));
-        DUPE          = register("dupe", new CLIcon(ICONS_TEXTURE, 80, 0, 16, 16));
-        REMOVE        = register("remove", new CLIcon(ICONS_TEXTURE, 96, 0, 16, 16));
-        POSE          = register("pose", new CLIcon(ICONS_TEXTURE, 112, 0, 16, 16));
-        FILTER        = register("filter", new CLIcon(ICONS_TEXTURE, 128, 0, 16, 16));
-        MOVE_UP       = register("move_up", new CLIcon(ICONS_TEXTURE, 144, 0, 16, 8));
-        MOVE_DOWN     = register("move_down", new CLIcon(ICONS_TEXTURE, 144, 8, 16, 8));
-        LOCKED        = register("locked", new CLIcon(ICONS_TEXTURE, 160, 0, 16, 16));
-        UNLOCKED      = register("unlocked", new CLIcon(ICONS_TEXTURE, 176, 0, 16, 16));
-        COPY          = register("copy", new CLIcon(ICONS_TEXTURE, 192, 0, 16, 16));
-        PASTE         = register("paste", new CLIcon(ICONS_TEXTURE, 208, 0, 16, 16));
-        CUT           = register("cut", new CLIcon(ICONS_TEXTURE, 224, 0, 16, 16));
-        REFRESH       = register("refresh", new CLIcon(ICONS_TEXTURE, 240, 0, 16, 16));
-
-        DOWNLOAD      = register("download", new CLIcon(ICONS_TEXTURE, 0, 16, 16, 16));
-        UPLOAD        = register("upload", new CLIcon(ICONS_TEXTURE, 16, 16, 16, 16));
-        SERVER        = register("server", new CLIcon(ICONS_TEXTURE, 32, 16, 16, 16));
-        FOLDER        = register("folder", new CLIcon(ICONS_TEXTURE, 48, 16, 16, 16));
-        IMAGE         = register("image", new CLIcon(ICONS_TEXTURE, 64, 16, 16, 16));
-        EDIT          = register("edit", new CLIcon(ICONS_TEXTURE, 80, 16, 16, 16));
-        MATERIAL      = register("material", new CLIcon(ICONS_TEXTURE, 96, 16, 16, 16));
-        CLOSE         = register("close", new CLIcon(ICONS_TEXTURE, 112, 16, 16, 16));
-        LIMB          = register("limb", new CLIcon(ICONS_TEXTURE, 128, 16, 16, 16));
-        CODE          = register("code", new CLIcon(ICONS_TEXTURE, 144, 16, 16, 16));
-        MOVE_LEFT     = register("move_left", new CLIcon(ICONS_TEXTURE, 146, 16, 6, 16));
-        MOVE_RIGHT    = register("move_right", new CLIcon(ICONS_TEXTURE, 152, 16, 6, 16));
-        HELP          = register("help", new CLIcon(ICONS_TEXTURE, 160, 16, 16, 16));
-        LEFT_HANDLE   = register("left_handle", new CLIcon(ICONS_TEXTURE, 176, 16, 16, 16));
-        MAIN_HANDLE   = register("main_handle", new CLIcon(ICONS_TEXTURE, 192, 16, 16, 16));
-        RIGHT_HANDLE  = register("right_handle", new CLIcon(ICONS_TEXTURE, 208, 16, 16, 16));
-        REVERSE       = register("reverse", new CLIcon(ICONS_TEXTURE, 224, 16, 16, 16));
-        BLOCK         = register("block", new CLIcon(ICONS_TEXTURE, 240, 16, 16, 16));
-
-        FAVORITE      = register("favorite", new CLIcon(ICONS_TEXTURE, 0, 32, 16, 16));
-        VISIBLE       = register("visible", new CLIcon(ICONS_TEXTURE, 16, 32, 16, 16));
-        INVISIBLE     = register("invisible", new CLIcon(ICONS_TEXTURE, 32, 32, 16, 16));
-        PLAY          = register("play", new CLIcon(ICONS_TEXTURE, 48, 32, 16, 16));
-        PAUSE         = register("pause", new CLIcon(ICONS_TEXTURE, 64, 32, 16, 16));
-        MAXIMIZE      = register("maximize", new CLIcon(ICONS_TEXTURE, 80, 32, 16, 16));
-        MINIMIZE      = register("minimize", new CLIcon(ICONS_TEXTURE, 96, 32, 16, 16));
-        STOP          = register("stop", new CLIcon(ICONS_TEXTURE, 112, 32, 16, 16));
-        FULLSCREEN    = register("fullscreen", new CLIcon(ICONS_TEXTURE, 128, 32, 16, 16));
-        ALL_DIRECTIONS= register("all_directions", new CLIcon(ICONS_TEXTURE, 144, 32, 16, 16));
-        SPHERE        = register("sphere", new CLIcon(ICONS_TEXTURE, 160, 32, 16, 16));
-        SHIFT_TO      = register("shift_to", new CLIcon(ICONS_TEXTURE, 176, 32, 16, 16));
-        SHIFT_FORWARD = register("shift_forward", new CLIcon(ICONS_TEXTURE, 192, 32, 16, 16));
-        SHIFT_BACKWARD= register("shift_backward", new CLIcon(ICONS_TEXTURE, 208, 32, 16, 16));
-        MOVE_TO       = register("move_to", new CLIcon(ICONS_TEXTURE, 224, 32, 16, 16));
-        GRAPH         = register("graph", new CLIcon(ICONS_TEXTURE, 240, 32, 16, 16));
-
-        WRENCH        = register("wrench", new CLIcon(ICONS_TEXTURE, 0, 48, 16, 16));
-        EXCLAMATION   = register("exclamation", new CLIcon(ICONS_TEXTURE, 16, 48, 16, 16));
-        LEFTLOAD      = register("leftload", new CLIcon(ICONS_TEXTURE, 32, 48, 16, 16));
-        RIGHTLOAD     = register("rightload", new CLIcon(ICONS_TEXTURE, 48, 48, 16, 16));
-        BUBBLE        = register("bubble", new CLIcon(ICONS_TEXTURE, 64, 48, 16, 16));
-        FILE          = register("file", new CLIcon(ICONS_TEXTURE, 80, 48, 16, 16));
-        PROCESSOR     = register("processor", new CLIcon(ICONS_TEXTURE, 96, 48, 16, 16));
-        MAZE          = register("maze", new CLIcon(ICONS_TEXTURE, 112, 48, 16, 16));
-        BOOKMARK      = register("bookmark", new CLIcon(ICONS_TEXTURE, 128, 48, 16, 16));
-        SOUND         = register("sound", new CLIcon(ICONS_TEXTURE, 144, 48, 16, 16));
-        SEARCH        = register("search", new CLIcon(ICONS_TEXTURE, 160, 48, 16, 16));
-        CYLINDER      = register("cylinder", new CLIcon(ICONS_TEXTURE, 176, 48, 16, 16));
-        LINE          = register("line", new CLIcon(ICONS_TEXTURE, 192, 48, 16, 16));
-        REDO          = register("redo", new CLIcon(ICONS_TEXTURE, 208, 48, 16, 16));
-        UNDO          = register("undo", new CLIcon(ICONS_TEXTURE, 224, 48, 16, 16));
-        CONSOLE       = register("console", new CLIcon(ICONS_TEXTURE, 240, 48, 16, 16));
-
-        IN            = register("in", new CLIcon(ICONS_TEXTURE, 0, 64, 16, 16));
-        OUT           = register("out", new CLIcon(ICONS_TEXTURE, 16, 64, 16, 16));
-        PROPERTIES    = register("properties", new CLIcon(ICONS_TEXTURE, 32, 64, 16, 16));
-        FONT          = register("font", new CLIcon(ICONS_TEXTURE, 48, 64, 16, 16));
-        FRUSTUM       = register("frustum", new CLIcon(ICONS_TEXTURE, 64, 64, 16, 16));
-        FRAME_NEXT    = register("frame_next", new CLIcon(ICONS_TEXTURE, 80, 64, 16, 16));
-        FRAME_PREV    = register("frame_prev", new CLIcon(ICONS_TEXTURE, 96, 64, 16, 16));
-        FORWARD       = register("forward", new CLIcon(ICONS_TEXTURE, 112, 64, 16, 16));
-        BACKWARD      = register("backward", new CLIcon(ICONS_TEXTURE, 128, 64, 16, 16));
-        PLANE         = register("plane", new CLIcon(ICONS_TEXTURE, 144, 64, 16, 16));
-        HELICOPTER    = register("helicopter", new CLIcon(ICONS_TEXTURE, 160, 64, 16, 16));
-        ORBIT         = register("orbit", new CLIcon(ICONS_TEXTURE, 176, 64, 16, 16));
-        CURVES        = register("curves", new CLIcon(ICONS_TEXTURE, 192, 64, 16, 16));
-        ENVELOPE      = register("envelope", new CLIcon(ICONS_TEXTURE, 208, 64, 16, 16));
-        PLAYER        = register("player", new CLIcon(ICONS_TEXTURE, 224, 64, 16, 16));
-        TRASH         = register("trash", new CLIcon(ICONS_TEXTURE, 240, 64, 16, 16));
-
-        YOUTUBE       = register("youtube", new CLIcon(ICONS_TEXTURE, 0, 80, 16, 16));
-        TWITTER       = register("twitter", new CLIcon(ICONS_TEXTURE, 16, 80, 16, 16));
-        CHICKEN       = register("chicken", new CLIcon(ICONS_TEXTURE, 32, 80, 16, 16));
-        SPRAY         = register("spray", new CLIcon(ICONS_TEXTURE, 48, 80, 16, 16));
-        BUCKET        = register("bucket", new CLIcon(ICONS_TEXTURE, 64, 80, 16, 16));
-        TREE          = register("tree", new CLIcon(ICONS_TEXTURE, 80, 80, 16, 16));
-        CROPS         = register("crops", new CLIcon(ICONS_TEXTURE, 96, 80, 16, 16));
-        SLAB          = register("slab", new CLIcon(ICONS_TEXTURE, 112, 80, 16, 16));
-        STAIR         = register("stair", new CLIcon(ICONS_TEXTURE, 128, 80, 16, 16));
-        GLOBE         = register("globe", new CLIcon(ICONS_TEXTURE, 144, 80, 16, 16));
-        BULLET        = register("bullet", new CLIcon(ICONS_TEXTURE, 160, 80, 16, 16));
-        PARTICLE      = register("particle", new CLIcon(ICONS_TEXTURE, 176, 80, 16, 16));
-        SCENE         = register("scene", new CLIcon(ICONS_TEXTURE, 192, 80, 16, 16));
-        EDITOR        = register("editor", new CLIcon(ICONS_TEXTURE, 208, 80, 16, 16));
-        LOOKING       = register("looking", new CLIcon(ICONS_TEXTURE, 224, 80, 16, 16));
-        EXTERNAL      = register("external", new CLIcon(ICONS_TEXTURE, 240, 80, 16, 16));
-
-        FILM          = register("film", new CLIcon(ICONS_TEXTURE, 0, 96, 16, 16));
-        OUTLINE       = register("outline", new CLIcon(ICONS_TEXTURE, 16, 96, 16, 16));
-        BRICKS        = register("bricks", new CLIcon(ICONS_TEXTURE, 32, 96, 16, 16));
-        CONVERT       = register("convert", new CLIcon(ICONS_TEXTURE, 48, 96, 16, 16));
-        JOYSTICK      = register("joystick", new CLIcon(ICONS_TEXTURE, 64, 96, 16, 16));
-        CUP           = register("cup", new CLIcon(ICONS_TEXTURE, 80, 96, 16, 16));
-        CHECKMARK     = register("checkmark", new CLIcon(ICONS_TEXTURE, 96, 96, 16, 16));
-        STRUCTURE     = register("structure", new CLIcon(ICONS_TEXTURE, 112, 96, 16, 16));
-        ARC           = register("arc", new CLIcon(ICONS_TEXTURE, 128, 96, 16, 16));
-        LIST          = register("list", new CLIcon(ICONS_TEXTURE, 144, 96, 16, 16));
-        SETTINGS      = register("settings", new CLIcon(ICONS_TEXTURE, 160, 96, 16, 16));
-        GALLERY       = register("gallery", new CLIcon(ICONS_TEXTURE, 176, 96, 16, 16));
-        EXCHANGE      = register("exchange", new CLIcon(ICONS_TEXTURE, 192, 96, 16, 16));
-        ARROW_UP      = register("arrow_up", new CLIcon(ICONS_TEXTURE, 208, 96, 16, 16));
-        ARROW_DOWN    = register("arrow_down", new CLIcon(ICONS_TEXTURE, 224, 96, 16, 16));
-        ARROW_RIGHT   = register("arrow_right", new CLIcon(ICONS_TEXTURE, 240, 96, 16, 16));
-
-        ARROW_LEFT    = register("arrow_left", new CLIcon(ICONS_TEXTURE, 0, 112, 16, 16));
-        HEART         = register("heart", new CLIcon(ICONS_TEXTURE, 16, 112, 16, 16));
-        SHARD         = register("shard", new CLIcon(ICONS_TEXTURE, 32, 112, 16, 16));
-        POINTER       = register("pointer", new CLIcon(ICONS_TEXTURE, 48, 112, 16, 16));
-        SNOWFLAKE     = register("snowflake", new CLIcon(ICONS_TEXTURE, 64, 112, 16, 16));
-        OUTLINE_SPHERE= register("outline_sphere", new CLIcon(ICONS_TEXTURE, 80, 112, 16, 16));
-        CAMERA        = register("camera", new CLIcon(ICONS_TEXTURE, 96, 112, 16, 16));
-        FADING        = register("fading", new CLIcon(ICONS_TEXTURE, 112, 112, 16, 16));
-        TIME          = register("time", new CLIcon(ICONS_TEXTURE, 128, 112, 16, 16));
-        LIGHT         = register("light", new CLIcon(ICONS_TEXTURE, 144, 112, 16, 16));
-        KEY_CAP       = register("key_cap", new CLIcon(ICONS_TEXTURE, 160, 112, 16, 16));
-        LEFT_STICK    = register("left_stick", new CLIcon(ICONS_TEXTURE, 176, 112, 16, 16));
-        RIGHT_STICK   = register("right_stick", new CLIcon(ICONS_TEXTURE, 192, 112, 16, 16));
-        TRIGGER       = register("trigger", new CLIcon(ICONS_TEXTURE, 208, 112, 16, 16));
-        KEY           = register("key", new CLIcon(ICONS_TEXTURE, 224, 112, 16, 16));
-        VOICE         = register("voice", new CLIcon(ICONS_TEXTURE, 240, 112, 16, 16));
-
-        // Register In/Out/InOut curves
-        INTERP_LINEAR       = register("interp_linear", new CLIcon(ICONS_TEXTURE, 0, 192, 16, 16));
-        INTERP_CONST        = register("interp_const", new CLIcon(ICONS_TEXTURE, 16, 192, 16, 16));
-        INTERP_STEP         = register("interp_step", new CLIcon(ICONS_TEXTURE, 32, 192, 16, 16));
-        INTERP_QUAD_INOUT   = register("interp_quad_inout", new CLIcon(ICONS_TEXTURE, 48, 192, 16, 16));
-        INTERP_CUBIC_INOUT  = register("interp_cubic_inout", new CLIcon(ICONS_TEXTURE, 64, 192, 16, 16));
-        INTERP_QUART_INOUT  = register("interp_quart_inout", new CLIcon(ICONS_TEXTURE, 80, 192, 16, 16));
-        INTERP_QUINT_INOUT  = register("interp_quint_inout", new CLIcon(ICONS_TEXTURE, 96, 192, 16, 16));
-        INTERP_EXP_INOUT    = register("interp_exp_inout", new CLIcon(ICONS_TEXTURE, 112, 192, 16, 16));
-        INTERP_BACK_INOUT   = register("interp_back_inout", new CLIcon(ICONS_TEXTURE, 128, 192, 16, 16));
-        INTERP_ELASTIC_INOUT= register("interp_elastic_inout", new CLIcon(ICONS_TEXTURE, 144, 192, 16, 16));
-        INTERP_BOUNCE_INOUT = register("interp_bounce_inout", new CLIcon(ICONS_TEXTURE, 160, 192, 16, 16));
-        INTERP_SINE_INOUT   = register("interp_sine_inout", new CLIcon(ICONS_TEXTURE, 176, 192, 16, 16));
-        INTERP_CIRCLE_INOUT = register("interp_circle_inout", new CLIcon(ICONS_TEXTURE, 192, 192, 16, 16));
-
-        INTERP_QUAD_OUT     = register("interp_quad_out", new CLIcon(ICONS_TEXTURE, 48, 208, 16, 16));
-        INTERP_CUBIC_OUT    = register("interp_cubic_out", new CLIcon(ICONS_TEXTURE, 64, 208, 16, 16));
-        INTERP_QUART_OUT    = register("interp_quart_out", new CLIcon(ICONS_TEXTURE, 80, 208, 16, 16));
-        INTERP_QUINT_OUT    = register("interp_quint_out", new CLIcon(ICONS_TEXTURE, 96, 208, 16, 16));
-        INTERP_EXP_OUT      = register("interp_exp_out", new CLIcon(ICONS_TEXTURE, 112, 208, 16, 16));
-        INTERP_BACK_OUT     = register("interp_back_out", new CLIcon(ICONS_TEXTURE, 128, 208, 16, 16));
-        INTERP_ELASTIC_OUT  = register("interp_elastic_out", new CLIcon(ICONS_TEXTURE, 144, 208, 16, 16));
-        INTERP_BOUNCE_OUT   = register("interp_bounce_out", new CLIcon(ICONS_TEXTURE, 160, 208, 16, 16));
-        INTERP_SINE_OUT     = register("interp_sine_out", new CLIcon(ICONS_TEXTURE, 176, 208, 16, 16));
-        INTERP_CIRCLE_OUT   = register("interp_circle_out", new CLIcon(ICONS_TEXTURE, 192, 208, 16, 16));
-
-        INTERP_QUAD_IN      = register("interp_quad_in", new CLIcon(ICONS_TEXTURE, 48, 224, 16, 16));
-        INTERP_CUBIC_IN     = register("interp_cubic_in", new CLIcon(ICONS_TEXTURE, 64, 224, 16, 16));
-        INTERP_QUART_IN     = register("interp_quart_in", new CLIcon(ICONS_TEXTURE, 80, 224, 16, 16));
-        INTERP_QUINT_IN     = register("interp_quint_in", new CLIcon(ICONS_TEXTURE, 96, 224, 16, 16));
-        INTERP_EXP_IN       = register("interp_exp_in", new CLIcon(ICONS_TEXTURE, 112, 224, 16, 16));
-        INTERP_BACK_IN      = register("interp_back_in", new CLIcon(ICONS_TEXTURE, 128, 224, 16, 16));
-        INTERP_ELASTIC_IN   = register("interp_elastic_in", new CLIcon(ICONS_TEXTURE, 144, 224, 16, 16));
-        INTERP_BOUNCE_IN    = register("interp_bounce_in", new CLIcon(ICONS_TEXTURE, 160, 224, 16, 16));
-        INTERP_SINE_IN      = register("interp_sine_in", new CLIcon(ICONS_TEXTURE, 176, 224, 16, 16));
-        INTERP_CIRCLE_IN    = register("interp_circle_in", new CLIcon(ICONS_TEXTURE, 192, 224, 16, 16));
-
-        COLOR               = register("color", new CLIcon(ICONS_TEXTURE, 176, 128, 16, 16));
+    public static void init()
+    {
+        ALL_ICONS.clear();
+        initTextures();
+        initCustomIcons();
+        initPrimaryIcons();
+        initExtendedIcons();
+        initInterpIcons();
+        initExtraIcons();
     }
 
-    private static CLIcon register(String id, CLIcon icon) {
+    private static void initTextures()
+    {
+        ICONS_TEXTURE = loadTexture("icons.png", true, true);
+        ICONS_EXTRA_TEXTURE = loadTexture("icons_extra.png", true, true);
+        FLARE_TEXTURE = loadTexture("flare.png", false, false);
+        FLARE_GLOW_TEXTURE = loadTexture("flare_glow.png", false, false);
+        FLARE_RAY_TEXTURE = loadTexture("flare_ray.png", false, false);
+        POINT_LIGHT_STATIC_TEXTURE = loadTexture("point_texture_static.png", true, true);
+        POINT_LIGHT_TINT_TEXTURE = loadTexture("point_texture_tint.png", true, true);
+        SPOT_LIGHT_STATIC_TEXTURE = loadTexture("spot_texture_static.png", true, true);
+        SPOT_LIGHT_TINT_TEXTURE = loadTexture("spot_texture_tint.png", true, true);
+    }
+
+    private static CLTexture loadTexture(String fileName, boolean nearest, boolean required)
+    {
+        InputStream stream = CalLightsIcons.class.getResourceAsStream("/assets/cal/assets/textures/" + fileName);
+
+        if (stream == null)
+        {
+            stream = CalLightsIcons.class.getResourceAsStream("/assets/cal/textures/" + fileName);
+        }
+
+        if (stream == null)
+        {
+            if (required)
+            {
+                throw new RuntimeException("Could not find " + fileName + " resource in classpath!");
+            }
+
+            return null;
+        }
+
+        return new CLTexture(stream, nearest);
+    }
+
+    private static void initCustomIcons()
+    {
+        POINT_LIGHT = register("point_light", new CLIcon(POINT_LIGHT_STATIC_TEXTURE, POINT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
+        SPOT_LIGHT = register("spot_light", new CLIcon(SPOT_LIGHT_STATIC_TEXTURE, SPOT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
+        GIZMO = register("gizmo", new CLIcon(ICONS_TEXTURE, "gizmo", 0, 32));
+    }
+
+    private static void initPrimaryIcons()
+    {
+        GEAR = reg("gear", 0, 0);
+        MORE = reg("more", 16, 0);
+        SAVED = reg("saved", 32, 0);
+        SAVE = reg("save", 48, 0);
+        ADD = reg("add", 64, 0);
+        DUPE = reg("dupe", 80, 0);
+        REMOVE = reg("remove", 96, 0);
+        POSE = reg("pose", 112, 0);
+        FILTER = reg("filter", 128, 0);
+        MOVE_UP = reg("move_up", 144, 0, 16, 8);
+        MOVE_DOWN = reg("move_down", 144, 8, 16, 8);
+        LOCKED = reg("locked", 160, 0);
+        UNLOCKED = reg("unlocked", 176, 0);
+        COPY = reg("copy", 192, 0);
+        PASTE = reg("paste", 208, 0);
+        CUT = reg("cut", 224, 0);
+        REFRESH = reg("refresh", 240, 0);
+
+        DOWNLOAD = reg("download", 0, 16);
+        UPLOAD = reg("upload", 16, 16);
+        SERVER = reg("server", 32, 16);
+        FOLDER = reg("folder", 48, 16);
+        IMAGE = reg("image", 64, 16);
+        EDIT = reg("edit", 80, 16);
+        MATERIAL = reg("material", 96, 16);
+        CLOSE = reg("close", 112, 16);
+        LIMB = reg("limb", 128, 16);
+        CODE = reg("code", 144, 16);
+        MOVE_LEFT = reg("move_left", 146, 16, 6, 16);
+        MOVE_RIGHT = reg("move_right", 152, 16, 6, 16);
+        HELP = reg("help", 160, 16);
+        LEFT_HANDLE = reg("left_handle", 176, 16);
+        MAIN_HANDLE = reg("main_handle", 192, 16);
+        RIGHT_HANDLE = reg("right_handle", 208, 16);
+        REVERSE = reg("reverse", 224, 16);
+        BLOCK = reg("block", 240, 16);
+
+        FAVORITE = reg("favorite", 0, 32);
+        VISIBLE = reg("visible", 16, 32);
+        INVISIBLE = reg("invisible", 32, 32);
+        PLAY = reg("play", 48, 32);
+        PAUSE = reg("pause", 64, 32);
+        MAXIMIZE = reg("maximize", 80, 32);
+        MINIMIZE = reg("minimize", 96, 32);
+        STOP = reg("stop", 112, 32);
+        FULLSCREEN = reg("fullscreen", 128, 32);
+        ALL_DIRECTIONS = reg("all_directions", 144, 32);
+        SPHERE = reg("sphere", 160, 32);
+        SHIFT_TO = reg("shift_to", 176, 32);
+        SHIFT_FORWARD = reg("shift_forward", 192, 32);
+        SHIFT_BACKWARD = reg("shift_backward", 208, 32);
+        MOVE_TO = reg("move_to", 224, 32);
+        GRAPH = reg("graph", 240, 32);
+
+        WRENCH = reg("wrench", 0, 48);
+        EXCLAMATION = reg("exclamation", 16, 48);
+        LEFTLOAD = reg("leftload", 32, 48);
+        RIGHTLOAD = reg("rightload", 48, 48);
+        BUBBLE = reg("bubble", 64, 48);
+        FILE = reg("file", 80, 48);
+        PROCESSOR = reg("processor", 96, 48);
+        MAZE = reg("maze", 112, 48);
+        BOOKMARK = reg("bookmark", 128, 48);
+        SOUND = reg("sound", 144, 48);
+        SEARCH = reg("search", 160, 48);
+        CYLINDER = reg("cylinder", 176, 48);
+        LINE = reg("line", 192, 48);
+        REDO = reg("redo", 208, 48);
+        UNDO = reg("undo", 224, 48);
+        CONSOLE = reg("console", 240, 48);
+
+        IN = reg("in", 0, 64);
+        OUT = reg("out", 16, 64);
+        PROPERTIES = reg("properties", 32, 64);
+        FONT = reg("font", 48, 64);
+        FRUSTUM = reg("frustum", 64, 64);
+        FRAME_NEXT = reg("frame_next", 80, 64);
+        FRAME_PREV = reg("frame_prev", 96, 64);
+        FORWARD = reg("forward", 112, 64);
+        BACKWARD = reg("backward", 128, 64);
+        PLANE = reg("plane", 144, 64);
+        HELICOPTER = reg("helicopter", 160, 64);
+        ORBIT = reg("orbit", 176, 64);
+        CURVES = reg("curves", 192, 64);
+        ENVELOPE = reg("envelope", 208, 64);
+        PLAYER = reg("player", 224, 64);
+        TRASH = reg("trash", 240, 64);
+
+        YOUTUBE = reg("youtube", 0, 80);
+        TWITTER = reg("twitter", 16, 80);
+        CHICKEN = reg("chicken", 32, 80);
+        SPRAY = reg("spray", 48, 80);
+        BUCKET = reg("bucket", 64, 80);
+        TREE = reg("tree", 80, 80);
+        CROPS = reg("crops", 96, 80);
+        SLAB = reg("slab", 112, 80);
+        STAIR = reg("stair", 128, 80);
+        GLOBE = reg("globe", 144, 80);
+        BULLET = reg("bullet", 160, 80);
+        PARTICLE = reg("particle", 176, 80);
+        SCENE = reg("scene", 192, 80);
+        EDITOR = reg("editor", 208, 80);
+        LOOKING = reg("looking", 224, 80);
+        EXTERNAL = reg("external", 240, 80);
+
+        FILM = reg("film", 0, 96);
+        OUTLINE = reg("outline", 16, 96);
+        BRICKS = reg("bricks", 32, 96);
+        CONVERT = reg("convert", 48, 96);
+        JOYSTICK = reg("joystick", 64, 96);
+        CUP = reg("cup", 80, 96);
+        CHECKMARK = reg("checkmark", 96, 96);
+        STRUCTURE = reg("structure", 112, 96);
+        ARC = reg("arc", 128, 96);
+        LIST = reg("list", 144, 96);
+        SETTINGS = reg("settings", 160, 96);
+        GALLERY = reg("gallery", 176, 96);
+        EXCHANGE = reg("exchange", 192, 96);
+        ARROW_UP = reg("arrow_up", 208, 96);
+        ARROW_DOWN = reg("arrow_down", 224, 96);
+        ARROW_RIGHT = reg("arrow_right", 240, 96);
+
+        ARROW_LEFT = reg("arrow_left", 0, 112);
+        HEART = reg("heart", 16, 112);
+        SHARD = reg("shard", 32, 112);
+        POINTER = reg("pointer", 48, 112);
+        SNOWFLAKE = reg("snowflake", 64, 112);
+        OUTLINE_SPHERE = reg("outline_sphere", 80, 112);
+        CAMERA = reg("camera", 96, 112);
+        FADING = reg("fading", 112, 112);
+        TIME = reg("time", 128, 112);
+        LIGHT = reg("light", 144, 112);
+        KEY_CAP = reg("key_cap", 160, 112);
+        LEFT_STICK = reg("left_stick", 176, 112);
+        RIGHT_STICK = reg("right_stick", 192, 112);
+        TRIGGER = reg("trigger", 208, 112);
+        KEY = reg("key", 224, 112);
+        VOICE = reg("voice", 240, 112);
+    }
+
+    private static void initExtendedIcons()
+    {
+        TWITCH = reg("twitch", 0, 128);
+        BILIBILI = reg("bilibili", 16, 128);
+        TIKTOK = reg("tiktok", 32, 128);
+        LINK = reg("link", 48, 128);
+        USER = reg("user", 64, 128);
+        MORPH = reg("morph", 80, 128);
+        SCALE = reg("scale", 96, 128);
+        X = reg("x", 112, 128);
+        Y = reg("y", 128, 128);
+        Z = reg("z", 144, 128);
+        VIDEO_CAMERA = reg("video_camera", 160, 128);
+        COLOR = reg("color", 176, 128);
+        CLIP_HANLDE_LEFT = reg("clip_hanlde_left", 192, 128, 8, 16);
+        CLIP_HANLDE_RIGHT = reg("clip_hanlde_right", 200, 128, 8, 16);
+        ACTION = reg("action", 208, 128);
+        DROP = reg("drop", 224, 128);
+        ONION_SKIN = reg("onion_skin", 240, 128);
+
+        SUN = reg("sun", 0, 144);
+        STOPWATCH = reg("stopwatch", 16, 144);
+        HEART_ALT = reg("heart_alt", 32, 144);
+        SKULL = reg("skull", 48, 144);
+        SHAPES = reg("shapes", 64, 144);
+        SQUARE = reg("square", 80, 144);
+        TRIANGLE = reg("triangle", 96, 144);
+        DIAMOND = reg("diamond", 112, 144);
+        CIRCLE = reg("circle", 128, 144);
+        TRI_STAR = reg("tri_star", 144, 144);
+        FOUR_STAR = reg("four_star", 160, 144);
+        FIVE_STAR = reg("five_star", 176, 144);
+        SIX_STAR = reg("six_star", 192, 144);
+        LIKE = reg("like", 208, 144);
+        DISLIKE = reg("dislike", 224, 144);
+        LAYOUT = reg("layout", 240, 144);
+
+        HORIZONTAL = reg("horizontal", 0, 160);
+        VERTICAL = reg("vertical", 16, 160);
+        IK = reg("ik", 32, 160);
+        PHYSICS = reg("physics", 48, 160);
+        EYEDROPPER = reg("eyedropper", 48, 160, 16, 16);
+        MODEL_EDITOR = reg("model_editor", 64, 160);
+        GEOMETRY_EDITOR = reg("geometry_editor", 80, 160);
+        WARNING = reg("warning", 96, 160);
+        HORIZONTAL_ARROW = reg("horizontal_arrow", 112, 160);
+        VERTICAL_ARROW = reg("vertical_arrow", 128, 160);
+        INVENTORY = reg("inventory", 144, 160);
+        SPACE_GLOBAL = reg("space_global", 160, 160);
+        SPACE_LOCAL = reg("space_local", 176, 160);
+        SPACE_VIEW = reg("space_view", 192, 160);
+        SPACE_PARENT = reg("space_parent", 208, 160);
+        BRUSH = reg("brush", 224, 160);
+        ERASER = reg("eraser", 240, 160);
+
+        DROPPER = reg("dropper", 0, 176);
+        DEGRADED = reg("degraded", 16, 176);
+        HELMET = reg("helmet", 32, 176);
+        CHESTPLATE = reg("chestplate", 48, 176);
+        LEGINGS = reg("leggings", 64, 176);
+        BOOTS = reg("boots", 80, 176);
+        NEWSPAPER = reg("newspaper", 96, 176);
+        PICKAXE = reg("pickaxe", 112, 176);
+        SWORD = reg("sword", 128, 176);
+        DISCORD = reg("discord", 144, 176);
+        IMAGEN = reg("imagen", 160, 176);
+        MOON = reg("moon", 176, 176);
+    }
+
+    private static void initInterpIcons()
+    {
+        INTERP_LINEAR = reg("interp_linear", 0, 208);
+        INTERP_CONST = reg("interp_const", 16, 208);
+        INTERP_STEP = reg("interp_step", 32, 208);
+        INTERP_QUAD_INOUT = reg("interp_quad_inout", 48, 208);
+        INTERP_CUBIC_INOUT = reg("interp_cubic_inout", 64, 208);
+        INTERP_QUART_INOUT = reg("interp_quart_inout", 80, 208);
+        INTERP_QUINT_INOUT = reg("interp_quint_inout", 96, 208);
+        INTERP_EXP_INOUT = reg("interp_exp_inout", 112, 208);
+        INTERP_BACK_INOUT = reg("interp_back_inout", 128, 208);
+        INTERP_ELASTIC_INOUT = reg("interp_elastic_inout", 144, 208);
+        INTERP_BOUNCE_INOUT = reg("interp_bounce_inout", 160, 208);
+        INTERP_SINE_INOUT = reg("interp_sine_inout", 176, 208);
+        INTERP_CIRCLE_INOUT = reg("interp_circle_inout", 192, 208);
+        INTERP_BEZIER = reg("interp_bezier", 208, 208);
+        INTERP_AKIMA = reg("interp_akima", 224, 208);
+        INTERP_MAKIMA = reg("interp_makima", 240, 208);
+
+        INTERP_CUBIC = reg("interp_cubic", 0, 224);
+        INTERP_HERMITE = reg("interp_hermite", 16, 224);
+        INTERP_TCB = reg("interp_tcb", 32, 224);
+        INTERP_QUAD_OUT = reg("interp_quad_out", 48, 224);
+        INTERP_CUBIC_OUT = reg("interp_cubic_out", 64, 224);
+        INTERP_QUART_OUT = reg("interp_quart_out", 80, 224);
+        INTERP_QUINT_OUT = reg("interp_quint_out", 96, 224);
+        INTERP_EXP_OUT = reg("interp_exp_out", 112, 224);
+        INTERP_BACK_OUT = reg("interp_back_out", 128, 224);
+        INTERP_ELASTIC_OUT = reg("interp_elastic_out", 144, 224);
+        INTERP_BOUNCE_OUT = reg("interp_bounce_out", 160, 224);
+        INTERP_SINE_OUT = reg("interp_sine_out", 176, 224);
+        INTERP_CIRCLE_OUT = reg("interp_circle_out", 192, 224);
+        INTERP_BSPLINE = reg("interp_bspline", 208, 224);
+        INTERP_MONOTONE = reg("interp_monotone", 240, 224);
+
+        INTERP_NURBS = reg("interp_nurbs", 0, 240);
+        INTERP_SMOOTHSTEP = reg("interp_smoothstep", 16, 240);
+        INTERP_SMOOTHERSTEP = reg("interp_smootherstep", 32, 240);
+        INTERP_QUAD_IN = reg("interp_quad_in", 48, 240);
+        INTERP_CUBIC_IN = reg("interp_cubic_in", 64, 240);
+        INTERP_QUART_IN = reg("interp_quart_in", 80, 240);
+        INTERP_QUINT_IN = reg("interp_quint_in", 96, 240);
+        INTERP_EXP_IN = reg("interp_exp_in", 112, 240);
+        INTERP_BACK_IN = reg("interp_back_in", 128, 240);
+        INTERP_ELASTIC_IN = reg("interp_elastic_in", 144, 240);
+        INTERP_BOUNCE_IN = reg("interp_bounce_in", 160, 240);
+        INTERP_SINE_IN = reg("interp_sine_in", 176, 240);
+        INTERP_CIRCLE_IN = reg("interp_circle_in", 192, 240);
+    }
+
+    private static void initExtraIcons()
+    {
+        CHECKBOARD = regExtra("checkboard", 0, 0, 16, 16);
+        DISABLED = regExtra("disabled", 16, 0, 16, 16);
+        CURSOR = regExtra("cursor", 32, 0, 16, 16);
+
+        KEY_CAP_LEFT = new CLIcon(ICONS_EXTRA_TEXTURE, "key_cap", 0, 20, 4, 20);
+        KEY_CAP_REPEATABLE = new CLIcon(ICONS_EXTRA_TEXTURE, "key_cap_repeatable", 4, 20, 12, 20);
+        KEY_CAP_RIGHT = new CLIcon(ICONS_EXTRA_TEXTURE, "key_cap", 16, 20, 4, 20);
+
+        MOUSE_LMB = new CLIcon(ICONS_EXTRA_TEXTURE, "mouse_lmb", 25, 20, 6, 7);
+        MOUSE_RMB = new CLIcon(ICONS_EXTRA_TEXTURE, "mouse_rmb", 31, 20, 6, 7);
+        MOUSE_BODY = new CLIcon(ICONS_EXTRA_TEXTURE, "mouse_body", 24, 28, 14, 18);
+    }
+
+    private static CLIcon reg(String id, int x, int y)
+    {
+        return register(id, new CLIcon(ICONS_TEXTURE, id, x, y, 16, 16));
+    }
+
+    private static CLIcon reg(String id, int x, int y, int w, int h)
+    {
+        return register(id, new CLIcon(ICONS_TEXTURE, id, x, y, w, h));
+    }
+
+    private static CLIcon regExtra(String id, int x, int y, int w, int h)
+    {
+        return register(id, new CLIcon(ICONS_EXTRA_TEXTURE, id, x, y, w, h));
+    }
+
+    private static CLIcon register(String id, CLIcon icon)
+    {
         ALL_ICONS.put(id, icon);
         return icon;
     }
