@@ -76,6 +76,7 @@ public final class PatchLibrary
             return;
         }
         extracted = true;
+        migrateLegacyCustomPatches(dir, host);
 
         for (String name : host.bundledPatches())
         {
@@ -100,5 +101,48 @@ public final class PatchLibrary
                 LOG.warn("Could not unpack bundled patch {}: {}", name, e.toString());
             }
         }
+    }
+
+    private static void migrateLegacyCustomPatches(Path dir, PatcherHost host)
+    {
+        Path legacyDir = host.gameDir().resolve("cal_lights").resolve("patches");
+
+        if (!Files.isDirectory(legacyDir) || legacyDir.equals(dir))
+        {
+            return;
+        }
+
+        List<String> bundled = host.bundledPatches();
+
+        try (Stream<Path> stream = Files.list(legacyDir))
+        {
+            stream.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().toLowerCase().endsWith(EXTENSION))
+                .forEach(src ->
+                {
+                    String fileName = src.getFileName().toString();
+
+                    if (bundled.contains(fileName))
+                    {
+                        return;
+                    }
+
+                    Path dest = dir.resolve(fileName);
+
+                    if (!Files.exists(dest))
+                    {
+                        try
+                        {
+                            Files.copy(src, dest);
+                            LOG.info("Migrated custom patch {} to {}", fileName, dir);
+                        }
+                        catch (IOException e)
+                        {
+                            LOG.warn("Could not migrate legacy patch {}: {}", fileName, e.toString());
+                        }
+                    }
+                });
+        }
+        catch (IOException ignored)
+        {}
     }
 }

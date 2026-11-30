@@ -39,11 +39,11 @@ import org.slf4j.LoggerFactory;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Fabric client entrypoint for IRL CAL Editor.
+ * Fabric client entrypoint for IRL CAL.
  */
 public class CALLightsClient implements ClientModInitializer
 {
-    public static final Logger LOGGER = LoggerFactory.getLogger("IRL CAL Editor Client");
+    public static final Logger LOGGER = LoggerFactory.getLogger("IRL CAL Client");
     public static KeyBinding editorKeyBinding;
     public static KeyBinding createLightKeyBinding;
 
@@ -52,7 +52,7 @@ public class CALLightsClient implements ClientModInitializer
     @Override
     public void onInitializeClient()
     {
-        LOGGER.info("IRL CAL Editor mod initialized on Client!");
+        LOGGER.info("IRL CAL mod initialized on Client!");
         LightGuideRenderer.register();
 
         boolean bbsPresent = FabricLoader.getInstance().isModLoaded("bbs");
@@ -108,13 +108,13 @@ public class CALLightsClient implements ClientModInitializer
 
         ClientLifecycleEvents.CLIENT_STARTED.register(client ->
         {
-            LOGGER.info("Initializing IRL CAL Editor Icons...");
+            LOGGER.info("Initializing IRL CAL Icons...");
             CalLightsIcons.init();
 
-            LOGGER.info("Initializing IRL CAL Editor 3D Gizmo...");
+            LOGGER.info("Initializing IRL CAL 3D Gizmo...");
             LightGizmo.INSTANCE.init();
 
-            LOGGER.info("Initializing IRL CAL Editor cookie array...");
+            LOGGER.info("Initializing IRL CAL cookie array...");
             CookieArray.init();
         });
 

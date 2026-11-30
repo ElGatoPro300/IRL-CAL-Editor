@@ -1,9 +1,9 @@
 {
     "bbs.form.cal_light": "CAL Light",
-    "category.cal": "IRL CAL Editor",
+    "category.cal": "IRL CAL",
     "key.cal.create_light": "Create Random Light",
-    "key.cal.editor": "Open Lights Editor",
-    "key.category.cal.cal": "IRL CAL Editor",
+    "key.cal.editor": "Open IRL CAL",
+    "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Created Point Light: %s",
     "message.cal.created_spot": "Created Spot Light: %s"
 }

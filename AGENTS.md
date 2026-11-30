@@ -1,10 +1,10 @@
-# AGENTS.md — IRL CAL Editor
+# AGENTS.md — IRL CAL
 
 This file provides guidance to all AI assistants (Cursor, Antigravity, Claude Code, Codex, Copilot) and developers working in this repository.
 
 ## Project Overview
 
-**IRL CAL Editor** (`irlcal_editor`, mod ID `cal`) is a standalone client-focused lighting graphics engine and visual light editor built on top of `irl-core` for Minecraft 1.21.1 (Fabric), with optional interoperability when `irlite` (BBS CML IRLIGHTS) is loaded.
+**IRL CAL** (`irlcal`, mod ID `cal`) is a standalone client-focused lighting graphics engine and visual light editor built on top of `irl-core` for Minecraft 1.21.1 (Fabric), with optional interoperability when `irlite` (BBS CML IRLIGHTS) is loaded.
 
 To eliminate legacy technical debt, monolithic UI panels, and mutable global state, the codebase follows the **BBS CML 3.0** engineering standards:
 1. Strict **Domain / Adapter** separation and modular class boundaries.
@@ -33,7 +33,7 @@ ALL AI agents (Cursor, Antigravity, Claude Code, Copilot) and developers **MUST*
 
 ## Strategic Roadmap & Architecture Docs
 
-Before implementing or refactoring any subsystem in **IRL CAL Editor**, consult:
+Before implementing or refactoring any subsystem in **IRL CAL**, consult:
 
 1. [`docs/architecture/cal-refactor-plan.md`](docs/architecture/cal-refactor-plan.md) — Incremental refactoring roadmap (`R0`–`R5`), dependency order, and Definition of Done.
 2. [`docs/architecture/code-organization.md`](docs/architecture/code-organization.md) — Structural design patterns: Panels as Orchestrators, zero-UI processors, pass pipelines, and Domain/Adapter boundaries.

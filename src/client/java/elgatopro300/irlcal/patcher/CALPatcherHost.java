@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 public final class CALPatcherHost implements PatcherHost {
-    private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Editor Patcher");
+    private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Patcher");
 
     private static final List<String> BUNDLED = List.of(
         "bliss.irlights",
@@ -59,7 +59,7 @@ public final class CALPatcherHost implements PatcherHost {
 
     @Override
     public String patchesDirName() {
-        return "cal_lights";
+        return "irlcal";
     }
 
     @Override

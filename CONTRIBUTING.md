@@ -1,6 +1,6 @@
-# Contribution Rules (IRL CAL Editor)
+# Contribution Rules (IRL CAL)
 
-If you would like to submit new features, refactors, or bugfixes to **IRL CAL Editor**, please read and follow this document carefully. Failure to adhere to these standards results in rejection or reversion until compliance is restored.
+If you would like to submit new features, refactors, or bugfixes to **IRL CAL**, please read and follow this document carefully. Failure to adhere to these standards results in rejection or reversion until compliance is restored.
 
 These rules keep the codebase clean, modular, and maintainable across contributors and AI assistants, preventing monolithic god-files and entangled global state.
 

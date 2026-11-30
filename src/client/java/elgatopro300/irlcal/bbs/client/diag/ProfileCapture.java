@@ -44,7 +44,7 @@ public final class ProfileCapture
         metadata.put("shaderpack", irisLoaded ? Iris.getCurrentPackName() : "Iris not loaded");
         metadata.put("irisFallback", irisLoaded && Iris.isFallback());
         metadata.put("coreVersion", version("irl-core"));
-        metadata.put("addonVersion", version("irlcal_editor"));
+        metadata.put("addonVersion", version("irlcal"));
         metadata.put("coreClassSha256", classHash(ShadowBaker.class));
         metadata.put("profilerClassSha256", classHash(ProfileSession.class));
         metadata.put("coreClassResource", String.valueOf(ShadowBaker.class.getResource("ShadowBaker.class")));

@@ -96,11 +96,22 @@ public class LightSaveManager
         LightManager.INSTANCE.clear();
 
         File file = getSaveFile(worldId);
+        boolean migrated = false;
 
         if (!file.exists())
         {
-            CALLightsClient.LOGGER.info("No saved lights found for world: {}", worldId);
-            return;
+            File legacy = getLegacySaveFile(worldId);
+
+            if (legacy.exists())
+            {
+                file = legacy;
+                migrated = true;
+            }
+            else
+            {
+                CALLightsClient.LOGGER.info("No saved lights found for world: {}", worldId);
+                return;
+            }
         }
 
         try (FileReader reader = new FileReader(file))
@@ -115,6 +126,11 @@ public class LightSaveManager
                 }
 
                 CALLightsClient.LOGGER.info("Loaded {} persistent lights for world: {}", dtos.size(), worldId);
+
+                if (migrated)
+                {
+                    saveLights(worldId);
+                }
             }
         }
         catch (Exception e)
@@ -151,13 +167,21 @@ public class LightSaveManager
 
     private static File getSaveFile(String worldId)
     {
-        File dir = new File(MinecraftClient.getInstance().runDirectory, "config/cal_lights/saved_lights");
+        File dir = new File(MinecraftClient.getInstance().runDirectory, "config/irlcal/saved_lights");
 
         if (!dir.exists())
         {
             dir.mkdirs();
         }
 
+        String safeId = worldId.replaceAll("[^a-zA-Z0-9_.-]", "_");
+
+        return new File(dir, safeId + ".json");
+    }
+
+    private static File getLegacySaveFile(String worldId)
+    {
+        File dir = new File(MinecraftClient.getInstance().runDirectory, "config/cal_lights/saved_lights");
         String safeId = worldId.replaceAll("[^a-zA-Z0-9_.-]", "_");
 
         return new File(dir, safeId + ".json");

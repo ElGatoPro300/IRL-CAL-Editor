@@ -25,7 +25,8 @@ import java.util.stream.Stream;
  * {@link CookieArrayBase} (R8, CLAMP_TO_BORDER, guarded PBO/UNPACK upload).
  *
  * <p>Built-in procedural masks are uploaded on {@link #init()}; user images load
- * lazily from {@code config/cal_lights/gobos/} and {@code config/irl-redactor/cookies/}.</p>
+ * lazily from {@code config/irlcal/gobos/} (with legacy compatibility for
+ * {@code config/cal_lights/gobos/} and {@code config/irl-redactor/cookies/}).</p>
  */
 public final class CookieArray extends CookieArrayBase {
     public static final int RES = CookieArrayBase.RES;
@@ -67,6 +68,10 @@ public final class CookieArray extends CookieArrayBase {
     }
 
     public static Path dir() {
+        return FabricLoader.getInstance().getConfigDir().resolve("irlcal").resolve("gobos");
+    }
+
+    public static Path legacyGobosDir() {
         return FabricLoader.getInstance().getConfigDir().resolve("cal_lights").resolve("gobos");
     }
 
@@ -164,14 +169,17 @@ public final class CookieArray extends CookieArrayBase {
         for (String builtin : BUILTINS) {
             catalog.add(builtin);
         }
-        scanDir(dir());
-        scanDir(cookiesDir());
+        scanDir(dir(), true);
+        scanDir(legacyGobosDir(), false);
+        scanDir(cookiesDir(), false);
     }
 
-    private void scanDir(Path folder) {
+    private void scanDir(Path folder, boolean createIfMissing) {
         try {
             if (!Files.isDirectory(folder)) {
-                Files.createDirectories(folder);
+                if (createIfMissing) {
+                    Files.createDirectories(folder);
+                }
                 return;
             }
             try (Stream<Path> stream = Files.list(folder)) {

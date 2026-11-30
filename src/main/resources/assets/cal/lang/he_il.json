@@ -1,9 +1,9 @@
 {
     "bbs.form.cal_light": "תאורת CAL",
-    "category.cal": "IRL CAL Editor",
+    "category.cal": "IRL CAL",
     "key.cal.create_light": "צור אור אקראי",
-    "key.cal.editor": "פתח את עורך התאורה",
-    "key.category.cal.cal": "IRL CAL Editor",
+    "key.cal.editor": "פתח את IRL CAL",
+    "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "נוצר אור נקודתי: %s",
     "message.cal.created_spot": "נוצר זרקור: %s"
 }

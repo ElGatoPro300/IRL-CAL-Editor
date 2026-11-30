@@ -1,9 +1,9 @@
 {
     "bbs.form.cal_light": "إضاءة CAL",
-    "category.cal": "IRL CAL Editor",
+    "category.cal": "IRL CAL",
     "key.cal.create_light": "إنشاء إضاءة عشوائية",
-    "key.cal.editor": "فتح محرر الإضاءة",
-    "key.category.cal.cal": "IRL CAL Editor",
+    "key.cal.editor": "فتح IRL CAL",
+    "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "تم إنشاء إضاءة نقطية: %s",
     "message.cal.created_spot": "تم إنشاء إضاءة كشاف: %s"
 }

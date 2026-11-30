@@ -1,9 +1,9 @@
 {
     "bbs.form.cal_light": "Світло CAL",
-    "category.cal": "IRL CAL Editor",
+    "category.cal": "IRL CAL",
     "key.cal.create_light": "Створити випадкове світло",
-    "key.cal.editor": "Відкрити редактор світла",
-    "key.category.cal.cal": "IRL CAL Editor",
+    "key.cal.editor": "Відкрити IRL CAL",
+    "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Створено точкове світло: %s",
     "message.cal.created_spot": "Створено прожектор: %s"
 }

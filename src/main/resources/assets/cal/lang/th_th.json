@@ -1,9 +1,9 @@
 {
     "bbs.form.cal_light": "แสง CAL",
-    "category.cal": "IRL CAL Editor",
+    "category.cal": "IRL CAL",
     "key.cal.create_light": "สร้างแสงแบบสุ่ม",
-    "key.cal.editor": "เปิดตัวแก้ไขแสง",
-    "key.category.cal.cal": "IRL CAL Editor",
+    "key.cal.editor": "เปิด IRL CAL",
+    "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "สร้าง Point Light แล้ว: %s",
     "message.cal.created_spot": "สร้าง Spot Light แล้ว: %s"
 }

@@ -1,6 +1,6 @@
-# IRL CAL Editor — Refactoring Roadmap (`R0`–`R5`)
+# IRL CAL — Refactoring Roadmap (`R0`–`R5`)
 
-This roadmap defines the incremental refactoring of **IRL CAL Editor** to meet **BBS CML 3.0** engineering standards without breaking existing world saves (`saved_lights/*.json`), settings (`cal_lights_settings.json`), `irl-core` integration, or optional `irlite` compatibility.
+This roadmap defines the incremental refactoring of **IRL CAL** to meet **BBS CML 3.0** engineering standards without breaking existing world saves (`config/irlcal/saved_lights/*.json` with legacy migration from `config/cal_lights/saved_lights`), settings (`config/irlcal/settings.json` with legacy migration from `cal_lights_settings.json`), `irl-core` integration, or optional `irlite` compatibility.
 
 ## Phases
 

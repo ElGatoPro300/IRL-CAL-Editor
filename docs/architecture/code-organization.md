@@ -1,6 +1,6 @@
-# IRL CAL Editor — Code Organization & Structural Architecture
+# IRL CAL — Code Organization & Structural Architecture
 
-This document defines the structural patterns, architectural boundaries, and class responsibilities for **IRL CAL Editor**, adopting the **BBS CML 3.0** modular architecture standards.
+This document defines the structural patterns, architectural boundaries, and class responsibilities for **IRL CAL**, adopting the **BBS CML 3.0** modular architecture standards.
 
 Code style formatting (`this.`, Allman braces, `/* */`, generic diamond syntax, literal suffixes) is governed by `CONTRIBUTING.md`. This document governs **software architecture, modularity, and maintainability**.
 

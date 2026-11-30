@@ -1,6 +1,6 @@
-# Architecture Docs (IRL CAL Editor)
+# Architecture Docs (IRL CAL)
 
-Agent and contributor reference for the **IRL CAL Editor** refactoring and ongoing development, aligned with **BBS CML 3.0** engineering standards.
+Agent and contributor reference for the **IRL CAL** refactoring and ongoing development, aligned with **BBS CML 3.0** engineering standards.
 
 Always-on orientation: `.cursor/rules/PROJECT-STRUCTURE.mdc` (and `.agents/rules/project-structure.md`).
 

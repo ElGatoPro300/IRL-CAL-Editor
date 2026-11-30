@@ -1,8 +1,8 @@
 {
     "schemaVersion": 1,
-    "id": "irlcal_editor",
+    "id": "irlcal",
     "version": "${version}",
-    "name": "IRL CAL Editor",
+    "name": "IRL CAL",
     "description": "a lighting graphics engine created specifically for animation",
     "authors": [
         "ElGatoPro300, Qualet"
@@ -15,7 +15,8 @@
     "environment": "*",
     "provides": [
         "irlite",
-        "irl-core"
+        "irl-core",
+        "irlcal_editor"
     ],
     "entrypoints": {
         "main": [

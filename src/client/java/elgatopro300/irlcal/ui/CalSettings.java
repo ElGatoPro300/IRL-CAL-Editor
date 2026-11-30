@@ -89,16 +89,37 @@ public class CalSettings {
         );
     }
 
-    private File getConfigFile() {
+    private File getConfigFile()
+    {
+        return new File(MinecraftClient.getInstance().runDirectory, "config/irlcal/settings.json");
+    }
+
+    private File getLegacyConfigFile()
+    {
         return new File(MinecraftClient.getInstance().runDirectory, "config/cal_lights_settings.json");
     }
 
-    public void load() {
-        File file = getConfigFile();
-        if (!file.exists()) {
-            save();
-            return;
+    public void load()
+    {
+        File file = this.getConfigFile();
+        boolean migrated = false;
+
+        if (!file.exists())
+        {
+            File legacy = this.getLegacyConfigFile();
+
+            if (legacy.exists())
+            {
+                file = legacy;
+                migrated = true;
+            }
+            else
+            {
+                this.save();
+                return;
+            }
         }
+
         try (FileReader reader = new FileReader(file)) {
             JsonObject json = new Gson().fromJson(reader, JsonObject.class);
             if (json != null) {
@@ -184,6 +205,11 @@ public class CalSettings {
                 if (json.has("keyInterpBack")) this.keyInterpBack = json.get("keyInterpBack").getAsInt();
                 if (json.has("keyInterpElastic")) this.keyInterpElastic = json.get("keyInterpElastic").getAsInt();
                 if (json.has("keyInterpBounce")) this.keyInterpBounce = json.get("keyInterpBounce").getAsInt();
+            }
+
+            if (migrated)
+            {
+                this.save();
             }
         } catch (Throwable t) {
             t.printStackTrace();

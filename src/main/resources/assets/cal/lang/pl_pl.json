@@ -1,9 +1,9 @@
 {
     "bbs.form.cal_light": "Światło CAL",
-    "category.cal": "IRL CAL Editor",
+    "category.cal": "IRL CAL",
     "key.cal.create_light": "Utwórz losowe światło",
-    "key.cal.editor": "Otwórz edytor świateł",
-    "key.category.cal.cal": "IRL CAL Editor",
+    "key.cal.editor": "Otwórz IRL CAL",
+    "key.category.cal.cal": "IRL CAL",
     "message.cal.created_point": "Utworzono światło punktowe: %s",
     "message.cal.created_spot": "Utworzono reflektor: %s"
 }

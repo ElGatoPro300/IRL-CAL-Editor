@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CALShaderPatcherPanel extends CLUIElement {
-    private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Editor Patcher");
+    private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Patcher");
 
     private List<String> packs = List.of();
     private List<Path> patches = List.of();
