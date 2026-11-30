@@ -2,6 +2,7 @@ package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.CalSettings;
 import elgatopro300.irlcal.ui.elements.CLUITrackpad;
@@ -101,7 +102,7 @@ public class SettingsGizmoTab
             CALKeys.GIZMO_STYLE_3.get()
         };
 
-        ctx.batcher.text(CALKeys.GIZMO_STYLE.get(), rightX, ry, 0xFFCCCCCC);
+        ctx.batcher.text(CALKeys.GIZMO_STYLE.get(), rightX, ry, CALTheme.TEXT_PRIMARY);
         ry += 12;
         SettingsEngineTabs.drawSegmentedBar(ctx, rightX, ry, SettingsEngineTabs.COL_W, 16, styles, CalSettings.INSTANCE.gizmoStyle);
         ry += 26;
@@ -117,13 +118,12 @@ public class SettingsGizmoTab
 
         boolean hoverReset = ctx.mouseX >= rightX && ctx.mouseX < rightX + 110 && ctx.mouseY >= ry && ctx.mouseY < ry + 16;
 
-        ctx.batcher.box(rightX, ry, rightX + 110, ry + 16, hoverReset ? 0xFF3A3A4A : 0xFF1E1E24);
-        ctx.batcher.outline(rightX, ry, rightX + 110, ry + 16, hoverReset ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
+        CALTheme.drawSurfaceButton(ctx, rightX, ry, 110, 16, CALTheme.ACCENT_PRIMARY, false, hoverReset);
 
         String resetText = CALKeys.GIZMO_RESET.get();
         int tw = CalPlatform.textWidth(resetText);
 
-        ctx.batcher.text(resetText, rightX + (110 - tw) / 2, ry + 4, hoverReset ? 0xFFFFAA00 : 0xFFE0E0E0);
+        ctx.batcher.text(resetText, rightX + (110 - tw) / 2, ry + 4, hoverReset ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
     }
 
     public boolean mouseClicked(int mx, int my, int btn, int startY, int contentX)

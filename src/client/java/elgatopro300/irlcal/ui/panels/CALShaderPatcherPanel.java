@@ -3,9 +3,11 @@ package elgatopro300.irlcal.ui.panels;
 import elgatopro300.irlcal.core.patcher.*;
 import elgatopro300.irlcal.graphics.CalLightsIcons;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.CLUIElement;
 import elgatopro300.irlcal.ui.L10n;
+import elgatopro300.irlcal.ui.panels.editor.SettingsEngineTabs;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -208,16 +210,24 @@ public class CALShaderPatcherPanel extends CLUIElement {
 
     @Override
     public void render(CLUIContext ctx) {
-        ctx.batcher.box(x, y, x + w, y + h, 0xFF141418);
-        ctx.batcher.outline(x, y, x + w, y + h, 0xFFFFAA00, 1);
+        ctx.batcher.box(x + 3, y + 3, x + w + 3, y + h + 3, 0x66000000);
+        ctx.batcher.box(x, y, x + w, y + h, CALTheme.SURFACE_BASE);
+        ctx.batcher.outline(x, y, x + w, y + h, CALTheme.OUTLINE_RAISED, 1);
 
         int headerH = 22;
-        ctx.batcher.box(x, y, x + w, y + headerH, 0xFF1A1A22);
-        ctx.batcher.outline(x, y, x + w, y + headerH, 0xFF2A2A35, 1);
-        ctx.batcher.text(L10n.get("cal.ui.patcher_title"), x + 10, y + 6, 0xFFFFAA00);
+        ctx.batcher.box(x, y, x + w, y + headerH, CALTheme.SURFACE_RAISED);
+        CALTheme.drawDividerH(ctx, x, y + headerH - 1, w);
+        if (CalLightsIcons.WRENCH != null) {
+            ctx.batcher.icon(CalLightsIcons.WRENCH, x + 8, y + 3, CALTheme.ACCENT_PRIMARY);
+        }
+        ctx.batcher.text(L10n.get("cal.ui.patcher_title"), x + 26, y + 7, CALTheme.TEXT_PRIMARY);
 
-        boolean hoverX = ctx.mouseX >= x + w - 22 && ctx.mouseX < x + w - 6 && ctx.mouseY >= y + 4 && ctx.mouseY < y + 18;
-        ctx.batcher.text("X", x + w - 18, y + 6, hoverX ? 0xFFEF5350 : 0xFF9E9E9E);
+        boolean hoverX = ctx.mouseX >= x + w - 22 && ctx.mouseX < x + w - 4 && ctx.mouseY >= y + 2 && ctx.mouseY < y + headerH - 2;
+        if (CalLightsIcons.CLOSE != null) {
+            ctx.batcher.icon(CalLightsIcons.CLOSE, x + w - 20, y + 3, hoverX ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
+        } else {
+            ctx.batcher.text("X", x + w - 16, y + 7, hoverX ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
+        }
 
         int colW = 200;
         int colH = 140;
@@ -235,51 +245,47 @@ public class CALShaderPatcherPanel extends CLUIElement {
         renderMetaLine(ctx, x + 15, metaY, w - 30);
 
         int optY = metaY + 28;
-        renderCheckbox(ctx, x + 15, optY, L10n.get("cal.ui.patcher_newpack"), newPackEachTime);
+        SettingsEngineTabs.drawCheckbox(ctx, x + 15, optY + 1, 180, L10n.get("cal.ui.patcher_newpack"), newPackEachTime);
 
         int btnW = (w - 38) / 2;
         int btnY = optY + 22;
         int btnH = 20;
 
         boolean hoverVal = ctx.mouseX >= x + 15 && ctx.mouseX < x + 15 + btnW && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-        int valBg = hoverVal ? 0xFF3A3A4A : 0xFF212126;
-        ctx.batcher.box(x + 15, btnY, x + 15 + btnW, btnY + btnH, valBg);
-        ctx.batcher.outline(x + 15, btnY, x + 15 + btnW, btnY + btnH, hoverVal ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
+        CALTheme.drawSurfaceButton(ctx, x + 15, btnY, btnW, btnH, CALTheme.ACCENT_PRIMARY, false, hoverVal);
         int valTextW = CalPlatform.textWidth(L10n.get("cal.ui.patcher_validate"));
-        ctx.batcher.text(L10n.get("cal.ui.patcher_validate"), x + 15 + (btnW - valTextW) / 2, btnY + 6, 0xFFE0E0E0);
+        ctx.batcher.text(L10n.get("cal.ui.patcher_validate"), x + 15 + (btnW - valTextW) / 2, btnY + 6, hoverVal ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
 
         boolean hoverPatch = ctx.mouseX >= x + w - 15 - btnW && ctx.mouseX < x + w - 15 && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-        int patchBg = hoverPatch ? 0xFF2E7D32 : 0xFF1B5E20;
-        ctx.batcher.box(x + w - 15 - btnW, btnY, x + w - 15, btnY + btnH, patchBg);
-        ctx.batcher.outline(x + w - 15 - btnW, btnY, x + w - 15, btnY + btnH, hoverPatch ? 0xFF81C784 : 0xFF555555, 1);
+        CALTheme.drawSurfaceButton(ctx, x + w - 15 - btnW, btnY, btnW, btnH, CALTheme.ACCENT_GREEN, true, hoverPatch);
         int patchTextW = CalPlatform.textWidth(L10n.get("cal.ui.patcher_patch"));
-        ctx.batcher.text(L10n.get("cal.ui.patcher_patch"), x + w - 15 - btnW + (btnW - patchTextW) / 2, btnY + 6, 0xFFFFFFFF);
+        ctx.batcher.text(L10n.get("cal.ui.patcher_patch"), x + w - 15 - btnW + (btnW - patchTextW) / 2, btnY + 6, CALTheme.TEXT_ACTIVE);
 
         int statusY = btnY + btnH + 10;
         renderStatusLine(ctx, x + 15, statusY, w - 30);
     }
 
     private void renderColumnHeader(CLUIContext ctx, int cx, int cy, int cw, String title, boolean withRefresh) {
-        ctx.batcher.text(title, cx, cy + 4, 0xFFFFAA00);
+        ctx.batcher.text(title, cx, cy + 4, CALTheme.TEXT_PRIMARY);
         int iconSize = 16;
         int rightX = cx + cw - iconSize;
 
         if (withRefresh) {
             boolean hoverFolder = ctx.mouseX >= rightX && ctx.mouseX < rightX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 16;
-            ctx.batcher.icon(CalLightsIcons.FOLDER, rightX, cy + 1, hoverFolder ? 0xFFFFFFFF : 0xFFB4B4B4);
+            ctx.batcher.icon(CalLightsIcons.FOLDER, rightX, cy + 1, hoverFolder ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
 
             int refX = rightX - 22;
             boolean hoverRef = ctx.mouseX >= refX && ctx.mouseX < refX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 16;
-            ctx.batcher.icon(CalLightsIcons.REFRESH, refX, cy + 1, hoverRef ? 0xFFFFFFFF : 0xFFB4B4B4);
+            ctx.batcher.icon(CalLightsIcons.REFRESH, refX, cy + 1, hoverRef ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
         } else {
             boolean hoverFolder = ctx.mouseX >= rightX && ctx.mouseX < rightX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 16;
-            ctx.batcher.icon(CalLightsIcons.FOLDER, rightX, cy + 1, hoverFolder ? 0xFFFFFFFF : 0xFFB4B4B4);
+            ctx.batcher.icon(CalLightsIcons.FOLDER, rightX, cy + 1, hoverFolder ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
         }
     }
 
     private void renderListBox(CLUIContext ctx, String id, int lx, int ly, int lw, int lh, List<String> items, int selected, String emptyLabel, int scrollVal) {
-        ctx.batcher.box(lx, ly, lx + lw, ly + lh, 0xFF111115);
-        ctx.batcher.outline(lx, ly, lx + lw, ly + lh, 0xFF22222A, 1);
+        ctx.batcher.box(lx, ly, lx + lw, ly + lh, CALTheme.SURFACE_RECESSED);
+        ctx.batcher.outline(lx, ly, lx + lw, ly + lh, CALTheme.OUTLINE_CONTROL, 1);
 
         ctx.batcher.clip(lx + 2, ly + 2, lw - 4, lh - 4);
         int itemH = 16;
@@ -297,16 +303,17 @@ public class CALShaderPatcherPanel extends CLUIElement {
             boolean isSel = (i == selected);
             boolean hoverItem = ctx.mouseX >= lx + 2 && ctx.mouseX < lx + lw - 2 && ctx.mouseY >= itemY && ctx.mouseY < itemY + itemH && ctx.mouseY >= ly + 2 && ctx.mouseY < ly + lh - 2;
 
-            int bg = isSel ? 0xFF2B2B36 : (hoverItem ? 0xFF1A1A22 : 0xFF111115);
+            int bg = isSel ? CALTheme.SURFACE_LIGHT : (hoverItem ? CALTheme.SURFACE_RAISED : CALTheme.SURFACE_RECESSED);
             ctx.batcher.box(lx + 2, itemY, lx + lw - 2, itemY + itemH, bg);
             if (isSel) {
-                ctx.batcher.outline(lx + 2, itemY, lx + lw - 2, itemY + itemH, 0xFFFFAA00, 1);
+                ctx.batcher.box(lx + 2, itemY + 1, lx + 4, itemY + itemH - 1, CALTheme.ACCENT_PRIMARY);
+                ctx.batcher.outline(lx + 2, itemY, lx + lw - 2, itemY + itemH, CALTheme.OUTLINE_RAISED, 1);
             }
-            ctx.batcher.text(items.get(i), lx + 6, itemY + 4, 0xFFE0E0E0);
+            ctx.batcher.text(items.get(i), lx + 7, itemY + 4, isSel ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
         }
 
         if (items.isEmpty()) {
-            ctx.batcher.text(emptyLabel, lx + 6, ly + lh / 2 - 4, 0xFF777788);
+            ctx.batcher.text(emptyLabel, lx + 6, ly + lh / 2 - 4, CALTheme.TEXT_MUTED);
         }
 
         ctx.batcher.unclip();
@@ -320,9 +327,9 @@ public class CALShaderPatcherPanel extends CLUIElement {
             float scrollPercent = (float) -currentScroll / (totalH - visibleH);
             int thumbY = scrollbarY + (int) (scrollPercent * (scrollbarH - thumbH));
 
-            ctx.batcher.box(scrollbarX, scrollbarY, scrollbarX + 3, scrollbarY + scrollbarH, 0x1AFFFFFF);
+            ctx.batcher.box(scrollbarX, scrollbarY, scrollbarX + 3, scrollbarY + scrollbarH, CALTheme.OUTLINE_SUBTLE);
             boolean hoverThumb = ctx.mouseX >= scrollbarX - 1 && ctx.mouseX < scrollbarX + 4 && ctx.mouseY >= thumbY && ctx.mouseY < thumbY + thumbH;
-            ctx.batcher.box(scrollbarX, thumbY, scrollbarX + 3, thumbY + thumbH, hoverThumb ? 0xFFFFAA00 : 0x66FFFFFF);
+            ctx.batcher.box(scrollbarX, thumbY, scrollbarX + 3, thumbY + thumbH, hoverThumb ? CALTheme.ACCENT_PRIMARY : 0x66FFFFFF);
         }
     }
 
@@ -355,20 +362,6 @@ public class CALShaderPatcherPanel extends CLUIElement {
             String msg = String.format(L10n.get("cal.ui.patcher_meta_match"), hasTarget ? patchTarget : pack);
             ctx.batcher.text(msg, sx, sy, 0xFF55FF55);
         }
-    }
-
-    private void renderCheckbox(CLUIContext ctx, int cx, int cy, String label, boolean checked) {
-        int boxSize = 10;
-        boolean hover = ctx.mouseX >= cx && ctx.mouseX < cx + 150 && ctx.mouseY >= cy && ctx.mouseY < cy + 14;
-
-        ctx.batcher.box(cx, cy + 2, cx + boxSize, cy + 2 + boxSize, hover ? 0xFF2A2A35 : 0xFF141418);
-        ctx.batcher.outline(cx, cy + 2, cx + boxSize, cy + 2 + boxSize, hover ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
-
-        if (checked) {
-            ctx.batcher.box(cx + 2, cy + 4, cx + boxSize - 2, cy + boxSize, 0xFFFFAA00);
-        }
-
-        ctx.batcher.text(label, cx + boxSize + 6, cy + 3, 0xFFE0E0E0);
     }
 
     private void renderStatusLine(CLUIContext ctx, int sx, int sy, int sw) {

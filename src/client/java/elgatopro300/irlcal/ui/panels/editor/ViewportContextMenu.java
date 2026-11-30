@@ -2,10 +2,12 @@ package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.graphics.CalLightsIcons;
 import elgatopro300.irlcal.manager.CALUndoManager;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 
 import net.minecraft.client.MinecraftClient;
@@ -54,27 +56,49 @@ public class ViewportContextMenu
         int popX = this.clampX(this.popupX, screenW);
         int popY = this.clampY(this.popupY, popH, screenH);
 
-        ctx.batcher.box(popX, popY, popX + POPUP_WIDTH, popY + popH, 0xFF141418);
-        ctx.batcher.outline(popX, popY, popX + POPUP_WIDTH, popY + popH, 0xFFFFAA00, 1);
+        ctx.batcher.box(popX + 2, popY + 2, popX + POPUP_WIDTH + 2, popY + popH + 2, 0x66000000);
+        ctx.batcher.box(popX, popY, popX + POPUP_WIDTH, popY + popH, CALTheme.SURFACE_BASE);
+        ctx.batcher.outline(popX, popY, popX + POPUP_WIDTH, popY + popH, CALTheme.OUTLINE_RAISED, 1);
 
         if (this.clickingLight)
         {
             boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + popH;
 
-            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover1 ? 0xFF352024 : 0xFF141418);
-            ctx.batcher.text(CALKeys.DELETE_LIGHT.get(), popX + 8, popY + 5, hover1 ? 0xFFEF5350 : 0xFFE0E0E0);
+            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover1 ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_BASE);
+
+            if (hover1)
+            {
+                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + popH - 2, CALTheme.ACCENT_RED);
+            }
+
+            ctx.batcher.icon(CalLightsIcons.TRASH, popX + 4, popY + 1, hover1 ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
+            ctx.batcher.text(CALKeys.DELETE_LIGHT.get(), popX + 22, popY + 5, hover1 ? CALTheme.ACCENT_RED : CALTheme.TEXT_PRIMARY);
         }
         else
         {
             boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + ITEM_HEIGHT;
 
-            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + ITEM_HEIGHT - 1, hover1 ? 0xFF2B2B38 : 0xFF141418);
-            ctx.batcher.text(CALKeys.ADD_POINT.get(), popX + 8, popY + 5, hover1 ? 0xFFFFAA00 : 0xFFE0E0E0);
+            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + ITEM_HEIGHT - 1, hover1 ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_BASE);
+
+            if (hover1)
+            {
+                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + ITEM_HEIGHT - 2, CALTheme.ACCENT_PRIMARY);
+            }
+
+            ctx.batcher.icon(CalLightsIcons.POINT_LIGHT, popX + 4, popY + 1, hover1 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
+            ctx.batcher.text(CALKeys.ADD_POINT.get(), popX + 22, popY + 5, hover1 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
 
             boolean hover2 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY + ITEM_HEIGHT && ctx.mouseY < popY + popH;
 
-            ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover2 ? 0xFF2B2B38 : 0xFF141418);
-            ctx.batcher.text(CALKeys.ADD_SPOT.get(), popX + 8, popY + ITEM_HEIGHT + 5, hover2 ? 0xFFFFAA00 : 0xFFE0E0E0);
+            ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover2 ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_BASE);
+
+            if (hover2)
+            {
+                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 2, popX + 3, popY + popH - 2, CALTheme.ACCENT_PRIMARY);
+            }
+
+            ctx.batcher.icon(CalLightsIcons.SPOT_LIGHT, popX + 4, popY + ITEM_HEIGHT + 1, hover2 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
+            ctx.batcher.text(CALKeys.ADD_SPOT.get(), popX + 22, popY + ITEM_HEIGHT + 5, hover2 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
         }
     }
 

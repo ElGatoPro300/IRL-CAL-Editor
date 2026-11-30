@@ -2,6 +2,7 @@ package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.graphics.CLIcon;
 import elgatopro300.irlcal.graphics.CalLightsIcons;
 import elgatopro300.irlcal.manager.CALUndoManager;
 import elgatopro300.irlcal.manager.LightInstance;
@@ -9,6 +10,7 @@ import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 
 import net.minecraft.util.math.Vec3d;
@@ -211,45 +213,78 @@ public class LightOutlinerPanel
 
     private void renderSearchBox(CLUIContext ctx, int panelW, int searchY)
     {
-        int searchBg = this.searchFocused ? 0xFF0D0D11 : 0xFF1A1A22;
+        int searchBg = CALTheme.SURFACE_RECESSED;
+        int searchOutline = this.searchFocused ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL;
 
         ctx.batcher.box(8, searchY, panelW - 8, searchY + 16, searchBg);
-        ctx.batcher.outline(8, searchY, panelW - 8, searchY + 16, this.searchFocused ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
+        ctx.batcher.outline(8, searchY, panelW - 8, searchY + 16, searchOutline, 1);
+
+        if (CalLightsIcons.SEARCH != null)
+        {
+            ctx.batcher.icon(
+                CalLightsIcons.SEARCH,
+                10,
+                searchY,
+                this.searchFocused ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED
+            );
+        }
+
+        int textX = 27;
 
         if (this.searchQuery.isEmpty())
         {
-            ctx.batcher.text(CALKeys.SEARCH.get(), 14, searchY + 4, 0xFF666677);
+            ctx.batcher.text(CALKeys.SEARCH.get(), textX, searchY + 4, CALTheme.TEXT_MUTED);
         }
         else
         {
-            ctx.batcher.text(this.searchQuery, 14, searchY + 4, 0xFFFFFFFF);
-            boolean hoverClear = ctx.mouseX >= panelW - 20 && ctx.mouseX < panelW - 8 && ctx.mouseY >= searchY + 2 && ctx.mouseY < searchY + 14;
-            ctx.batcher.text("x", panelW - 18, searchY + 3, hoverClear ? 0xFFEF5350 : 0xFF888899);
+            ctx.batcher.text(this.searchQuery, textX, searchY + 4, CALTheme.TEXT_ACTIVE);
+            boolean hoverClear = ctx.mouseX >= panelW - 22 && ctx.mouseX < panelW - 8 && ctx.mouseY >= searchY + 2 && ctx.mouseY < searchY + 14;
+            ctx.batcher.text("x", panelW - 18, searchY + 3, hoverClear ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
         }
     }
 
     private void renderQuickAddButtons(CLUIContext ctx, int panelW, int addY)
     {
         int btnW = (panelW - 22) / 2;
-        boolean hoverP = ctx.mouseX >= 8 && ctx.mouseX < 8 + btnW && ctx.mouseY >= addY && ctx.mouseY < addY + 16;
 
-        ctx.batcher.box(8, addY, 8 + btnW, addY + 16, hoverP ? 0xFF2E7D32 : 0xFF1B5E20);
-        ctx.batcher.outline(8, addY, 8 + btnW, addY + 16, 0xFF81C784, 1);
+        this.renderQuickAddButton(
+            ctx,
+            8,
+            addY,
+            btnW,
+            CalLightsIcons.POINT_LIGHT,
+            CALKeys.ADD_POINT_SHORT.get()
+        );
+        this.renderQuickAddButton(
+            ctx,
+            8 + btnW + 6,
+            addY,
+            panelW - 8 - (8 + btnW + 6),
+            CalLightsIcons.SPOT_LIGHT,
+            CALKeys.ADD_SPOT_SHORT.get()
+        );
+    }
 
-        String pointLabel = CALKeys.ADD_POINT_SHORT.get();
-        int pointTextX = 8 + (btnW - CalPlatform.textWidth(pointLabel)) / 2;
+    private void renderQuickAddButton(CLUIContext ctx, int bx, int by, int bw, CLIcon icon, String label)
+    {
+        boolean hover = ctx.mouseX >= bx && ctx.mouseX < bx + bw && ctx.mouseY >= by && ctx.mouseY < by + 16;
 
-        ctx.batcher.text(pointLabel, pointTextX, addY + 4, 0xFFFFFFFF);
+        CALTheme.drawSurfaceButton(ctx, bx, by, bw, 16, CALTheme.ACCENT_PRIMARY, false, hover);
 
-        boolean hoverS = ctx.mouseX >= 8 + btnW + 6 && ctx.mouseX < panelW - 8 && ctx.mouseY >= addY && ctx.mouseY < addY + 16;
+        int iconW = icon != null ? 14 : 0;
+        int labelW = CalPlatform.textWidth(label);
+        int contentW = iconW + labelW;
+        int startX = bx + Math.max(4, (bw - contentW) / 2);
 
-        ctx.batcher.box(8 + btnW + 6, addY, panelW - 8, addY + 16, hoverS ? 0xFF1565C0 : 0xFF0D47A1);
-        ctx.batcher.outline(8 + btnW + 6, addY, panelW - 8, addY + 16, 0xFF64B5F6, 1);
-
-        String spotLabel = CALKeys.ADD_SPOT_SHORT.get();
-        int spotTextX = 8 + btnW + 6 + (btnW - CalPlatform.textWidth(spotLabel)) / 2;
-
-        ctx.batcher.text(spotLabel, spotTextX, addY + 4, 0xFFFFFFFF);
+        if (icon != null && bw >= labelW + 20)
+        {
+            ctx.batcher.icon(icon, startX - 2, by, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+            ctx.batcher.text(label, startX + iconW, by + 4, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+        }
+        else
+        {
+            ctx.batcher.text(label, bx + Math.max(2, (bw - labelW) / 2), by + 4, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+        }
     }
 
     private void renderLightRow(
@@ -267,26 +302,43 @@ public class LightOutlinerPanel
         boolean isCurrent = light == selected;
         boolean insideList = ctx.mouseY >= listStartY && ctx.mouseY < listStartY + visibleHeight;
         boolean hoverItem = insideList && ctx.mouseX >= 8 && ctx.mouseX < panelW - 8 && ctx.mouseY >= itemY && ctx.mouseY < itemY + itemH;
-        int bg = isCurrent ? 0xFF2B2B36 : (hoverItem ? 0xFF1F1F26 : 0xFF18181F);
+        int bg = isCurrent ? CALTheme.SURFACE_LIGHT : (hoverItem ? CALTheme.SURFACE_RAISED : CALTheme.SURFACE_DARK);
 
         ctx.batcher.box(8, itemY, panelW - 8, itemY + itemH, bg);
-        ctx.batcher.outline(8, itemY, panelW - 8, itemY + itemH, isCurrent ? 0xFFFFAA00 : 0xFF2D2D38, 1);
+
+        if (isCurrent)
+        {
+            ctx.batcher.gradientH(
+                8,
+                itemY,
+                panelW - 8,
+                itemY + itemH,
+                CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.22F),
+                CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.04F)
+            );
+            ctx.batcher.outline(8, itemY, panelW - 8, itemY + itemH, CALTheme.OUTLINE_RAISED, 1);
+            ctx.batcher.box(8, itemY + 1, 10, itemY + itemH - 1, CALTheme.ACCENT_PRIMARY);
+        }
+        else
+        {
+            ctx.batcher.outline(8, itemY, panelW - 8, itemY + itemH, hoverItem ? CALTheme.OUTLINE_RAISED : CALTheme.OUTLINE_CONTROL, 1);
+        }
 
         int lightCol = 0xFF000000 | ((int) (light.r * 255) << 16) | ((int) (light.g * 255) << 8) | (int) (light.b * 255);
 
-        ctx.batcher.icon(light.isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT, 12, itemY + 2, lightCol);
+        ctx.batcher.icon(light.isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT, 13, itemY + 2, lightCol);
 
         String label = (light.name == null || light.name.isEmpty()) ? String.valueOf(light.id) : light.name;
 
-        ctx.batcher.text(label, 32, itemY + 6, 0xFFE0E0E0);
+        ctx.batcher.text(label, 33, itemY + 6, isCurrent ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
 
         boolean hoverEye = insideList && ctx.mouseX >= panelW - 42 && ctx.mouseX < panelW - 28 && ctx.mouseY >= itemY + 3 && ctx.mouseY < itemY + 17;
-        int eyeCol = light.visible ? (hoverEye ? 0xFFFFAA00 : 0xFFE0E0E0) : 0xFF555555;
+        int eyeCol = light.visible ? (hoverEye ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY) : CALTheme.TEXT_MUTED;
 
         ctx.batcher.icon(light.visible ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE, panelW - 42, itemY + 2, eyeCol);
 
         boolean hoverTrash = insideList && ctx.mouseX >= panelW - 24 && ctx.mouseX < panelW - 10 && ctx.mouseY >= itemY + 3 && ctx.mouseY < itemY + 17;
-        int trashCol = hoverTrash ? 0xFFEF5350 : 0xFF9E9E9E;
+        int trashCol = hoverTrash ? CALTheme.ACCENT_RED : CALTheme.TEXT_MUTED;
 
         ctx.batcher.icon(CalLightsIcons.TRASH, panelW - 24, itemY + 2, trashCol);
     }
@@ -304,11 +356,11 @@ public class LightOutlinerPanel
         float scrollPercent = (float) -this.scrollY / (totalListHeight - visibleHeight);
         int thumbY = listStartY + (int) (scrollPercent * (visibleHeight - thumbH));
 
-        ctx.batcher.box(scrollbarX, listStartY, scrollbarX + 3, listStartY + visibleHeight, 0x1AFFFFFF);
+        ctx.batcher.box(scrollbarX, listStartY, scrollbarX + 3, listStartY + visibleHeight, CALTheme.OUTLINE_SUBTLE);
 
         boolean hoverThumb = ctx.mouseX >= scrollbarX - 2 && ctx.mouseX < scrollbarX + 5 && ctx.mouseY >= thumbY && ctx.mouseY < thumbY + thumbH;
 
-        ctx.batcher.box(scrollbarX, thumbY, scrollbarX + 3, thumbY + thumbH, hoverThumb ? 0xAAFFFFFF : 0x66FFFFFF);
+        ctx.batcher.box(scrollbarX, thumbY, scrollbarX + 3, thumbY + thumbH, hoverThumb ? CALTheme.ACCENT_PRIMARY : 0x66FFFFFF);
     }
 
     private void rebuildFilteredList()

@@ -5,6 +5,7 @@ import elgatopro300.irlcal.light.cookie.CookieArray;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.elements.CLUISwitch;
 import elgatopro300.irlcal.ui.elements.CLUITrackpad;
@@ -214,10 +215,10 @@ public class GoboInspectorSection
         int drawY = currentY;
         boolean hoverSelect = InspectorUiHelper.isRowButtonHit(ctx.mouseX, ctx.mouseY, x, drawY, w);
 
-        ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, hoverSelect ? 0xFF2A2A35 : 0xFF1C1C22);
-        ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, this.selectorExpanded ? 0xFFFFAA00 : 0xFF2D2D38, 1);
-        ctx.batcher.text(CALKeys.PROP_GOBO_NAME.get() + ": " + this.light.goboName, x + 16, drawY + 4, 0xFFFFFFFF);
-        ctx.batcher.icon(this.selectorExpanded ? CalLightsIcons.ARROW_DOWN : CalLightsIcons.ARROW_RIGHT, x + w - 24, drawY, 0xFFE0E0E0);
+        ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, hoverSelect ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED);
+        ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, this.selectorExpanded ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL, 1);
+        ctx.batcher.text(CALKeys.PROP_GOBO_NAME.get() + ": " + this.light.goboName, x + 16, drawY + 4, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.icon(this.selectorExpanded ? CalLightsIcons.VERTICAL_ARROW : CalLightsIcons.HORIZONTAL_ARROW, x + w - 26, drawY, CALTheme.TEXT_SECONDARY);
         drawY += rowStep;
 
         if (this.selectorExpanded)
@@ -227,9 +228,8 @@ public class GoboInspectorSection
                 boolean hoverItem = ctx.mouseX >= x + 12 && ctx.mouseX < x + w - 12 && ctx.mouseY >= drawY && ctx.mouseY < drawY + InspectorUiHelper.ELEMENT_H;
                 boolean isCurrent = name.equals(this.light.goboName);
 
-                ctx.batcher.box(x + 12, drawY, x + w - 12, drawY + InspectorUiHelper.ELEMENT_H, isCurrent ? 0xFF00796B : (hoverItem ? 0xFF2A2A30 : 0xFF15151B));
-                ctx.batcher.outline(x + 12, drawY, x + w - 12, drawY + InspectorUiHelper.ELEMENT_H, isCurrent ? 0xFF00F0FF : 0xFF222228, 1);
-                ctx.batcher.text(name, x + 18, drawY + 4, 0xFFFFFFFF);
+                CALTheme.drawSurfaceButton(ctx, x + 12, drawY, w - 24, InspectorUiHelper.ELEMENT_H, CALTheme.ACCENT_PRIMARY, isCurrent, hoverItem);
+                ctx.batcher.text(name, x + 18, drawY + 4, (isCurrent || hoverItem) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
                 drawY += rowStep;
             }
         }

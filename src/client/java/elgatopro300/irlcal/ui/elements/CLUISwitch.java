@@ -1,118 +1,91 @@
 package elgatopro300.irlcal.ui.elements;
 
 import elgatopro300.irlcal.manager.CALUndoManager;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.CLUIElement;
-import elgatopro300.irlcal.ui.CalSettings;
 import elgatopro300.irlcal.ui.IKey;
 
 import java.util.function.Consumer;
 
-public class CLUISwitch extends CLUIElement {
+/**
+ * Inspector property toggle switch styled after BBS CML 3.0 {@code UIToggle}.
+ */
+public class CLUISwitch extends CLUIElement
+{
     private boolean value;
     private final Consumer<Boolean> onChange;
     private final IKey label;
-    private float currentKnobX = -1f;
+    private float currentKnobX = -1F;
+    private float hoverAnim = 0F;
+    private int activeColor = CALTheme.ACCENT_PRIMARY;
 
-    // Custom coloring fields
-    private int activeColor = 0xFF00E676;
-    private int activeHoverColor = 0xFF00FF88;
-    private int activeBorderColor = 0xFF007A3E;
-
-    private int inactiveColor = 0xFF3B3B43;
-    private int inactiveHoverColor = 0xFF4A4A52;
-    private int inactiveBorderColor = 0xFF1F1F24;
-
-    public CLUISwitch(IKey label, boolean initial, Consumer<Boolean> onChange) {
+    public CLUISwitch(IKey label, boolean initial, Consumer<Boolean> onChange)
+    {
         this.label = label;
         this.value = initial;
         this.onChange = onChange;
     }
 
-    public CLUISwitch setColors(int active, int activeHover, int activeBorder) {
+    public CLUISwitch setColors(int active, int activeHover, int activeBorder)
+    {
         this.activeColor = active;
-        this.activeHoverColor = activeHover;
-        this.activeBorderColor = activeBorder;
         return this;
     }
 
-    public void setValue(boolean val) {
+    public void setValue(boolean val)
+    {
         this.value = val;
     }
 
-    public boolean getValue() {
+    public boolean getValue()
+    {
         return this.value;
     }
 
-    private int interpolateColor(int c1, int c2, float t) {
-        int a1 = (c1 >> 24) & 0xFF;
-        int r1 = (c1 >> 16) & 0xFF;
-        int g1 = (c1 >> 8) & 0xFF;
-        int b1 = c1 & 0xFF;
-
-        int a2 = (c2 >> 24) & 0xFF;
-        int r2 = (c2 >> 16) & 0xFF;
-        int g2 = (c2 >> 8) & 0xFF;
-        int b2 = c2 & 0xFF;
-
-        int a = (int) (a1 + (a2 - a1) * t);
-        int r = (int) (r1 + (r2 - r1) * t);
-        int g = (int) (g1 + (g2 - g1) * t);
-        int b = (int) (b1 + (b2 - b1) * t);
-
-        return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
     @Override
-    public void render(CLUIContext ctx) {
-        // BBS-style Toggle Switch
-        boolean hoverCheck = ctx.mouseX >= x + 10 && ctx.mouseX < x + 100 && ctx.mouseY >= y && ctx.mouseY < y + h;
-        
-        int tx = x + 10;
-        int ty = y + 3;
+    public void render(CLUIContext ctx)
+    {
+        boolean hover = this.isHit(ctx.mouseX, ctx.mouseY);
+
+        this.hoverAnim = CALTheme.animateStep(this.hoverAnim, hover ? 1F : 0F, 0.25F);
+        this.currentKnobX = CALTheme.animateStep(this.currentKnobX, this.value ? 1F : 0F, 0.25F);
+
         int tw = 20;
-        int th = 10;
+        int th = 12;
+        int tx = this.x + 10;
+        int ty = this.y + (this.h - th) / 2;
 
-        float targetKnobX = value ? 1.0f : 0.0f;
-        if (currentKnobX < 0) {
-            currentKnobX = targetKnobX;
-        }
-
-        if (CalSettings.INSTANCE.simplifyAnimations) {
-            currentKnobX = targetKnobX;
-        } else {
-            currentKnobX += (targetKnobX - currentKnobX) * 0.25f;
-        }
-
-        int finalActive = hoverCheck ? activeHoverColor : activeColor;
-        int finalInactive = hoverCheck ? inactiveHoverColor : inactiveColor;
-        int trackColor = interpolateColor(finalInactive, finalActive, currentKnobX);
-        int borderColor = interpolateColor(inactiveBorderColor, activeBorderColor, currentKnobX);
-
-        ctx.batcher.box(tx, ty, tx + tw, ty + th, trackColor);
-        ctx.batcher.outline(tx, ty, tx + tw, ty + th, borderColor, 1);
-
-        int knobSize = 8;
-        int knobX = tx + 1 + (int) (currentKnobX * (tw - knobSize - 2));
-        int knobY = ty + 1;
-
-        ctx.batcher.box(knobX, knobY + 1, knobX + knobSize, knobY + knobSize + 1, 0x66000000); // Shadow
-        ctx.batcher.box(knobX, knobY, knobX + knobSize, knobY + knobSize, 0xFFFFFFFF); // White body
-        ctx.batcher.box(knobX, knobY + knobSize - 2, knobX + knobSize, knobY + knobSize, 0xFFD2D2D6); // Bottom bevel
-
-        ctx.batcher.text(label.get(), x + 36, y + 3, 0xFFFFFFFF);
+        CALTheme.drawToggleControl(ctx, tx, ty, tw, th, this.currentKnobX, this.hoverAnim, this.activeColor);
+        ctx.batcher.text(
+            this.label.get(),
+            tx + tw + 8,
+            this.y + (this.h - 8) / 2,
+            hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY
+        );
     }
 
     @Override
-    public boolean mouseClicked(int mx, int my, int btn) {
-        if (btn == 0 && mx >= x + 10 && mx < x + 100 && my >= y && my < y + h) {
+    public boolean mouseClicked(int mx, int my, int btn)
+    {
+        if (btn == 0 && this.isHit(mx, my))
+        {
             CALUndoManager.pushState();
-            value = !value;
-            if (onChange != null) {
-                onChange.accept(value);
+            this.value = !this.value;
+
+            if (this.onChange != null)
+            {
+                this.onChange.accept(this.value);
             }
+
             return true;
         }
+
         return false;
+    }
+
+    private boolean isHit(int mx, int my)
+    {
+        return mx >= this.x + 8 && mx < this.x + this.w - 8 && my >= this.y && my < this.y + this.h;
     }
 }

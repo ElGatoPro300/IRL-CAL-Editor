@@ -7,6 +7,7 @@ import elgatopro300.irlcal.graphics.CLIcon;
 import elgatopro300.irlcal.graphics.CalLightsIcons;
 import elgatopro300.irlcal.manager.CALUndoManager;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.CalSettings;
 import elgatopro300.irlcal.ui.elements.CLUIColorPicker;
@@ -122,10 +123,10 @@ public class TimelineInspectorColumn
         int h
     )
     {
-        ctx.batcher.box(xC3, y, xC3 + c3W, y + h, 0xFF111115);
-        ctx.batcher.outline(xC3, y, xC3 + c3W, y + h, 0xFF22222A, 1);
-        ctx.batcher.icon(CalLightsIcons.EDITOR, xC3 + 10, y + 4, 0xFFFFAA00);
-        ctx.batcher.text(CALKeys.EDITOR.get(), xC3 + 28, y + 6, 0xFFFFAA00);
+        ctx.batcher.box(xC3, y, xC3 + c3W, y + h, CALTheme.SURFACE_DARK);
+        ctx.batcher.outline(xC3, y, xC3 + c3W, y + h, CALTheme.OUTLINE_SUBTLE, 1);
+        ctx.batcher.icon(CalLightsIcons.EDITOR, xC3 + 8, y + 3, CALTheme.ACCENT_PRIMARY);
+        ctx.batcher.text(CALKeys.EDITOR.get(), xC3 + 26, y + 6, CALTheme.TEXT_PRIMARY);
 
         boolean ticksMode = isTicksMode();
 
@@ -139,9 +140,9 @@ public class TimelineInspectorColumn
         }
         else
         {
-            ctx.batcher.text(CALKeys.SELECT_TRACK_1.get(), xC3 + 14, y + 36, 0xFF777788);
-            ctx.batcher.text(CALKeys.SELECT_TRACK_2.get(), xC3 + 14, y + 48, 0xFF777788);
-            ctx.batcher.text(CALKeys.SELECT_TRACK_3.get(), xC3 + 14, y + 60, 0xFF777788);
+            ctx.batcher.text(CALKeys.SELECT_TRACK_1.get(), xC3 + 14, y + 36, CALTheme.TEXT_MUTED);
+            ctx.batcher.text(CALKeys.SELECT_TRACK_2.get(), xC3 + 14, y + 48, CALTheme.TEXT_MUTED);
+            ctx.batcher.text(CALKeys.SELECT_TRACK_3.get(), xC3 + 14, y + 60, CALTheme.TEXT_MUTED);
         }
     }
 
@@ -302,10 +303,9 @@ public class TimelineInspectorColumn
             boolean isEnabled = kf.value >= 0.5F;
             boolean hoverToggle = ctx.mouseX >= xC3 + 8 && ctx.mouseX < xC3 + c3W - 8 && ctx.mouseY >= toggleY && ctx.mouseY < toggleY + 16;
 
-            ctx.batcher.box(xC3 + 8, toggleY, xC3 + c3W - 8, toggleY + 16, isEnabled ? 0xFF1B5E20 : (hoverToggle ? 0xFF3A3A4A : 0xFF212126));
-            ctx.batcher.outline(xC3 + 8, toggleY, xC3 + c3W - 8, toggleY + 16, isEnabled ? 0xFF81C784 : 0xFF3E3E4D, 1);
-            ctx.batcher.icon(isEnabled ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE, xC3 + 12, toggleY, 0xFFFFFFFF);
-            ctx.batcher.text(isEnabled ? CALKeys.STATUS_ACTIVE.get() : CALKeys.STATUS_INACTIVE.get(), xC3 + 32, toggleY + 4, 0xFFFFFFFF);
+            CALTheme.drawSurfaceButton(ctx, xC3 + 8, toggleY, c3W - 16, 16, CALTheme.ACCENT_PRIMARY, isEnabled, hoverToggle);
+            ctx.batcher.icon(isEnabled ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE, xC3 + 12, toggleY, CALTheme.TEXT_ACTIVE);
+            ctx.batcher.text(isEnabled ? CALKeys.STATUS_ACTIVE.get() : CALKeys.STATUS_INACTIVE.get(), xC3 + 32, toggleY + 4, CALTheme.TEXT_ACTIVE);
         }
         else
         {
@@ -333,14 +333,13 @@ public class TimelineInspectorColumn
         int interpBtnW = 20;
         boolean hoverInterp = ctx.mouseX >= interpBtnX && ctx.mouseX < interpBtnX + interpBtnW && ctx.mouseY >= rowY && ctx.mouseY < rowY + rowH;
 
-        ctx.batcher.box(interpBtnX, rowY, interpBtnX + interpBtnW, rowY + rowH, hoverInterp ? 0xFF2A2A35 : 0xFF1E1E24);
-        ctx.batcher.outline(interpBtnX, rowY, interpBtnX + interpBtnW, rowY + rowH, 0xFF3E3E4D, 1);
+        CALTheme.drawSurfaceButton(ctx, interpBtnX, rowY, interpBtnW, rowH, CALTheme.ACCENT_PRIMARY, false, hoverInterp);
 
         CLIcon icon = TimelineTrackCatalog.getInterpIcon(kf.interp);
 
         if (icon != null)
         {
-            ctx.batcher.icon(icon, interpBtnX + (interpBtnW - 16) / 2, rowY + (rowH - 16) / 2, 0xFFFFAA00);
+            ctx.batcher.icon(icon, interpBtnX + (interpBtnW - 16) / 2, rowY + (rowH - 16) / 2, hoverInterp ? CALTheme.TEXT_ACTIVE : CALTheme.ACCENT_PRIMARY);
         }
 
         this.kfTickPad.updateConfig("", 0F, TimelineTimeFormatter.msToVisual(tr.duration, ticksMode));
@@ -365,14 +364,13 @@ public class TimelineInspectorColumn
         int loopY = y + 38;
         boolean hoverLoop = ctx.mouseX >= xC3 + 8 && ctx.mouseX < xC3 + c3W - 8 && ctx.mouseY >= loopY && ctx.mouseY < loopY + 16;
 
-        ctx.batcher.box(xC3 + 8, loopY, xC3 + c3W - 8, loopY + 16, tr.looping ? 0xFF00796B : (hoverLoop ? 0xFF3A3A4A : 0xFF212126));
-        ctx.batcher.outline(xC3 + 8, loopY, xC3 + c3W - 8, loopY + 16, tr.looping ? 0xFF00F0FF : 0xFF3E3E4D, 1);
-        ctx.batcher.icon(CalLightsIcons.REFRESH, xC3 + 12, loopY, 0xFFFFFFFF);
-        ctx.batcher.text(tr.looping ? CALKeys.LOOP_ACTIVE.get() : CALKeys.LOOP_DISABLED.get(), xC3 + 32, loopY + 4, 0xFFFFFFFF);
+        CALTheme.drawSurfaceButton(ctx, xC3 + 8, loopY, c3W - 16, 16, CALTheme.ACCENT_PRIMARY, tr.looping, hoverLoop);
+        ctx.batcher.icon(CalLightsIcons.REFRESH, xC3 + 12, loopY, CALTheme.TEXT_ACTIVE);
+        ctx.batcher.text(tr.looping ? CALKeys.LOOP_ACTIVE.get() : CALKeys.LOOP_DISABLED.get(), xC3 + 32, loopY + 4, CALTheme.TEXT_ACTIVE);
 
-        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_1.get(), xC3 + 14, y + 66, 0xFF777788);
-        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_2.get(), xC3 + 14, y + 78, 0xFF777788);
-        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_3.get(), xC3 + 14, y + 90, 0xFF777788);
+        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_1.get(), xC3 + 14, y + 66, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_2.get(), xC3 + 14, y + 78, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_3.get(), xC3 + 14, y + 90, CALTheme.TEXT_MUTED);
     }
 
     private void notifyUpdate()

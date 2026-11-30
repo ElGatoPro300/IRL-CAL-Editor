@@ -4,6 +4,7 @@ import elgatopro300.irlcal.light.LightConfig;
 import elgatopro300.irlcal.light.auto.AutoLightManager;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.elements.CLUITrackpad;
 
@@ -142,18 +143,21 @@ public class SettingsEngineTabs
 
     public static void drawCheckbox(CLUIContext ctx, int x, int y, int hitW, String label, boolean checked)
     {
-        int boxSize = 10;
+        int toggleW = 18;
+        int toggleH = 10;
         boolean hover = isCheckboxHit(ctx.mouseX, ctx.mouseY, x, y, hitW);
 
-        ctx.batcher.box(x, y + 1, x + boxSize, y + 1 + boxSize, hover ? 0xFF2A2A35 : 0xFF141418);
-        ctx.batcher.outline(x, y + 1, x + boxSize, y + 1 + boxSize, hover ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
-
-        if (checked)
-        {
-            ctx.batcher.box(x + 2, y + 3, x + boxSize - 2, y + boxSize - 1, 0xFFFFAA00);
-        }
-
-        ctx.batcher.text(label, x + boxSize + 6, y + 2, 0xFFE0E0E0);
+        CALTheme.drawToggleControl(
+            ctx,
+            x,
+            y + 1,
+            toggleW,
+            toggleH,
+            checked ? 1F : 0F,
+            hover ? 1F : 0F,
+            CALTheme.ACCENT_PRIMARY
+        );
+        ctx.batcher.text(label, x + toggleW + 6, y + 2, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
     }
 
     public static boolean isCheckboxHit(int mx, int my, int x, int y, int hitW)
@@ -171,14 +175,17 @@ public class SettingsEngineTabs
             int btnX = x + i * (segW + gap);
             boolean hover = ctx.mouseX >= btnX && ctx.mouseX < btnX + segW && ctx.mouseY >= y && ctx.mouseY < y + h;
             boolean isCurrent = activeIdx == i;
-            int bg = isCurrent ? 0xFF1976D2 : (hover ? 0xFF2A2A35 : 0xFF1E1E24);
 
-            ctx.batcher.box(btnX, y, btnX + segW, y + h, bg);
-            ctx.batcher.outline(btnX, y, btnX + segW, y + h, isCurrent ? 0xFF64B5F6 : 0xFF3E3E4D, 1);
+            CALTheme.drawSurfaceButton(ctx, btnX, y, segW, h, CALTheme.ACCENT_PRIMARY, isCurrent, hover);
 
             int textW = CalPlatform.textWidth(labels[i]);
 
-            ctx.batcher.text(labels[i], btnX + (segW - textW) / 2, y + (h >= 16 ? 4 : 3), isCurrent ? 0xFFFFFFFF : 0xFFBBBBBB);
+            ctx.batcher.text(
+                labels[i],
+                btnX + (segW - textW) / 2,
+                y + (h - 8) / 2,
+                (isCurrent || hover) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY
+            );
         }
     }
 
@@ -262,7 +269,7 @@ public class SettingsEngineTabs
     {
         int curY = startY;
 
-        ctx.batcher.text(CALKeys.SHADOW_QUALITY.get(), contentX, curY, 0xFFCCCCCC);
+        ctx.batcher.text(CALKeys.SHADOW_QUALITY.get(), contentX, curY, CALTheme.TEXT_PRIMARY);
         curY += 12;
         drawSegmentedBar(ctx, contentX, curY, COL_W, 14, new String[] { "LOW", "MED", "HIGH", "ULTRA" }, LightConfig.shadowQuality);
         curY += 20;
@@ -320,7 +327,7 @@ public class SettingsEngineTabs
         drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.OUTLINE_ENABLED.get(), LightConfig.outline);
         curY += ITEM_SPACING;
 
-        ctx.batcher.text(CALKeys.OUTLINE_TARGET.get(), contentX, curY, 0xFFCCCCCC);
+        ctx.batcher.text(CALKeys.OUTLINE_TARGET.get(), contentX, curY, CALTheme.TEXT_PRIMARY);
         curY += 12;
 
         String[] tLabels = { CALKeys.TARGET_ALL.get(), CALKeys.TARGET_ENTITIES.get(), CALKeys.TARGET_BLOCKS.get() };
@@ -361,7 +368,7 @@ public class SettingsEngineTabs
             curY = startY;
         }
 
-        ctx.batcher.text(CALKeys.AUTO_LIGHT_ACTIVE.get(AutoLightManager.activeCount()), rightColX, curY, 0xFF888899);
+        ctx.batcher.text(CALKeys.AUTO_LIGHT_ACTIVE.get(AutoLightManager.activeCount()), rightColX, curY, CALTheme.TEXT_MUTED);
     }
 
     private boolean handleShadowsClick(int mx, int my, int btn, int startY, int contentX)

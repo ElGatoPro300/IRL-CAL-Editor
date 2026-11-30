@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.ui.panels;
 
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.graphics.CalLightsIcons;
 import elgatopro300.irlcal.manager.CALUndoManager;
 import elgatopro300.irlcal.manager.LightDtoMapper;
 import elgatopro300.irlcal.manager.LightInstance;
@@ -9,6 +10,7 @@ import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.CLUIElement;
 import elgatopro300.irlcal.ui.CalSettings;
@@ -147,17 +149,17 @@ public class CALEditorPanel extends CLUIElement
 
         if (animLeftW > 0)
         {
-            ctx.batcher.box(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, 0xFF141418);
-            ctx.batcher.outline(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, 0xFF22222A, 1);
+            ctx.batcher.box(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, CALTheme.SURFACE_BASE);
+            ctx.batcher.outline(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, CALTheme.OUTLINE_SUBTLE, 1);
         }
 
         if (animRightW > 0)
         {
-            ctx.batcher.box(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, 0xFF141418);
-            ctx.batcher.outline(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, 0xFF22222A, 1);
+            ctx.batcher.box(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, CALTheme.SURFACE_BASE);
+            ctx.batcher.outline(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, CALTheme.OUTLINE_SUBTLE, 1);
         }
 
-        this.topMenuBar.renderTopAndToolbar(ctx, this.session, this.w, topY, animLeftW, animRightW, contentH);
+        this.topMenuBar.renderTopAndToolbar(ctx, this.session, this.w, this.h, topY, animLeftW, animRightW, contentH);
         this.outlinerPanel.render(ctx, selected, animLeftW, topY, botY, headerOffset);
         this.renderRightInspector(ctx, animRightW, topY, headerOffset);
 
@@ -222,7 +224,7 @@ public class CALEditorPanel extends CLUIElement
 
         if (this.settingsPopup.isVisible())
         {
-            return true;
+            return this.settingsPopup.scroll(mx, my, amount, this.w, this.h);
         }
 
         int animLeftW = this.effectiveLeftW();
@@ -364,7 +366,7 @@ public class CALEditorPanel extends CLUIElement
 
         this.searchFocused = this.outlinerPanel.isSearchFocused();
 
-        if (this.topMenuBar.handleToolbarClick(mx, my, leftPanelW, this.session, this::rebuildSettings))
+        if (this.topMenuBar.handleToolbarClick(mx, my, leftPanelW, this.w - animRightW, this.session, this::rebuildSettings))
         {
             return true;
         }
@@ -660,9 +662,29 @@ public class CALEditorPanel extends CLUIElement
         }
         else
         {
-            ctx.batcher.text(CALKeys.NO_LIGHT_SELECTED.get(), this.w - animRightW + 25, topY + headerOffset + 40, 0xFF777788);
-            ctx.batcher.text(CALKeys.CLICK_ANY_LIGHT.get(), this.w - animRightW + 25, topY + headerOffset + 55, 0xFF555566);
-            ctx.batcher.text(CALKeys.CLICK_IN_VIEWPORT.get(), this.w - animRightW + 25, topY + headerOffset + 70, 0xFF555566);
+            int panelX = this.w - animRightW;
+            int panelTop = topY + headerOffset;
+            int panelH = (int) this.currentStatusBarY - panelTop;
+            int cx = panelX + animRightW / 2;
+            int cy = panelTop + Math.max(40, panelH / 2);
+
+            if (CalLightsIcons.PROPERTIES != null)
+            {
+                ctx.batcher.icon(
+                    CalLightsIcons.PROPERTIES,
+                    cx - CalLightsIcons.PROPERTIES.w / 2,
+                    cy - 26,
+                    CALTheme.withAlpha(CALTheme.TEXT_ACTIVE, 0.22F)
+                );
+            }
+
+            String line1 = CALKeys.NO_LIGHT_SELECTED.get();
+            String line2 = CALKeys.CLICK_ANY_LIGHT.get();
+            String line3 = CALKeys.CLICK_IN_VIEWPORT.get();
+
+            ctx.batcher.text(line1, cx - CalPlatform.textWidth(line1) / 2, cy - 4, CALTheme.TEXT_SECONDARY);
+            ctx.batcher.text(line2, cx - CalPlatform.textWidth(line2) / 2, cy + 10, CALTheme.TEXT_MUTED);
+            ctx.batcher.text(line3, cx - CalPlatform.textWidth(line3) / 2, cy + 22, CALTheme.TEXT_MUTED);
         }
     }
 

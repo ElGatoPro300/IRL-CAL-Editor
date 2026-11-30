@@ -9,6 +9,7 @@ import elgatopro300.irlcal.gizmo.LightGizmoState;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 
 import java.util.Locale;
@@ -55,9 +56,9 @@ public final class GizmoGestureHud
         int cardX = viewX + (viewW - totalW) / 2;
         int cardY = viewY + viewH - 28;
 
-        drawCard(ctx, cardX, cardY, opW, opLabel, 0xFFFFFFFF, 0xCC1976D2);
-        drawCard(ctx, cardX + opW + gap, cardY, tgtW, targetLabel, targetColor, 0xB0121216);
-        drawCard(ctx, cardX + opW + gap + tgtW + gap, cardY, spW, spaceLabel, 0xFFCCCCCC, 0xB0121216);
+        drawCard(ctx, cardX, cardY, opW, opLabel, CALTheme.TEXT_ACTIVE, CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.85F));
+        drawCard(ctx, cardX + opW + gap, cardY, tgtW, targetLabel, targetColor, CALTheme.withAlpha(CALTheme.CONTROL_BAR, 0.88F));
+        drawCard(ctx, cardX + opW + gap + tgtW + gap, cardY, spW, spaceLabel, CALTheme.TEXT_SECONDARY, CALTheme.withAlpha(CALTheme.CONTROL_BAR, 0.88F));
 
         String readout = buildCursorReadout(state, handle);
 
@@ -65,13 +66,13 @@ public final class GizmoGestureHud
         {
             int rw = CalPlatform.textWidth(readout) + 8;
 
-            drawCard(ctx, ctx.mouseX + 12, ctx.mouseY + 12, rw, readout, 0xFFFFFFFF, 0xC8141418);
+            drawCard(ctx, ctx.mouseX + 12, ctx.mouseY + 12, rw, readout, CALTheme.TEXT_ACTIVE, CALTheme.withAlpha(CALTheme.SURFACE_RECESSED, 0.90F));
 
             if (state.isNumericActive())
             {
                 int nx = viewX + (viewW - rw) / 2;
 
-                drawCard(ctx, nx, cardY + 15, rw, readout, 0xFFFFFFFF, 0xCC1976D2);
+                drawCard(ctx, nx, cardY + 15, rw, readout, CALTheme.TEXT_ACTIVE, CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.85F));
             }
         }
     }
@@ -79,7 +80,7 @@ public final class GizmoGestureHud
     private static void drawCard(CLUIContext ctx, int x, int y, int w, String text, int textColor, int bg)
     {
         ctx.batcher.box(x, y, x + w, y + 13, bg);
-        ctx.batcher.outline(x, y, x + w, y + 13, 0x55FFFFFF, 1);
+        ctx.batcher.outline(x, y, x + w, y + 13, CALTheme.OUTLINE_RAISED, 1);
         ctx.batcher.text(text, x + 4, y + 3, textColor);
     }
 

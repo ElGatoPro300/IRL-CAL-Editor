@@ -2,6 +2,7 @@ package elgatopro300.irlcal.ui.elements;
 
 import elgatopro300.irlcal.manager.CALUndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.CLUIElement;
 
@@ -150,18 +151,18 @@ public class CLUIColorPicker extends CLUIElement {
 
         // 1. Color preview box
         ctx.batcher.box(x, y, x + previewW, y + previewH, colorInt);
-        ctx.batcher.outline(x, y, x + previewW, y + previewH, 0xFF555555, 1);
+        ctx.batcher.outline(x, y, x + previewW, y + previewH, CALTheme.OUTLINE_RAISED, 1);
 
         // 2. Hex code box text
         int hexX = x + 18;
-        ctx.batcher.box(hexX, y, x + w, y + previewH, 0xFF141416);
-        ctx.batcher.outline(hexX, y, x + w, y + previewH, hexFocused ? 0xFF2196F3 : 0xFF2D2D35, 1);
+        ctx.batcher.box(hexX, y, x + w, y + previewH, CALTheme.SURFACE_RECESSED);
+        ctx.batcher.outline(hexX, y, x + w, y + previewH, hexFocused ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL, 1);
 
         String displayText = hexFocused ? hexInput : getHexCode();
         if (hexFocused && (cursorTick / 10) % 2 == 0) {
             displayText += "|";
         }
-        ctx.batcher.text(displayText, hexX + 4, y + 3, hexFocused ? 0xFFFFFFFF : 0xFF888890);
+        ctx.batcher.text(displayText, hexX + 4, y + 3, hexFocused ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
 
         // 3. SV Plane Gradient rendering
         int svWidth = w - 22;
@@ -185,7 +186,7 @@ public class CLUIColorPicker extends CLUIElement {
             float sliceX2 = x + i + 1;
             ctx.batcher.gradientV(sliceX1, sy, sliceX2, sy + svHeight, topColorInt, bottomColorInt);
         }
-        ctx.batcher.outline(x, sy, x + svWidth, sy + svHeight, 0xFF2D2D35, 1);
+        ctx.batcher.outline(x, sy, x + svWidth, sy + svHeight, CALTheme.OUTLINE_CONTROL, 1);
 
         // Drag SV selector marker (small white box with black shadow)
         float sx = x + sVal * svWidth;
@@ -210,7 +211,7 @@ public class CLUIColorPicker extends CLUIElement {
             float yBottom = sy + (i + 1) * (svHeight / 6.0f);
             ctx.batcher.gradientV(sliderX, yTop, sliderX + sliderW, yBottom, hueColors[i], hueColors[i + 1]);
         }
-        ctx.batcher.outline(sliderX, sy, sliderX + sliderW, sy + svHeight, 0xFF2D2D35, 1);
+        ctx.batcher.outline(sliderX, sy, sliderX + sliderW, sy + svHeight, CALTheme.OUTLINE_CONTROL, 1);
 
         // Drag Hue vertical slider handles
         float hy = sy + (hVal / 360f) * svHeight;

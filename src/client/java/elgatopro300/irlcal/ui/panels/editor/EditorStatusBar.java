@@ -1,6 +1,7 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.input.KeyNameHelper;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
@@ -14,18 +15,18 @@ public class EditorStatusBar
 
     public void renderStatusBar(CLUIContext ctx, EditorSessionState session, int width, int barY)
     {
-        ctx.batcher.box(0, barY, width, barY + HEIGHT, 0xFF0E0E12);
-        ctx.batcher.outline(0, barY, width, barY + HEIGHT, 0xFF1C1C24, 1);
+        ctx.batcher.box(0, barY, width, barY + HEIGHT, CALTheme.CONTROL_BAR);
+        CALTheme.drawDividerH(ctx, 0, barY, width);
 
-        ctx.batcher.text(CALKeys.MOUSE_POS.get(ctx.mouseX, ctx.mouseY), 8, barY + 4, 0xFF888899);
+        ctx.batcher.text(CALKeys.MOUSE_POS.get(ctx.mouseX, ctx.mouseY), 8, barY + 4, CALTheme.TEXT_MUTED);
 
         String scrollStr = CALKeys.SCROLL_VALUE.get(session.lastScrollY);
 
-        ctx.batcher.text(scrollStr, (width - 100) / 2, barY + 4, 0xFF888899);
+        ctx.batcher.text(scrollStr, (width - 100) / 2, barY + 4, CALTheme.TEXT_MUTED);
 
         String keysStr = CALKeys.PRESSED_KEYS.get(KeyNameHelper.formatPressedKeys(session.currentlyPressedKeys));
 
-        ctx.batcher.text(keysStr, width - 180, barY + 4, 0xFF888899);
+        ctx.batcher.text(keysStr, width - 180, barY + 4, CALTheme.TEXT_MUTED);
     }
 
     public void renderResizeHandles(
@@ -61,15 +62,15 @@ public class EditorStatusBar
         {
             if (hoverTimeline || dragTimeline)
             {
-                int col = dragTimeline ? 0xFFFFAA00 : 0x88FFAA00;
+                int col = dragTimeline ? CALTheme.ACCENT_PRIMARY : CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.55F);
 
                 ctx.batcher.box(animLeftW, contentH - 1, width - animRightW, contentH + 1, col);
             }
 
             boolean active = hoverTimeline || dragTimeline;
-            int handleBg = active ? 0xFF2B2B36 : 0xFF141418;
-            int handleBorder = active ? 0xFFFFAA00 : 0xFF3E3E4D;
-            int dotCol = active ? 0xFFFFAA00 : 0xFF777788;
+            int handleBg = active ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED;
+            int handleBorder = active ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL;
+            int dotCol = active ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED;
             int cx = animLeftW + (width - animLeftW - animRightW) / 2;
 
             ctx.batcher.box(cx - 15, contentH - 3, cx + 15, contentH + 3, handleBg);
@@ -84,15 +85,15 @@ public class EditorStatusBar
     {
         if (hovered || dragging)
         {
-            int col = dragging ? 0xFFFFAA00 : 0x88FFAA00;
+            int col = dragging ? CALTheme.ACCENT_PRIMARY : CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.55F);
 
             ctx.batcher.box(x - 1, topY, x + 1, botY, col);
         }
 
         boolean active = hovered || dragging;
-        int handleBg = active ? 0xFF2B2B36 : 0xFF141418;
-        int handleBorder = active ? 0xFFFFAA00 : 0xFF3E3E4D;
-        int dotCol = active ? 0xFFFFAA00 : 0xFF777788;
+        int handleBg = active ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED;
+        int handleBorder = active ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL;
+        int dotCol = active ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED;
         int cy = topY + (botY - topY) / 2;
 
         ctx.batcher.box(x - 3, cy - 15, x + 3, cy + 15, handleBg);

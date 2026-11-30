@@ -8,6 +8,7 @@ import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.CLUIElement;
 import elgatopro300.irlcal.ui.elements.CLUIColorPicker;
@@ -121,7 +122,7 @@ public class LightInspectorPanel extends CLUIElement
         {
             this.light.shadowEnabled = val;
             this.notifyUpdate();
-        }).setColors(0xFF5C6BC0, 0xFF7986CB, 0xFF283593);
+        });
 
         this.animationSwitch = new CLUISwitch(CALKeys.PANEL_FOG_ENABLED, light.animation != null && light.animation.enabled, val ->
         {
@@ -178,12 +179,17 @@ public class LightInspectorPanel extends CLUIElement
         this.blocksOnlySwitch.setValue(this.light.blocksOnly);
         this.animationSwitch.setValue(this.light.animation != null && this.light.animation.enabled);
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, 0xFF141418);
-        ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, 0xFF22222A, 1);
+        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, CALTheme.SURFACE_BASE);
+        ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, CALTheme.OUTLINE_SUBTLE, 1);
 
+        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + 22, CALTheme.SURFACE_DARK);
+        CALTheme.drawDividerH(ctx, this.x, this.y + 22, this.w);
+
+        int lightCol = 0xFF000000 | ((int) (this.light.r * 255) << 16) | ((int) (this.light.g * 255) << 8) | (int) (this.light.b * 255);
         String title = this.light.isSpot ? CALKeys.PANEL_SPOT_TITLE.get() : CALKeys.PANEL_POINT_TITLE.get();
 
-        ctx.batcher.text(title, this.x + 10, this.y + 10, 0xFFFFAA00);
+        ctx.batcher.icon(this.light.isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT, this.x + 8, this.y + 3, lightCol);
+        ctx.batcher.text(title, this.x + 26, this.y + 7, CALTheme.TEXT_PRIMARY);
         ctx.batcher.clip(this.x + 2, this.y + 25, this.w - 4, this.h - 27);
 
         int currentY = this.y + 25 + this.scrollY;
@@ -436,7 +442,7 @@ public class LightInspectorPanel extends CLUIElement
 
     private int renderAnimationSection(CLUIContext ctx, int currentY)
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.animationExpanded, null, 0xFFFFFFFF, "🎬 " + CALKeys.ANIMATIONS.get(), 0xFFE65100, 0xFFFF6F00);
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.animationExpanded, CalLightsIcons.FILM, CALTheme.TEXT_SECONDARY, CALKeys.ANIMATIONS.get(), 0, 0);
         currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
 
         int animH = (int) this.animationAnimH;
@@ -455,7 +461,7 @@ public class LightInspectorPanel extends CLUIElement
 
     private int renderTransformSection(CLUIContext ctx, int currentY, int rowStep)
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.transformExpanded, CalLightsIcons.MOVE_TO, 0xFFFFFFFF, CALKeys.TRANSFORM.get(), 0xFF1976D2, 0xFF2196F3);
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.transformExpanded, CalLightsIcons.MOVE_TO, CALTheme.TEXT_SECONDARY, CALKeys.TRANSFORM.get(), 0, 0);
         currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
 
         int animH = (int) this.transformAnimH;
@@ -490,7 +496,7 @@ public class LightInspectorPanel extends CLUIElement
 
     private int renderLightSection(CLUIContext ctx, int currentY, int rowStep)
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.lightExpanded, CalLightsIcons.LIGHT, 0xFFFFFFFF, CALKeys.LIGHT_SETTINGS.get(), 0xFF388E3C, 0xFF4CAF50);
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.lightExpanded, CalLightsIcons.LIGHT, CALTheme.TEXT_SECONDARY, CALKeys.LIGHT_SETTINGS.get(), 0, 0);
         currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
 
         int animH = (int) this.lightAnimH;
@@ -523,25 +529,25 @@ public class LightInspectorPanel extends CLUIElement
 
     private void renderNameInput(CLUIContext ctx, int yPos)
     {
-        ctx.batcher.box(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, this.nameFocused ? 0xFF0D0D11 : 0xFF1A1A22);
-        ctx.batcher.outline(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, this.nameFocused ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
+        ctx.batcher.box(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, CALTheme.SURFACE_RECESSED);
+        ctx.batcher.outline(this.x + 10, yPos, this.x + this.w - 10, yPos + InspectorUiHelper.ELEMENT_H, this.nameFocused ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL, 1);
 
         String nameText = this.light.name == null ? "" : this.light.name;
 
         if (nameText.isEmpty() && !this.nameFocused)
         {
-            ctx.batcher.text(CALKeys.RENAME_PLACEHOLDER.get(), this.x + 16, yPos + 4, 0xFF666677);
+            ctx.batcher.text(CALKeys.RENAME_PLACEHOLDER.get(), this.x + 16, yPos + 4, CALTheme.TEXT_MUTED);
         }
         else
         {
-            ctx.batcher.text(nameText, this.x + 16, yPos + 4, 0xFFFFFFFF);
+            ctx.batcher.text(nameText, this.x + 16, yPos + 4, CALTheme.TEXT_ACTIVE);
 
             if (this.nameFocused && System.currentTimeMillis() / 500L % 2L == 0L)
             {
                 int safeIdx = Math.min(this.renameCursorIdx, nameText.length());
                 int cursorX = this.x + 16 + CalPlatform.textWidth(nameText.substring(0, safeIdx));
 
-                ctx.batcher.box(cursorX, yPos + 3, cursorX + 1, yPos + 13, 0xFFFFFFFF);
+                ctx.batcher.box(cursorX, yPos + 3, cursorX + 1, yPos + 13, CALTheme.TEXT_ACTIVE);
             }
         }
     }
@@ -557,18 +563,15 @@ public class LightInspectorPanel extends CLUIElement
     private void renderTypeButton(CLUIContext ctx, int btnX, int btnY, int btnW, String label, boolean active)
     {
         boolean hover = ctx.mouseX >= btnX && ctx.mouseX < btnX + btnW && ctx.mouseY >= btnY && ctx.mouseY < btnY + InspectorUiHelper.ELEMENT_H;
-        int bg = active ? 0xFF00796B : (hover ? 0xFF2A2A35 : 0xFF1C1C22);
-        int border = active ? 0xFF00F0FF : 0xFF2D2D38;
         int textW = CalPlatform.textWidth(label);
 
-        ctx.batcher.box(btnX, btnY, btnX + btnW, btnY + InspectorUiHelper.ELEMENT_H, bg);
-        ctx.batcher.outline(btnX, btnY, btnX + btnW, btnY + InspectorUiHelper.ELEMENT_H, border, 1);
-        ctx.batcher.text(label, btnX + (btnW - textW) / 2, btnY + 4, 0xFFFFFFFF);
+        CALTheme.drawSurfaceButton(ctx, btnX, btnY, btnW, InspectorUiHelper.ELEMENT_H, CALTheme.ACCENT_PRIMARY, active, hover);
+        ctx.batcher.text(label, btnX + (btnW - textW) / 2, btnY + 4, (active || hover) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
     }
 
     private int renderFogSection(CLUIContext ctx, int currentY, int rowStep)
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.fogExpanded, CalLightsIcons.FADING, 0xFFFFFFFF, CALKeys.PANEL_VOLUMETRIC_FOG.get(), 0xFF4A148C, 0xFF6D1B7B);
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.fogExpanded, CalLightsIcons.PARTICLE, CALTheme.TEXT_SECONDARY, CALKeys.PANEL_VOLUMETRIC_FOG.get(), 0, 0);
         currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
 
         int animH = (int) this.fogAnimH;
@@ -607,7 +610,7 @@ public class LightInspectorPanel extends CLUIElement
 
     private int renderShadowSection(CLUIContext ctx, int currentY, int rowStep)
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.shadowExpanded, CalLightsIcons.FADING, 0xFF8888FF, CALKeys.PANEL_SHADOWS.get(), 0xFF0D1260, 0xFF1A237E);
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.shadowExpanded, CalLightsIcons.FADING, CALTheme.TEXT_SECONDARY, CALKeys.PANEL_SHADOWS.get(), 0, 0);
         currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
 
         int animH = (int) this.shadowAnimH;
@@ -634,7 +637,7 @@ public class LightInspectorPanel extends CLUIElement
 
     private int renderExclusionsSection(CLUIContext ctx, int currentY, int rowStep)
     {
-        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.exclusionsExpanded, CalLightsIcons.INVISIBLE, 0xFFFFFFFF, CALKeys.PANEL_EXCLUSIONS.get(), 0xFF004D40, 0xFF00796B);
+        InspectorUiHelper.drawAccordionHeader(ctx, this.x, currentY, this.w, this.exclusionsExpanded, CalLightsIcons.INVISIBLE, CALTheme.TEXT_SECONDARY, CALKeys.PANEL_EXCLUSIONS.get(), 0, 0);
         currentY += InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP;
 
         int animH = (int) this.exclusionsAnimH;

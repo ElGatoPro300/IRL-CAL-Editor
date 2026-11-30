@@ -1,26 +1,33 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
-import elgatopro300.irlcal.gizmo.GizmoMode;
 import elgatopro300.irlcal.gizmo.GizmoSpace;
 import elgatopro300.irlcal.gizmo.LightGizmo;
+import elgatopro300.irlcal.graphics.CLIcon;
 import elgatopro300.irlcal.graphics.CalLightsIcons;
 import elgatopro300.irlcal.manager.LightSaveManager;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /**
- * Top menu bar, dropdown menus (Files, Windows), panel headers, and viewport toolbar.
+ * Top menu bar, dropdown menus (Files, Windows), CML dock tab headers, and compact icon viewport controls.
  */
 public class EditorTopMenuBar
 {
     public static final int TOP_MENU_H = 20;
     public static final int TABS_H = 20;
 
+    private static final int ICON_BTN_W = 20;
+    private static final int ICON_BTN_H = 16;
+    private static final int ICON_BTN_GAP = 3;
+
     private int activeMenuDropdown;
+    private int lastScreenW = 1280;
+    private int lastScreenH = 720;
+    private String hoveredTooltip;
 
     public boolean hasActiveDropdown()
     {
@@ -31,55 +38,27 @@ public class EditorTopMenuBar
         CLUIContext ctx,
         EditorSessionState session,
         int width,
+        int height,
         int topY,
         int animLeftW,
         int animRightW,
         int contentH
     )
     {
-        ctx.batcher.box(0, topY, width, topY + TOP_MENU_H, 0xFF121216);
-        ctx.batcher.outline(0, topY, width, topY + TOP_MENU_H, 0xFF1C1C24, 1);
-        ctx.batcher.text(CALKeys.TITLE.get(), 8, topY + 6, 0xFFFFAA00);
+        this.lastScreenW = width;
+        this.lastScreenH = height;
+        this.hoveredTooltip = null;
 
-        boolean hoverFiles = ctx.mouseX >= 110 && ctx.mouseX < 165 && ctx.mouseY >= 0 && ctx.mouseY < TOP_MENU_H;
-        int filesCol = this.activeMenuDropdown == 1 ? 0xFFFFAA00 : (hoverFiles ? 0xFFFFFFFF : 0xFFCCCCCC);
-
-        ctx.batcher.text(CALKeys.FILES.get(), 115, topY + 6, filesCol);
-
-        boolean hoverWindows = ctx.mouseX >= 165 && ctx.mouseX < 240 && ctx.mouseY >= 0 && ctx.mouseY < TOP_MENU_H;
-        int windowsCol = this.activeMenuDropdown == 2 ? 0xFFFFAA00 : (hoverWindows ? 0xFFFFFFFF : 0xFFCCCCCC);
-
-        ctx.batcher.text(CALKeys.WINDOWS.get(), 170, topY + 6, windowsCol);
-
-        ctx.batcher.box(animLeftW, topY + TOP_MENU_H, width - animRightW, topY + TOP_MENU_H + TABS_H, 0xFF121216);
-        ctx.batcher.outline(animLeftW, topY + TOP_MENU_H, width - animRightW, topY + TOP_MENU_H + TABS_H, 0xFF1C1C24, 1);
-
-        if (animLeftW > 0)
-        {
-            ctx.batcher.box(0, topY + TOP_MENU_H, animLeftW, topY + TOP_MENU_H + TABS_H, 0xFF1C1C24);
-            ctx.batcher.text(CALKeys.SCHEME.get(), 10, topY + TOP_MENU_H + 5, 0xFFFFAA00);
-            ctx.batcher.outline(0, topY + TOP_MENU_H, animLeftW, topY + TOP_MENU_H + TABS_H, 0xFF2A2A35, 1);
-        }
-
-        if (animRightW > 0)
-        {
-            ctx.batcher.box(width - animRightW, topY + TOP_MENU_H, width, topY + TOP_MENU_H + TABS_H, 0xFF1C1C24);
-            ctx.batcher.icon(CalLightsIcons.GEAR, width - animRightW + 8, topY + TOP_MENU_H + 2, 0xFFFFAA00);
-            ctx.batcher.text(CALKeys.INSPECTOR.get(), width - animRightW + 26, topY + TOP_MENU_H + 5, 0xFFFFAA00);
-            ctx.batcher.outline(width - animRightW, topY + TOP_MENU_H, width, topY + TOP_MENU_H + TABS_H, 0xFF2A2A35, 1);
-        }
-
-        ctx.batcher.outline(animLeftW, topY + TOP_MENU_H + TABS_H, width - animRightW, contentH, 0xFF22222A, 1);
-
-        this.renderToolbarButtons(ctx, session, topY, animLeftW);
+        this.renderTopMenu(ctx, width, topY);
+        this.renderPanelTabs(ctx, session, width, topY, animLeftW, animRightW, contentH);
     }
 
     public void renderDropdowns(CLUIContext ctx, EditorSessionState session)
     {
         if (this.activeMenuDropdown == 1)
         {
-            int dropX = 110;
-            int dropW = 120;
+            int dropX = this.filesMenuX();
+            int dropW = 132;
             int itemH = 18;
             String[] labels = {
                 CALKeys.SETTINGS.get(),
@@ -92,8 +71,8 @@ public class EditorTopMenuBar
         }
         else if (this.activeMenuDropdown == 2)
         {
-            int dropX = 165;
-            int dropW = 110;
+            int dropX = this.windowsMenuX();
+            int dropW = 124;
             int itemH = 18;
             String[] labels = {
                 (session.showLeftSidebar ? "[v] " : "[ ] ") + CALKeys.SCHEME.get(),
@@ -102,6 +81,10 @@ public class EditorTopMenuBar
             };
 
             this.renderDropdownMenu(ctx, dropX, TOP_MENU_H, dropW, itemH, labels, -1);
+        }
+        else if (this.hoveredTooltip != null)
+        {
+            CALTheme.drawTooltip(ctx, this.hoveredTooltip, this.lastScreenW, this.lastScreenH);
         }
     }
 
@@ -121,8 +104,8 @@ public class EditorTopMenuBar
 
         if (this.activeMenuDropdown == 1)
         {
-            int dropX = 110;
-            int dropW = 120;
+            int dropX = this.filesMenuX();
+            int dropW = 132;
             int itemH = 18;
 
             if (mx >= dropX && mx < dropX + dropW && my >= TOP_MENU_H && my < TOP_MENU_H + itemH * 4)
@@ -160,8 +143,8 @@ public class EditorTopMenuBar
         }
         else if (this.activeMenuDropdown == 2)
         {
-            int dropX = 165;
-            int dropW = 110;
+            int dropX = this.windowsMenuX();
+            int dropW = 124;
             int itemH = 18;
 
             if (mx >= dropX && mx < dropX + dropW && my >= TOP_MENU_H && my < TOP_MENU_H + itemH * 3)
@@ -208,30 +191,54 @@ public class EditorTopMenuBar
             return false;
         }
 
-        if (mx >= 110 && mx < 165)
+        int filesX = this.filesMenuX();
+        int filesW = this.menuItemWidth(CALKeys.FILES.get());
+
+        if (mx >= filesX && mx < filesX + filesW)
         {
-            this.activeMenuDropdown = 1;
+            this.activeMenuDropdown = this.activeMenuDropdown == 1 ? 0 : 1;
             return true;
         }
 
-        if (mx >= 165 && mx < 240)
+        int windowsX = this.windowsMenuX();
+        int windowsW = this.menuItemWidth(CALKeys.WINDOWS.get());
+
+        if (mx >= windowsX && mx < windowsX + windowsW)
         {
-            this.activeMenuDropdown = 2;
+            this.activeMenuDropdown = this.activeMenuDropdown == 2 ? 0 : 2;
             return true;
         }
 
         return false;
     }
 
-    public boolean handleToolbarClick(int mx, int my, int leftPanelW, EditorSessionState session, Runnable onLayoutChanged)
+    public boolean handleToolbarClick(
+        int mx,
+        int my,
+        int leftPanelW,
+        int centerRightX,
+        EditorSessionState session,
+        Runnable onLayoutChanged
+    )
     {
-        if (mx >= leftPanelW + 10 && mx < leftPanelW + 110 && my >= TOP_MENU_H + 2 && my < TOP_MENU_H + 18)
+        int btnY = TOP_MENU_H + 2;
+
+        if (my < btnY || my >= btnY + ICON_BTN_H)
+        {
+            return false;
+        }
+
+        int stripX = this.toolbarStripX(leftPanelW, centerRightX);
+
+        if (mx >= stripX && mx < stripX + ICON_BTN_W)
         {
             LightGizmo.INSTANCE.setRenderLightIcons(!LightGizmo.INSTANCE.isRenderLightIcons());
             return true;
         }
 
-        if (mx >= leftPanelW + 115 && mx < leftPanelW + 225 && my >= TOP_MENU_H + 2 && my < TOP_MENU_H + 18)
+        int timelineX = stripX + ICON_BTN_W + ICON_BTN_GAP;
+
+        if (mx >= timelineX && mx < timelineX + ICON_BTN_W)
         {
             session.showTimeline = !session.showTimeline;
             session.showRightSidebar = !session.showTimeline;
@@ -239,24 +246,9 @@ public class EditorTopMenuBar
             return true;
         }
 
-        int modeStartX = leftPanelW + 235;
-        GizmoMode[] modes = { GizmoMode.TRANSLATE, GizmoMode.SCALE, GizmoMode.ROTATE, GizmoMode.COMBINED, GizmoMode.TOP };
-        int modeBtnW = 54;
+        int spaceX = timelineX + ICON_BTN_W + ICON_BTN_GAP;
 
-        for (int i = 0; i < modes.length; i++)
-        {
-            int btnX = modeStartX + i * (modeBtnW + 3);
-
-            if (mx >= btnX && mx < btnX + modeBtnW && my >= TOP_MENU_H + 2 && my < TOP_MENU_H + 18)
-            {
-                LightGizmo.INSTANCE.setMode(modes[i]);
-                return true;
-            }
-        }
-
-        int spaceX = modeStartX + modes.length * (modeBtnW + 3) + 4;
-
-        if (mx >= spaceX && mx < spaceX + 54 && my >= TOP_MENU_H + 2 && my < TOP_MENU_H + 18)
+        if (mx >= spaceX && mx < spaceX + ICON_BTN_W)
         {
             LightGizmo.INSTANCE.toggleSpace();
             return true;
@@ -265,61 +257,127 @@ public class EditorTopMenuBar
         return false;
     }
 
-    private void renderToolbarButtons(CLUIContext ctx, EditorSessionState session, int topY, int animLeftW)
+    private void renderTopMenu(CLUIContext ctx, int width, int topY)
     {
-        boolean renderIcons = LightGizmo.INSTANCE.isRenderLightIcons();
-        boolean hoverIcons = ctx.mouseX >= animLeftW + 10 && ctx.mouseX < animLeftW + 110 && ctx.mouseY >= topY + TOP_MENU_H + 2 && ctx.mouseY < topY + TOP_MENU_H + 18;
-        int iconsBg = renderIcons ? (hoverIcons ? 0xFF2E7D32 : 0xFF1B5E20) : (hoverIcons ? 0xFF424242 : 0xFF212121);
+        ctx.batcher.box(0, topY, width, topY + TOP_MENU_H, CALTheme.CONTROL_BAR);
+        CALTheme.drawDividerH(ctx, 0, topY + TOP_MENU_H - 1, width);
 
-        ctx.batcher.box(animLeftW + 10, topY + TOP_MENU_H + 2, animLeftW + 110, topY + TOP_MENU_H + 18, iconsBg);
-        ctx.batcher.outline(animLeftW + 10, topY + TOP_MENU_H + 2, animLeftW + 110, topY + TOP_MENU_H + 18, renderIcons ? 0xFF81C784 : 0xFF555555, 1);
-        ctx.batcher.icon(renderIcons ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE, animLeftW + 14, topY + TOP_MENU_H + 2, 0xFFFFFFFF);
-        ctx.batcher.text(CALKeys.LIGHT_ICONS.get(), animLeftW + 30, topY + TOP_MENU_H + 5, 0xFFFFFFFF);
-
-        boolean hoverToggle = ctx.mouseX >= animLeftW + 115 && ctx.mouseX < animLeftW + 225 && ctx.mouseY >= topY + TOP_MENU_H + 2 && ctx.mouseY < topY + TOP_MENU_H + 18;
-        int toggleBg = hoverToggle ? 0xFF3A3A4A : 0xFF1E1E24;
-
-        ctx.batcher.box(animLeftW + 115, topY + TOP_MENU_H + 2, animLeftW + 225, topY + TOP_MENU_H + 18, toggleBg);
-        ctx.batcher.outline(animLeftW + 115, topY + TOP_MENU_H + 2, animLeftW + 225, topY + TOP_MENU_H + 18, hoverToggle ? 0xFFFFAA00 : 0xFF3E3E4D, 1);
-        ctx.batcher.icon(session.showTimeline ? CalLightsIcons.GEAR : CalLightsIcons.FILM, animLeftW + 119, topY + TOP_MENU_H + 2, 0xFFFFAA00);
-        ctx.batcher.text(session.showTimeline ? CALKeys.INSPECTOR.get() : CALKeys.TIMELINE.get(), animLeftW + 137, topY + TOP_MENU_H + 5, 0xFFFFFFFF);
-
-        int modeStartX = animLeftW + 235;
-        GizmoMode currentMode = LightGizmo.INSTANCE.getMode();
-        GizmoMode[] modes = { GizmoMode.TRANSLATE, GizmoMode.SCALE, GizmoMode.ROTATE, GizmoMode.COMBINED, GizmoMode.TOP };
-        IKey[] modeLabels = {
-            CALKeys.GIZMO_MODE_MOVE,
-            CALKeys.GIZMO_MODE_SCALE,
-            CALKeys.GIZMO_MODE_ROTATE,
-            CALKeys.GIZMO_MODE_COMBINED,
-            CALKeys.GIZMO_MODE_TOP
-        };
-        int modeBtnW = 54;
-
-        for (int i = 0; i < modes.length; i++)
+        if (CalLightsIcons.LIGHT != null)
         {
-            int btnX = modeStartX + i * (modeBtnW + 3);
-            boolean isSelected = currentMode == modes[i];
-            boolean hoverMode = ctx.mouseX >= btnX && ctx.mouseX < btnX + modeBtnW && ctx.mouseY >= topY + TOP_MENU_H + 2 && ctx.mouseY < topY + TOP_MENU_H + 18;
-            int bg = isSelected ? 0xFF1565C0 : (hoverMode ? 0xFF3A3A4A : 0xFF1E1E24);
-            int border = isSelected ? 0xFF64B5F6 : (hoverMode ? 0xFFFFAA00 : 0xFF3E3E4D);
-            String labelStr = modeLabels[i].get();
-            int lblW = CalPlatform.textWidth(labelStr);
-
-            ctx.batcher.box(btnX, topY + TOP_MENU_H + 2, btnX + modeBtnW, topY + TOP_MENU_H + 18, bg);
-            ctx.batcher.outline(btnX, topY + TOP_MENU_H + 2, btnX + modeBtnW, topY + TOP_MENU_H + 18, border, 1);
-            ctx.batcher.text(labelStr, btnX + (modeBtnW - lblW) / 2, topY + TOP_MENU_H + 5, isSelected ? 0xFFFFFFFF : (hoverMode ? 0xFFFFAA00 : 0xFFCCCCCC));
+            ctx.batcher.icon(CalLightsIcons.LIGHT, 6, topY + 2, CALTheme.ACCENT_PRIMARY);
         }
 
-        int spaceX = modeStartX + modes.length * (modeBtnW + 3) + 4;
-        boolean isLocal = LightGizmo.INSTANCE.getSpace() == GizmoSpace.LOCAL;
-        boolean hoverSpace = ctx.mouseX >= spaceX && ctx.mouseX < spaceX + 54 && ctx.mouseY >= topY + TOP_MENU_H + 2 && ctx.mouseY < topY + TOP_MENU_H + 18;
-        String spaceLabel = (isLocal ? CALKeys.GIZMO_SPACE_LOCAL : CALKeys.GIZMO_SPACE_GLOBAL).get();
-        int spaceW = CalPlatform.textWidth(spaceLabel);
+        ctx.batcher.text(CALKeys.TITLE.get(), 24, topY + 6, CALTheme.TEXT_PRIMARY);
 
-        ctx.batcher.box(spaceX, topY + TOP_MENU_H + 2, spaceX + 54, topY + TOP_MENU_H + 18, isLocal ? 0xFFD97706 : (hoverSpace ? 0xFF3A3A4A : 0xFF1E1E24));
-        ctx.batcher.outline(spaceX, topY + TOP_MENU_H + 2, spaceX + 54, topY + TOP_MENU_H + 18, isLocal ? 0xFFFFCC80 : (hoverSpace ? 0xFFFFAA00 : 0xFF3E3E4D), 1);
-        ctx.batcher.text(spaceLabel, spaceX + (54 - spaceW) / 2, topY + TOP_MENU_H + 5, 0xFFFFFFFF);
+        this.renderTopMenuItem(ctx, this.filesMenuX(), topY, CALKeys.FILES.get(), this.activeMenuDropdown == 1);
+        this.renderTopMenuItem(ctx, this.windowsMenuX(), topY, CALKeys.WINDOWS.get(), this.activeMenuDropdown == 2);
+    }
+
+    private void renderTopMenuItem(CLUIContext ctx, int itemX, int topY, String label, boolean active)
+    {
+        int itemW = this.menuItemWidth(label);
+        boolean hover = ctx.mouseX >= itemX && ctx.mouseX < itemX + itemW && ctx.mouseY >= topY && ctx.mouseY < topY + TOP_MENU_H;
+
+        if (active || hover)
+        {
+            ctx.batcher.box(itemX, topY + 2, itemX + itemW, topY + TOP_MENU_H - 2, active ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED);
+        }
+
+        if (active)
+        {
+            ctx.batcher.box(itemX, topY + TOP_MENU_H - 2, itemX + itemW, topY + TOP_MENU_H, CALTheme.ACCENT_PRIMARY);
+        }
+
+        ctx.batcher.text(label, itemX + 6, topY + 6, (active || hover) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
+    }
+
+    private void renderPanelTabs(
+        CLUIContext ctx,
+        EditorSessionState session,
+        int width,
+        int topY,
+        int animLeftW,
+        int animRightW,
+        int contentH
+    )
+    {
+        int tabY = topY + TOP_MENU_H;
+        int centerRightX = width - animRightW;
+        int centerW = Math.max(0, centerRightX - animLeftW);
+
+        ctx.batcher.box(animLeftW, tabY, centerRightX, tabY + TABS_H, CALTheme.SURFACE_DARK);
+        CALTheme.drawDividerH(ctx, animLeftW, tabY + TABS_H - 1, centerW);
+
+        if (centerW > 110)
+        {
+            String previewLabel = CALKeys.VIEWPORT.get();
+            int previewTabW = Math.min(centerW - 76, CalPlatform.textWidth(previewLabel) + 34);
+
+            if (previewTabW > 40)
+            {
+                CALTheme.drawTabHeader(ctx, animLeftW, tabY, previewTabW, TABS_H, CalLightsIcons.VIDEO_CAMERA, previewLabel, true);
+                CALTheme.drawDividerV(ctx, animLeftW + previewTabW, tabY, TABS_H);
+            }
+        }
+
+        if (animLeftW > 0)
+        {
+            CALTheme.drawTabHeader(ctx, 0, tabY, animLeftW, TABS_H, CalLightsIcons.LIST, CALKeys.SCHEME.get(), true);
+        }
+
+        if (animRightW > 0)
+        {
+            CALTheme.drawTabHeader(ctx, centerRightX, tabY, animRightW, TABS_H, CalLightsIcons.GEAR, CALKeys.INSPECTOR.get(), true);
+        }
+
+        ctx.batcher.outline(animLeftW, tabY + TABS_H, centerRightX, contentH, CALTheme.OUTLINE_SUBTLE, 1);
+
+        if (centerW >= 72)
+        {
+            this.renderCenterIconStrip(ctx, session, topY, animLeftW, centerRightX);
+        }
+    }
+
+    private void renderCenterIconStrip(CLUIContext ctx, EditorSessionState session, int topY, int animLeftW, int centerRightX)
+    {
+        int btnY = topY + TOP_MENU_H + 2;
+        int stripX = this.toolbarStripX(animLeftW, centerRightX);
+
+        boolean renderIcons = LightGizmo.INSTANCE.isRenderLightIcons();
+        this.renderCenterIconButton(
+            ctx,
+            stripX,
+            btnY,
+            renderIcons ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE,
+            renderIcons,
+            CALKeys.LIGHT_ICONS.get()
+        );
+
+        int timelineX = stripX + ICON_BTN_W + ICON_BTN_GAP;
+        CLIcon timelineIcon = session.showTimeline ? CalLightsIcons.GEAR : CalLightsIcons.FILM;
+        String timelineTip = session.showTimeline ? CALKeys.INSPECTOR.get() : CALKeys.TIMELINE.get();
+
+        this.renderCenterIconButton(ctx, timelineX, btnY, timelineIcon, session.showTimeline, timelineTip);
+
+        int spaceX = timelineX + ICON_BTN_W + ICON_BTN_GAP;
+        boolean isLocal = LightGizmo.INSTANCE.getSpace() == GizmoSpace.LOCAL;
+        CLIcon spaceIcon = isLocal ? CalLightsIcons.SPACE_LOCAL : CalLightsIcons.SPACE_GLOBAL;
+        String spaceTip = (isLocal ? CALKeys.GIZMO_SPACE_LOCAL : CALKeys.GIZMO_SPACE_GLOBAL).get();
+
+        this.renderCenterIconButton(ctx, spaceX, btnY, spaceIcon, isLocal, spaceTip);
+    }
+
+    private void renderCenterIconButton(CLUIContext ctx, int x, int y, CLIcon icon, boolean active, String tooltip)
+    {
+        boolean hover = ctx.mouseX >= x && ctx.mouseX < x + ICON_BTN_W && ctx.mouseY >= y && ctx.mouseY < y + ICON_BTN_H;
+        int tint = (active || hover) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY;
+
+        CALTheme.drawIconButton(ctx, x, y, ICON_BTN_W, ICON_BTN_H, icon, tint, active, hover);
+
+        if (hover)
+        {
+            this.hoveredTooltip = tooltip;
+        }
     }
 
     private void renderDropdownMenu(
@@ -334,17 +392,47 @@ public class EditorTopMenuBar
     {
         int dropH = itemH * labels.length;
 
-        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + dropH, 0xFF141418);
-        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + dropH, 0xFFFFAA00, 1);
+        ctx.batcher.box(dropX + 2, dropY + 2, dropX + dropW + 2, dropY + dropH + 2, 0x66000000);
+        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + dropH, CALTheme.SURFACE_BASE);
+        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + dropH, CALTheme.OUTLINE_RAISED, 1);
 
         for (int i = 0; i < labels.length; i++)
         {
             int itemTop = dropY + i * itemH;
             boolean hover = ctx.mouseX >= dropX && ctx.mouseX < dropX + dropW && ctx.mouseY >= itemTop && ctx.mouseY < itemTop + itemH;
-            int hoverText = i == dangerIndex ? 0xFFEF5350 : 0xFFFFAA00;
+            int barCol = i == dangerIndex ? CALTheme.ACCENT_RED : CALTheme.ACCENT_PRIMARY;
+            int hoverText = i == dangerIndex ? CALTheme.ACCENT_RED : CALTheme.TEXT_ACTIVE;
 
-            ctx.batcher.box(dropX + 1, itemTop + 1, dropX + dropW - 1, itemTop + itemH - 1, hover ? 0xFF2A2A35 : 0xFF141418);
-            ctx.batcher.text(labels[i], dropX + 8, itemTop + 5, hover ? hoverText : 0xFFE0E0E0);
+            ctx.batcher.box(dropX + 1, itemTop + 1, dropX + dropW - 1, itemTop + itemH - 1, hover ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_BASE);
+
+            if (hover)
+            {
+                ctx.batcher.box(dropX + 1, itemTop + 2, dropX + 3, itemTop + itemH - 2, barCol);
+            }
+
+            ctx.batcher.text(labels[i], dropX + 8, itemTop + 5, hover ? hoverText : CALTheme.TEXT_PRIMARY);
         }
+    }
+
+    private int filesMenuX()
+    {
+        return 30 + CalPlatform.textWidth(CALKeys.TITLE.get()) + 12;
+    }
+
+    private int windowsMenuX()
+    {
+        return this.filesMenuX() + this.menuItemWidth(CALKeys.FILES.get()) + 4;
+    }
+
+    private int menuItemWidth(String label)
+    {
+        return CalPlatform.textWidth(label) + 12;
+    }
+
+    private int toolbarStripX(int animLeftW, int centerRightX)
+    {
+        int totalStripW = ICON_BTN_W * 3 + ICON_BTN_GAP * 2;
+
+        return Math.max(animLeftW + 4, centerRightX - totalStripW - 6);
     }
 }
