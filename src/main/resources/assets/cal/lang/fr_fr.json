@@ -1,0 +1,9 @@
+{
+    "bbs.form.cal_light": "Lumière CAL",
+    "category.cal": "IRL CAL Editor",
+    "key.cal.create_light": "Créer une lumière aléatoire",
+    "key.cal.editor": "Ouvrir l'éditeur de lumières",
+    "key.category.cal.cal": "IRL CAL Editor",
+    "message.cal.created_point": "Lumière ponctuelle créée : %s",
+    "message.cal.created_spot": "Projecteur créé : %s"
+}

@@ -1,0 +1,9 @@
+{
+    "bbs.form.cal_light": "CAL 조명",
+    "category.cal": "IRL CAL Editor",
+    "key.cal.create_light": "무작위 조명 생성",
+    "key.cal.editor": "조명 편집기 열기",
+    "key.category.cal.cal": "IRL CAL Editor",
+    "message.cal.created_point": "포인트 라이트 생성됨: %s",
+    "message.cal.created_spot": "스포트라이트 생성됨: %s"
+}

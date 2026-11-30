@@ -37,9 +37,24 @@ public class EditorSettingsPopup
     private static final int MODAL_H = 320;
     private static final int HEADER_H = 22;
     private static final int SIDE_W = 145;
+    private static final int LANG_BTN_W = 200;
+    private static final int LANG_COL_W = 195;
+    private static final int LANG_ITEM_H = 18;
+    private static final int LANG_COLS = 2;
 
-    private static final String[] LANG_CODES = { "en_us", "es_es", "fr_fr", "ru_ru", "pt_br", "pt_pt" };
-    private static final String[] LANG_LABELS = { "English", "Español", "Français", "Русский", "Português (BR)", "Português (PT)" };
+    private static final String[] LANG_CODES = {
+        "", "ar_ar", "az_az", "zh_cn", "zh_tw", "de_de", "en_us", "es_es",
+        "fa_ir", "fr_fr", "he_il", "hu_hu", "id_id", "ko_kr", "pl_pl", "pt_br",
+        "pt_pt", "ru_ru", "th_th", "tr_tr", "uk_ua", "vi_vn", "ur_pk"
+    };
+    private static final String[] LANG_LABELS = {
+        "Minecraft (auto)", "العربية (ar_AR)", "Azərbaycan (az_AZ)", "中文 (zh_CN)",
+        "中文 (繁體) (zh_TW)", "Deutsch (de_DE)", "English (en_US)", "Español (es_ES)",
+        "فارسی (fa_IR)", "Français (fr_FR)", "עברית (he_IL)", "Magyar (hu_HU)",
+        "Bahasa Indonesia (id_ID)", "한국어 (ko_KR)", "Polski (pl_PL)", "Português (pt_BR)",
+        "Português (pt_PT)", "Русский (ru_RU)", "ภาษาไทย (th_TH)", "Türkçe (tr_TR)",
+        "Українська (uk_UA)", "Tiếng Việt (vi_VN)", "اردو (ur_PK)"
+    };
 
     private final SettingsEngineTabs engineTabs = new SettingsEngineTabs();
     private final SettingsGizmoTab gizmoTab = new SettingsGizmoTab();
@@ -351,23 +366,25 @@ public class EditorSettingsPopup
         ctx.batcher.text(CALKeys.LANGUAGE.get(), contentX, pY + HEADER_H + 10, 0xFFCCCCCC);
         ctx.batcher.text(CALKeys.LANGUAGE_SUB.get(), contentX, pY + HEADER_H + 22, 0xFF777788);
 
-        boolean hoverLang = ctx.mouseX >= contentX && ctx.mouseX < contentX + 150 && ctx.mouseY >= pY + HEADER_H + 34 && ctx.mouseY < pY + HEADER_H + 52;
+        int btnY = pY + HEADER_H + 34;
+        boolean hoverLang = ctx.mouseX >= contentX && ctx.mouseX < contentX + LANG_BTN_W && ctx.mouseY >= btnY && ctx.mouseY < btnY + 18;
 
-        ctx.batcher.box(contentX, pY + HEADER_H + 34, contentX + 150, pY + HEADER_H + 52, hoverLang ? 0xFF2A2A35 : 0xFF1E1E24);
-        ctx.batcher.outline(contentX, pY + HEADER_H + 34, contentX + 150, pY + HEADER_H + 52, 0xFF3E3E4D, 1);
+        ctx.batcher.box(contentX, btnY, contentX + LANG_BTN_W, btnY + 18, hoverLang ? 0xFF2A2A35 : 0xFF1E1E24);
+        ctx.batcher.outline(contentX, btnY, contentX + LANG_BTN_W, btnY + 18, 0xFF3E3E4D, 1);
 
-        String langLabel = "Español";
+        String currentCode = CalSettings.INSTANCE.language == null ? "" : CalSettings.INSTANCE.language;
+        String langLabel = LANG_LABELS[0];
 
         for (int i = 0; i < LANG_CODES.length; i++)
         {
-            if (LANG_CODES[i].equals(CalSettings.INSTANCE.language))
+            if (LANG_CODES[i].equals(currentCode))
             {
                 langLabel = LANG_LABELS[i];
                 break;
             }
         }
 
-        ctx.batcher.text(langLabel, contentX + 8, pY + HEADER_H + 39, 0xFFFFFFFF);
+        ctx.batcher.text(langLabel, contentX + 8, btnY + 5, 0xFFFFFFFF);
     }
 
     private void renderInterfaceTab(CLUIContext ctx, int contentX, int pY)
@@ -483,20 +500,27 @@ public class EditorSettingsPopup
 
     private void renderLanguageDropdown(CLUIContext ctx, int dropX, int dropY)
     {
-        int dropW = 150;
-        int itemH = 18;
-        int dropH = itemH * LANG_LABELS.length;
+        int rows = (LANG_LABELS.length + LANG_COLS - 1) / LANG_COLS;
+        int dropW = LANG_COL_W * LANG_COLS;
+        int dropH = LANG_ITEM_H * rows;
+        String currentCode = CalSettings.INSTANCE.language == null ? "" : CalSettings.INSTANCE.language;
 
         ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + dropH, 0xFF141418);
         ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + dropH, 0xFFFFAA00, 1);
 
         for (int i = 0; i < LANG_LABELS.length; i++)
         {
-            int itemY = dropY + i * itemH;
-            boolean hoverItem = ctx.mouseX >= dropX && ctx.mouseX < dropX + dropW && ctx.mouseY >= itemY && ctx.mouseY < itemY + itemH;
+            int col = i / rows;
+            int row = i % rows;
+            int itemX = dropX + col * LANG_COL_W;
+            int itemY = dropY + row * LANG_ITEM_H;
+            boolean activeItem = LANG_CODES[i].equals(currentCode);
+            boolean hoverItem = ctx.mouseX >= itemX && ctx.mouseX < itemX + LANG_COL_W && ctx.mouseY >= itemY && ctx.mouseY < itemY + LANG_ITEM_H;
+            int bg = activeItem ? 0xFF1976D2 : (hoverItem ? 0xFF2A2A35 : 0xFF141418);
+            int fg = (activeItem || hoverItem) ? 0xFFFFFFFF : 0xFFE0E0E0;
 
-            ctx.batcher.box(dropX + 1, itemY + 1, dropX + dropW - 1, itemY + itemH - 1, hoverItem ? 0xFF2A2A35 : 0xFF141418);
-            ctx.batcher.text(LANG_LABELS[i], dropX + 8, itemY + 5, hoverItem ? 0xFFFFAA00 : 0xFFE0E0E0);
+            ctx.batcher.box(itemX + 1, itemY + 1, itemX + LANG_COL_W - 1, itemY + LANG_ITEM_H - 1, bg);
+            ctx.batcher.text(LANG_LABELS[i], itemX + 6, itemY + 5, fg);
         }
     }
 
@@ -504,24 +528,30 @@ public class EditorSettingsPopup
     {
         int dropX = contentX;
         int dropY = pY + HEADER_H + 52;
-        int dropW = 150;
-        int itemH = 18;
-        int dropH = itemH * LANG_CODES.length;
+        int rows = (LANG_LABELS.length + LANG_COLS - 1) / LANG_COLS;
+        int dropW = LANG_COL_W * LANG_COLS;
+        int dropH = LANG_ITEM_H * rows;
 
         if (mx >= dropX && mx < dropX + dropW && my >= dropY && my < dropY + dropH)
         {
-            int clickedIdx = (my - dropY) / itemH;
-            String nextLang = LANG_CODES[Math.max(0, Math.min(LANG_CODES.length - 1, clickedIdx))];
+            int col = (mx - dropX) / LANG_COL_W;
+            int row = (my - dropY) / LANG_ITEM_H;
+            int clickedIdx = col * rows + row;
 
-            CalSettings.INSTANCE.language = nextLang;
-            CalSettings.INSTANCE.englishSelected = nextLang.equals("en_us");
-            CalSettings.INSTANCE.save();
-            this.showLanguageDropdown = false;
-            return true;
+            if (clickedIdx >= 0 && clickedIdx < LANG_CODES.length)
+            {
+                String nextLang = LANG_CODES[clickedIdx];
+
+                CalSettings.INSTANCE.language = nextLang;
+                CalSettings.INSTANCE.englishSelected = nextLang.equals("en_us");
+                CalSettings.INSTANCE.save();
+                this.showLanguageDropdown = false;
+                return true;
+            }
         }
 
         this.showLanguageDropdown = false;
-        return mx >= contentX && mx < contentX + 150 && my >= pY + HEADER_H + 34 && my < pY + HEADER_H + 52;
+        return mx >= contentX && mx < contentX + LANG_BTN_W && my >= pY + HEADER_H + 34 && my < pY + HEADER_H + 52;
     }
 
     private boolean handleCategoryClick(int mx, int my, int btn, EditorSessionState session, int pY, int contentX)
@@ -541,7 +571,7 @@ public class EditorSettingsPopup
 
     private boolean handleGeneralClick(int mx, int my, int pY, int contentX)
     {
-        if (mx >= contentX && mx < contentX + 150 && my >= pY + HEADER_H + 34 && my < pY + HEADER_H + 52)
+        if (mx >= contentX && mx < contentX + LANG_BTN_W && my >= pY + HEADER_H + 34 && my < pY + HEADER_H + 52)
         {
             this.showLanguageDropdown = !this.showLanguageDropdown;
             return true;

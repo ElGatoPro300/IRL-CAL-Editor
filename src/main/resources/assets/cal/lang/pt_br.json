@@ -1,0 +1,9 @@
+{
+    "bbs.form.cal_light": "Luz CAL",
+    "category.cal": "IRL CAL Editor",
+    "key.cal.create_light": "Criar Luz Aleatória",
+    "key.cal.editor": "Abrir Editor de Luzes",
+    "key.category.cal.cal": "IRL CAL Editor",
+    "message.cal.created_point": "Luz Pontual criada: %s",
+    "message.cal.created_spot": "Holofote criado: %s"
+}

@@ -1,0 +1,9 @@
+{
+    "bbs.form.cal_light": "CAL Işığı",
+    "category.cal": "IRL CAL Editor",
+    "key.cal.create_light": "Rastgele Işık Oluştur",
+    "key.cal.editor": "Işık Düzenleyicisini Aç",
+    "key.category.cal.cal": "IRL CAL Editor",
+    "message.cal.created_point": "Nokta Işık oluşturuldu: %s",
+    "message.cal.created_spot": "Spot Işık oluşturuldu: %s"
+}

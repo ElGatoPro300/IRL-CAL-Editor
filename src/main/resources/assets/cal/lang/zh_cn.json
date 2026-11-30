@@ -1,0 +1,9 @@
+{
+    "bbs.form.cal_light": "CAL 灯光",
+    "category.cal": "IRL CAL Editor",
+    "key.cal.create_light": "创建随机灯光",
+    "key.cal.editor": "打开灯光编辑器",
+    "key.category.cal.cal": "IRL CAL Editor",
+    "message.cal.created_point": "已创建点光源：%s",
+    "message.cal.created_spot": "已创建聚光灯：%s"
+}

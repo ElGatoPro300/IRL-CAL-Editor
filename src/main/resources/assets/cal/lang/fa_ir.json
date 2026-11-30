@@ -1,0 +1,9 @@
+{
+    "bbs.form.cal_light": "نور CAL",
+    "category.cal": "IRL CAL Editor",
+    "key.cal.create_light": "ایجاد نور تصادفی",
+    "key.cal.editor": "باز کردن ویرایشگر نور",
+    "key.category.cal.cal": "IRL CAL Editor",
+    "message.cal.created_point": "نور نقطه‌ای ایجاد شد: %s",
+    "message.cal.created_spot": "نور متمرکز ایجاد شد: %s"
+}

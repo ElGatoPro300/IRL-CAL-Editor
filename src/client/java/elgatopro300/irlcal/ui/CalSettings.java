@@ -12,6 +12,7 @@ import com.google.gson.JsonObject;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.util.Locale;
 
 public class CalSettings {
     public static final CalSettings INSTANCE = new CalSettings();
@@ -105,7 +106,8 @@ public class CalSettings {
                     this.guiScale = json.get("guiScale").getAsInt();
                 }
                 if (json.has("language")) {
-                    this.language = json.get("language").getAsString();
+                    String loaded = json.get("language").getAsString();
+                    this.language = loaded == null ? "" : loaded.toLowerCase(Locale.ROOT);
                     this.englishSelected = this.language.equals("en_us");
                 } else if (json.has("englishSelected")) {
                     this.englishSelected = json.get("englishSelected").getAsBoolean();
