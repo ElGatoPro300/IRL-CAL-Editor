@@ -50,9 +50,5 @@
     },
     "suggests": {
         "bbs": ">=3.0-beta-10"
-    },
-    "breaks": {
-        "irlite": "*",
-        "irl-core": "*"
     }
 }
