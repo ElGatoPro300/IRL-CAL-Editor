@@ -3,14 +3,19 @@ package elgatopro300.irlcal.ui;
 import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.ui.theme.AuroraSurfacePainter;
 import elgatopro300.irlcal.ui.theme.UIThemePalette;
 
+import java.util.Locale;
+
 /**
- * Centralized BBS CML 3.0 slate surface palette and shared UI primitive renderers.
- * Supports dynamic primary/secondary accents and colored UI tinting from {@link EditorSettings}.
+ * Centralized BBS CML 3.0 slate &amp; Aurora glass surface palette and shared UI primitive renderers.
+ * Supports dynamic primary/secondary accents, colored UI tinting, and Surface Blur from {@link EditorSettings}.
  */
 public final class UITheme
 {
+    private static final AuroraSurfacePainter AURORA = new AuroraSurfacePainter();
+
     public static final int CONTROL_BAR = 0xFF101217;
     public static final int SURFACE_RECESSED = 0xFF12151B;
     public static final int SURFACE_DARK = 0xFF151921;
@@ -40,6 +45,16 @@ public final class UITheme
 
     private UITheme()
     {
+    }
+
+    public static boolean isSurfaceBlur()
+    {
+        return EditorSettings.INSTANCE.surfaceBlur;
+    }
+
+    public static int glassOutline()
+    {
+        return 0x2CFFFFFF;
     }
 
     public static int primaryColor()
@@ -149,6 +164,131 @@ public final class UITheme
     }
 
     /**
+     * Renders a top-level panel/window surface: Aurora frosted glass when Surface Blur is ON,
+     * or solid slate surface when OFF (matching BBS CML 3.0 {@code UISettingsOverlayPanel}).
+     */
+    public static void drawSurfacePanel(UIContext ctx, int x, int y, int w, int h)
+    {
+        if (isSurfaceBlur())
+        {
+            AURORA.render(ctx, x, y, w, h);
+        }
+        else
+        {
+            ctx.batcher.box(x, y, x + w, y + h, surfaceBase());
+            ctx.batcher.outline(x, y, x + w, y + h, outlineFor(surfaceBase()), 1);
+        }
+    }
+
+    /**
+     * Renders a recessed inner pane inside a window (e.g. Settings sidebar or options pane).
+     */
+    public static void drawSurfacePane(UIContext ctx, int x, int y, int w, int h)
+    {
+        if (isSurfaceBlur())
+        {
+            ctx.batcher.box(x, y, x + w, y + h, 0x26000000);
+            ctx.batcher.outline(x, y, x + w, y + h, glassOutline(), 1);
+        }
+        else
+        {
+            int pane = surfaceRecessed();
+
+            ctx.batcher.box(x, y, x + w, y + h, pane);
+            ctx.batcher.outline(x, y, x + w, y + h, outlineFor(pane), 1);
+        }
+    }
+
+    /**
+     * BBS CML 3.0 collapsible settings card header with left accent stripe, horizontal wash,
+     * option count, and expand/collapse chevron.
+     */
+    public static void drawCardHeader(
+        UIContext ctx,
+        int x,
+        int y,
+        int w,
+        int h,
+        String title,
+        int count,
+        boolean expanded,
+        int accent,
+        boolean hover
+    )
+    {
+        int washColor = (accent == 0 || accent == ACCENT_PRIMARY) ? primaryColor() : UIThemePalette.opaque(accent);
+        int bg = isSurfaceBlur() ? (hover ? 0x3A000000 : 0x28000000) : (hover ? surfaceRaised() : surfaceDark());
+        float leftA = expanded ? (hover ? 0.28F : 0.20F) : (hover ? 0.18F : 0.10F);
+        float rightA = hover ? 0.08F : 0.03F;
+
+        ctx.batcher.box(x, y, x + w, y + h, bg);
+        ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(washColor, leftA), withAlpha(washColor, rightA));
+        ctx.batcher.box(x, y, x + 2, y + h, washColor);
+        ctx.batcher.outline(x, y, x + w, y + h, isSurfaceBlur() ? glassOutline() : outlineControl(), 1);
+        ctx.batcher.text(title, x + 8, y + (h - 8) / 2, hover ? TEXT_ACTIVE : TEXT_PRIMARY);
+
+        Icon chevron = expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW;
+        int rightX = x + w - 18;
+
+        if (chevron != null)
+        {
+            ctx.batcher.icon(chevron, rightX, y + (h - chevron.h) / 2, hover ? TEXT_ACTIVE : TEXT_SECONDARY);
+        }
+
+        if (count > 0)
+        {
+            String countStr = String.valueOf(count);
+            int cw = CalPlatform.textWidth(countStr);
+
+            ctx.batcher.text(countStr, rightX - cw - 6, y + (h - 8) / 2, TEXT_MUTED);
+        }
+    }
+
+    /**
+     * BBS CML 3.0 hex color button (e.g. {@code #0088ff} / {@code #7209b7}) with auto-contrasting text.
+     */
+    public static void drawHexColorButton(UIContext ctx, int x, int y, int w, int h, int rgb, boolean hover)
+    {
+        int col = UIThemePalette.opaque(rgb);
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+        int lum = (r * 3 + g * 6 + b) / 10;
+        int textCol = lum > 155 ? 0xFF101318 : 0xFFFFFFFF;
+        String hex = String.format(Locale.ROOT, "#%06x", rgb & 0x00FFFFFF);
+        int textW = CalPlatform.textWidth(hex);
+
+        ctx.batcher.box(x, y, x + w, y + h, col);
+        ctx.batcher.outline(x, y, x + w, y + h, hover ? TEXT_ACTIVE : (isSurfaceBlur() ? glassOutline() : outlineRaised()), 1);
+        ctx.batcher.text(hex, x + (w - textW) / 2, y + (h - 8) / 2, textCol);
+    }
+
+    /**
+     * BBS CML 3.0 horizontal slider with primary-to-secondary gradient fill and crisp white knob.
+     */
+    public static void drawGradientSlider(UIContext ctx, int x, int y, int w, int h, float t, boolean hover)
+    {
+        float clamped = Math.max(0F, Math.min(1F, t));
+        int trackY = y + h / 2 - 2;
+        int fillW = (int) (w * clamped);
+        int trackBg = isSurfaceBlur() ? 0x42000000 : surfaceRecessed();
+
+        ctx.batcher.box(x, trackY, x + w, trackY + 4, trackBg);
+
+        if (fillW > 0)
+        {
+            ctx.batcher.gradientH(x, trackY, x + fillW, trackY + 4, primaryColor(), secondaryColor());
+        }
+
+        ctx.batcher.outline(x, trackY, x + w, trackY + 4, isSurfaceBlur() ? glassOutline() : outlineControl(), 1);
+
+        int knobX = x + fillW;
+
+        ctx.batcher.box(knobX - 3, y + 2, knobX + 4, y + h - 2, TEXT_ACTIVE);
+        ctx.batcher.outline(knobX - 3, y + 2, knobX + 4, y + h - 2, hover ? primaryColor() : outlineControl(), 1);
+    }
+
+    /**
      * Recessed input box styled after BBS CML 3.0 {@code UISurfaceControl.renderInput}.
      */
     public static void drawInputBox(
@@ -161,8 +301,8 @@ public final class UITheme
         boolean hover
     )
     {
-        int surface = surfaceRecessed();
-        int baseOutline = outlineFor(surface);
+        int surface = isSurfaceBlur() ? 0x36000000 : surfaceRecessed();
+        int baseOutline = isSurfaceBlur() ? glassOutline() : outlineFor(surface);
         int border = focused
             ? primaryColor()
             : (hover ? interpolateColor(baseOutline, primaryColor(), 0.45F) : baseOutline);
@@ -172,13 +312,21 @@ public final class UITheme
     }
 
     /**
-     * Elevated context/dropdown menu container with drop shadow and crisp border.
+     * Elevated context/dropdown menu container with drop shadow and Aurora glass / crisp border.
      */
     public static void drawContextMenuPanel(UIContext ctx, int x, int y, int w, int h)
     {
         drawDropShadow(ctx, x, y, w, h, 3);
-        ctx.batcher.box(x, y, x + w, y + h, surfaceDark());
-        ctx.batcher.outline(x, y, x + w, y + h, outlineRaised(), 1);
+
+        if (isSurfaceBlur())
+        {
+            AURORA.render(ctx, x, y, w, h);
+        }
+        else
+        {
+            ctx.batcher.box(x, y, x + w, y + h, surfaceDark());
+            ctx.batcher.outline(x, y, x + w, y + h, outlineRaised(), 1);
+        }
     }
 
     public static void drawSurfaceButton(
@@ -194,13 +342,15 @@ public final class UITheme
     {
         int leftAccent = accent == 0 || accent == ACCENT_PRIMARY ? primaryColor() : UIThemePalette.opaque(accent);
         int rightAccent = accent == 0 || accent == ACCENT_PRIMARY ? secondaryColor() : leftAccent;
-        int baseBg = active ? surfaceLight() : (hover ? surfaceLight() : surfaceRaised());
-        float leftA = active ? 0.36F : (hover ? 0.26F : 0.11F);
-        float rightA = active ? 0.20F : (hover ? 0.15F : 0.05F);
-        int baseOutline = outlineFor(baseBg);
+        int baseBg = isSurfaceBlur()
+            ? (active ? 0x4C000000 : (hover ? 0x42000000 : 0x34000000))
+            : (active ? surfaceLight() : (hover ? surfaceLight() : surfaceRaised()));
+        float leftA = active ? 0.40F : (hover ? 0.28F : 0.12F);
+        float rightA = active ? 0.24F : (hover ? 0.16F : 0.06F);
+        int baseOutline = isSurfaceBlur() ? glassOutline() : outlineFor(baseBg);
         int border = active
             ? interpolateColor(baseOutline, leftAccent, 0.85F)
-            : interpolateColor(baseOutline, leftAccent, hover ? 0.60F : 0.16F);
+            : interpolateColor(baseOutline, leftAccent, hover ? 0.60F : 0.18F);
 
         ctx.batcher.box(x, y, x + w, y + h, baseBg);
         ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(leftAccent, leftA), withAlpha(rightAccent, rightA));

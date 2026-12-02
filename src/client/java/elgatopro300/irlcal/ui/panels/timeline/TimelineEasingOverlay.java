@@ -49,9 +49,7 @@ public class TimelineEasingOverlay
         int gridStartX = dropX + 8;
         int gridStartY = dropY + 28;
 
-        ctx.batcher.box(dropX + 2, dropY + 2, dropX + dropW + 2, dropY + DROP_H + 2, 0x66000000);
-        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + DROP_H, UITheme.SURFACE_BASE);
-        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + DROP_H, UITheme.OUTLINE_RAISED, 1);
+        UITheme.drawContextMenuPanel(ctx, dropX, dropY, dropW, DROP_H);
 
         int hoveredCellIdx = -1;
 

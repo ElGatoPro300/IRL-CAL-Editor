@@ -342,4 +342,18 @@ public class UIKeys {
     public static final IKey LAYOUT_RESET = IKey.lang("cal.ui.layout_reset");
     public static final IKey LAYOUT_SWAP_SIDES = IKey.lang("cal.ui.layout_swap_sides");
     public static final IKey STATUS_LIGHTS_COUNT = IKey.lang("cal.ui.status_lights_count");
+    public static final IKey SETTINGS_APPEARANCE = IKey.lang("cal.ui.settings_appearance");
+    public static final IKey SETTINGS_GROUP_UI = IKey.lang("cal.ui.settings_group_ui");
+    public static final IKey SETTINGS_GROUP_ENGINE = IKey.lang("cal.ui.settings_group_engine");
+    public static final IKey SETTINGS_CARD_LANG_THEME = IKey.lang("cal.ui.settings_card_lang_theme");
+    public static final IKey SETTINGS_CARD_CONTROLS = IKey.lang("cal.ui.settings_card_controls");
+    public static final IKey THEME_PRIMARY_COLOR = IKey.lang("cal.ui.theme_primary_color");
+    public static final IKey THEME_SECONDARY_COLOR = IKey.lang("cal.ui.theme_secondary_color");
+    public static final IKey THEME_SURFACE_BLUR = IKey.lang("cal.ui.theme_surface_blur");
+    public static final IKey THEME_ANIMATED_UI = IKey.lang("cal.ui.theme_animated_ui");
+    public static final IKey TIMELINE_GROUP_TRANSFORM = IKey.lang("cal.ui.timeline_group_transform");
+    public static final IKey TIMELINE_GROUP_LIGHT = IKey.lang("cal.ui.timeline_group_light");
+    public static final IKey TIMELINE_GROUP_EFFECTS = IKey.lang("cal.ui.timeline_group_effects");
+    public static final IKey TIMELINE_ADD_KF = IKey.lang("cal.ui.timeline_add_kf");
+    public static final IKey TIMELINE_DEL_KF = IKey.lang("cal.ui.timeline_del_kf");
 }

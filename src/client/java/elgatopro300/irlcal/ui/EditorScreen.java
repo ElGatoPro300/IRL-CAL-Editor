@@ -202,6 +202,17 @@ public class EditorScreen extends UIScreen
     }
 
     @Override
+    protected void onScreenTick()
+    {
+        super.onScreenTick();
+
+        if (this.root instanceof UIEditorPanel panel && panel.closing && panel.isFullyClosed())
+        {
+            this.closeNativeScreen();
+        }
+    }
+
+    @Override
     protected void onScreenRender(Object ctx, int mouseX, int mouseY, float delta)
     {
         LightGizmo.INSTANCE.updateHover(mouseX, mouseY);
@@ -214,11 +225,6 @@ public class EditorScreen extends UIScreen
         LightGizmo.INSTANCE.renderOverlay();
 
         super.onScreenRender(ctx, mouseX, mouseY, delta);
-
-        if (this.root instanceof UIEditorPanel panel && panel.closing && panel.isFullyClosed())
-        {
-            this.closeNativeScreen();
-        }
     }
 
     private boolean isInsideViewport(double mouseX, double mouseY)

@@ -179,10 +179,13 @@ public class LightInspectorPanel extends UIElement
         this.blocksOnlySwitch.setValue(this.light.blocksOnly);
         this.animationSwitch.setValue(this.light.animation != null && this.light.animation.enabled);
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.surfaceBase());
-        ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
+        if (!UITheme.isSurfaceBlur())
+        {
+            ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.surfaceBase());
+            ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
+        }
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + 22, UITheme.surfaceDark());
+        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + 22, UITheme.isSurfaceBlur() ? 0x2A000000 : UITheme.surfaceDark());
         ctx.batcher.gradientH(
             this.x,
             this.y,

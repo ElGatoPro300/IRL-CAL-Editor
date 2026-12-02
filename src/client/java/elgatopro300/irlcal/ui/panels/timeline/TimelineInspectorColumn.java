@@ -123,10 +123,10 @@ public class TimelineInspectorColumn
         int h
     )
     {
-        ctx.batcher.box(xC3, y, xC3 + c3W, y + h, UITheme.SURFACE_DARK);
+        ctx.batcher.box(xC3, y, xC3 + c3W, y + h, UITheme.isSurfaceBlur() ? 0x2A000000 : UITheme.surfaceDark());
         ctx.batcher.outline(xC3, y, xC3 + c3W, y + h, UITheme.OUTLINE_SUBTLE, 1);
-        ctx.batcher.icon(Icons.EDITOR, xC3 + 8, y + 3, UITheme.ACCENT_PRIMARY);
-        ctx.batcher.text(UIKeys.EDITOR.get(), xC3 + 26, y + 6, UITheme.TEXT_PRIMARY);
+        ctx.batcher.icon(Icons.EDITOR, xC3 + 8, y + 3, UITheme.primaryColor());
+        ctx.batcher.text(UIKeys.EDITOR.get(), xC3 + 26, y + 6, UITheme.TEXT_ACTIVE);
 
         boolean ticksMode = isTicksMode();
 

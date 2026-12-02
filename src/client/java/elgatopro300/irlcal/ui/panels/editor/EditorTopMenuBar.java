@@ -146,6 +146,12 @@ public class EditorTopMenuBar
             if (mx >= x && mx < x + w)
             {
                 this.activeMenuDropdown = this.activeMenuDropdown == idx ? 0 : idx;
+
+                if (this.activeMenuDropdown != 0)
+                {
+                    this.dropdownMenu.restartAnimation();
+                }
+
                 return true;
             }
         }

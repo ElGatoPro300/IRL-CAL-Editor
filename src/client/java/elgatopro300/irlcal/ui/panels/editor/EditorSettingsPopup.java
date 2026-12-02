@@ -11,14 +11,19 @@ import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.animation.Easing;
+import elgatopro300.irlcal.ui.animation.UIAnimation;
+import elgatopro300.irlcal.ui.animation.UIAnimations;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.input.KeyNameHelper;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
-import elgatopro300.irlcal.ui.theme.UIThemePalette;
+
+import java.util.Locale;
 
 /**
- * Modal Settings popup styled after BBS CML 3.0 {@code UISettingsOverlayPanel},
- * managing General, Interface, Keybinds, Presets, and engine configuration tabs.
+ * Modal Settings overlay modeled directly after BBS CML 3.0 {@code UISettingsOverlayPanel}:
+ * Aurora frosted glass shell, centered title bar, searchable grouped category sidebar,
+ * and collapsible card options pane.
  */
 public class EditorSettingsPopup
 {
@@ -37,39 +42,24 @@ public class EditorSettingsPopup
         UIKeys.KEY_OPEN_CLOSE
     };
 
-    private static final int MODAL_W = 600;
-    private static final int MODAL_H = 336;
-    private static final int HEADER_H = 22;
-    private static final int FOOTER_H = 28;
-    private static final int SIDE_W = 152;
-    private static final int LANG_BTN_W = 220;
-    private static final int LANG_COL_W = 195;
-    private static final int LANG_ITEM_H = 18;
-    private static final int LANG_COLS = 2;
+    private static final int MODAL_W = 620;
+    private static final int MODAL_H = 368;
+    private static final int TITLE_H = 26;
+    private static final int SIDE_W = 166;
+    private static final int PAD = 8;
 
-    private static final String[] LANG_CODES = {
-        "", "ar_ar", "az_az", "zh_cn", "zh_tw", "de_de", "en_us", "es_es",
-        "fa_ir", "fr_fr", "he_il", "hu_hu", "id_id", "ko_kr", "pl_pl", "pt_br",
-        "pt_pt", "ru_ru", "th_th", "tr_tr", "uk_ua", "vi_vn", "ur_pk"
-    };
-    private static final String[] LANG_LABELS = {
-        "Minecraft (auto)", "العربية (ar_AR)", "Azərbaycan (az_AZ)", "中文 (zh_CN)",
-        "中文 (繁體) (zh_TW)", "Deutsch (de_DE)", "English (en_US)", "Español (es_ES)",
-        "فارسی (fa_IR)", "Français (fr_FR)", "עברית (he_IL)", "Magyar (hu_HU)",
-        "Bahasa Indonesia (id_ID)", "한국어 (ko_KR)", "Polski (pl_PL)", "Português (pt_BR)",
-        "Português (pt_PT)", "Русский (ru_RU)", "ภาษาไทย (th_TH)", "Türkçe (tr_TR)",
-        "Українська (uk_UA)", "Tiếng Việt (vi_VN)", "اردو (ur_PK)"
-    };
-
+    private final SettingsAppearanceTab appearanceTab = new SettingsAppearanceTab();
     private final SettingsEngineTabs engineTabs = new SettingsEngineTabs();
     private final SettingsGizmoTab gizmoTab = new SettingsGizmoTab();
+    private final UIAnimation openAnim = new UIAnimation(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
 
     private boolean visible;
-    private float popupScale;
-    private int selectedCategory;
+    private int selectedCategory = 1; /* 1=Appearance, 2=Keybinds, 3=Presets, 4..7=Engine, 8=Gizmo, 9=Surface */
     private int contentScrollY;
-    private boolean showLanguageDropdown;
-    private boolean draggingGizmoSlider;
+    private String searchQuery = "";
+    private boolean searchFocused;
+    private boolean uiGroupExpanded = true;
+    private boolean engineGroupExpanded = true;
 
     public static int getSettingKey(int idx)
     {
@@ -106,7 +96,7 @@ public class EditorSettingsPopup
 
     public void openCategory(int category)
     {
-        this.selectedCategory = category;
+        this.selectedCategory = category == 0 ? 1 : category;
         this.contentScrollY = 0;
         this.visible = true;
     }
@@ -114,7 +104,8 @@ public class EditorSettingsPopup
     public void close(EditorSessionState session)
     {
         this.visible = false;
-        this.showLanguageDropdown = false;
+        this.searchFocused = false;
+        this.appearanceTab.closePopovers();
         session.activeRebindingKeyIndex = -1;
     }
 
@@ -128,9 +119,9 @@ public class EditorSettingsPopup
         int pX = (screenW - MODAL_W) / 2;
         int pY = (screenH - MODAL_H) / 2;
 
-        if (mx >= pX + SIDE_W && mx < pX + MODAL_W && my >= pY + HEADER_H && my < pY + MODAL_H - FOOTER_H)
+        if (mx >= pX + SIDE_W + PAD && mx < pX + MODAL_W - PAD && my >= pY + TITLE_H && my < pY + MODAL_H - PAD)
         {
-            this.contentScrollY = Math.max(-140, Math.min(0, this.contentScrollY + (int) (amount * 16)));
+            this.contentScrollY = Math.max(-220, Math.min(0, this.contentScrollY + (int) (amount * 18D)));
             return true;
         }
 
@@ -139,38 +130,59 @@ public class EditorSettingsPopup
 
     public void render(UIContext ctx, EditorSessionState session, int screenW, int screenH)
     {
-        float targetScale = this.visible ? 1F : 0F;
+        this.openAnim.setForward(this.visible);
+        float progress = this.openAnim.update();
 
-        this.popupScale = UITheme.animateStep(this.popupScale, targetScale, 0.25F);
-
-        if (this.popupScale <= 0.01F)
+        if (progress <= 0.01F)
         {
             return;
         }
 
-        int alpha = (int) (0x90 * this.popupScale);
+        int alpha = (int) (0x88 * progress);
+        float scale = 0.92F + 0.08F * progress;
 
-        ctx.batcher.box(0, 0, screenW, screenH, (alpha << 24) | 0x0B0B0E);
-        ctx.batcher.pushScaleCentered(screenW / 2F, screenH / 2F, this.popupScale);
+        ctx.batcher.box(0, 0, screenW, screenH, (alpha << 24) | 0x07090E);
+        ctx.batcher.pushScaleCentered(screenW / 2F, screenH / 2F, scale);
 
         int pX = (screenW - MODAL_W) / 2;
         int pY = (screenH - MODAL_H) / 2;
-        int contentX = pX + SIDE_W + 12;
+        int sideX = pX + PAD;
+        int sideY = pY + TITLE_H + PAD;
+        int sideH = MODAL_H - TITLE_H - PAD * 2;
+        int paneX = sideX + SIDE_W + PAD;
+        int paneW = MODAL_W - SIDE_W - PAD * 3;
+        int contentX = paneX + 10;
+        int contentW = paneW - 20;
 
-        this.renderChrome(ctx, pX, pY);
-        this.renderSidebarCategories(ctx, pX, pY);
+        this.renderWindowShell(ctx, pX, pY, sideX, sideY, sideH, paneX, paneW);
+        this.renderSearchAndCategories(ctx, sideX, sideY, sideH);
 
-        int viewH = MODAL_H - HEADER_H - FOOTER_H;
+        /* Category header banner inside options pane */
+        int bannerY = sideY + 8;
 
-        ctx.batcher.clip(pX + SIDE_W + 1, pY + HEADER_H + 1, MODAL_W - SIDE_W - 2, viewH - 2);
-        this.renderCategoryContent(ctx, session, pY + this.contentScrollY, contentX);
+        ctx.batcher.box(contentX, bannerY, contentX + contentW, bannerY + 22, UITheme.isSurfaceBlur() ? 0x28000000 : UITheme.surfaceDark());
+        ctx.batcher.gradientH(
+            contentX,
+            bannerY,
+            contentX + contentW,
+            bannerY + 22,
+            UITheme.withAlpha(UITheme.primaryColor(), 0.22F),
+            UITheme.withAlpha(UITheme.secondaryColor(), 0.04F)
+        );
+        ctx.batcher.box(contentX, bannerY, contentX + 2, bannerY + 22, UITheme.primaryColor());
+        ctx.batcher.outline(contentX, bannerY, contentX + contentW, bannerY + 22, UITheme.isSurfaceBlur() ? UITheme.glassOutline() : UITheme.outlineControl(), 1);
+        ctx.batcher.text(this.categoryTitle(this.selectedCategory), contentX + 8, bannerY + 7, UITheme.TEXT_ACTIVE);
+
+        int clipTop = bannerY + 28;
+        int clipH = sideY + sideH - clipTop - 6;
+
+        ctx.batcher.clip(paneX + 2, clipTop, paneW - 4, clipH);
+        this.renderCategoryContent(ctx, session, contentX, clipTop + this.contentScrollY, contentW);
         ctx.batcher.unclip();
 
-        this.renderCloseFooterButton(ctx, pX, pY);
-
-        if (this.showLanguageDropdown)
+        if (this.selectedCategory == 1)
         {
-            this.renderLanguageDropdown(ctx, contentX, pY + HEADER_H + 54 + this.contentScrollY);
+            this.appearanceTab.renderOverlays(ctx, contentX, clipTop + this.contentScrollY, contentW);
         }
 
         ctx.batcher.popTransform();
@@ -185,77 +197,60 @@ public class EditorSettingsPopup
 
         int pX = (screenW - MODAL_W) / 2;
         int pY = (screenH - MODAL_H) / 2;
-        int contentX = pX + SIDE_W + 12;
-        int scrolledY = pY + this.contentScrollY;
 
-        if (this.showLanguageDropdown)
+        if (mx < pX || mx >= pX + MODAL_W || my < pY || my >= pY + MODAL_H)
         {
-            return this.handleLanguageDropdownClick(mx, my, contentX, scrolledY);
-        }
-
-        if (mx >= pX + MODAL_W - 22 && mx < pX + MODAL_W - 4 && my >= pY + 2 && my < pY + HEADER_H - 2)
-        {
-            this.close(session);
-            return true;
-        }
-
-        int closeBtnX = pX + MODAL_W - 68;
-        int closeBtnY = pY + MODAL_H - 22;
-
-        if (mx >= closeBtnX && mx < closeBtnX + 58 && my >= closeBtnY && my < closeBtnY + 16)
-        {
-            this.close(session);
-            return true;
-        }
-
-        if (mx >= pX + 2 && mx < pX + SIDE_W - 2)
-        {
-            int startCatY = pY + HEADER_H + 6;
-
-            for (int i = 0; i <= 9; i++)
+            if (this.appearanceTab.hasActivePopover())
             {
-                int catY = startCatY + i * 22;
-
-                if (my >= catY && my < catY + 20)
-                {
-                    this.selectedCategory = i;
-                    this.contentScrollY = 0;
-                    session.activeRebindingKeyIndex = -1;
-                    return true;
-                }
+                this.appearanceTab.closePopovers();
+                return true;
             }
-        }
 
-        if (my >= pY + HEADER_H && my < pY + MODAL_H - FOOTER_H
-            && this.handleCategoryClick(mx, my, btn, session, scrolledY, contentX))
-        {
+            this.close(session);
             return true;
         }
 
-        if (mx >= pX && mx < pX + MODAL_W && my >= pY && my < pY + MODAL_H)
+        if (mx >= pX + MODAL_W - 26 && mx < pX + MODAL_W - 2 && my >= pY + 2 && my < pY + TITLE_H - 2)
         {
+            this.close(session);
             return true;
         }
 
-        this.close(session);
+        int sideX = pX + PAD;
+        int sideY = pY + TITLE_H + PAD;
+        int sideH = MODAL_H - TITLE_H - PAD * 2;
+        int paneX = sideX + SIDE_W + PAD;
+        int paneW = MODAL_W - SIDE_W - PAD * 3;
+        int contentX = paneX + 10;
+        int contentW = paneW - 20;
+        int clipTop = sideY + 8 + 28;
+
+        if (this.selectedCategory == 1 && this.appearanceTab.hasActivePopover())
+        {
+            return this.appearanceTab.mouseClicked(mx, my, btn, contentX, clipTop + this.contentScrollY, contentW);
+        }
+
+        if (mx >= sideX && mx < sideX + SIDE_W && my >= sideY && my < sideY + sideH)
+        {
+            return this.handleSidebarClick(mx, my, sideX, sideY, session);
+        }
+
+        this.searchFocused = false;
+
+        if (mx >= paneX && mx < paneX + paneW && my >= clipTop && my < sideY + sideH)
+        {
+            this.handleCategoryClick(mx, my, btn, session, contentX, clipTop + this.contentScrollY, contentW);
+        }
+
         return true;
     }
 
     public boolean mouseReleased(int mx, int my, int btn)
     {
-        if (btn == 0)
-        {
-            this.draggingGizmoSlider = false;
-        }
-
-        if (!this.visible)
-        {
-            return false;
-        }
-
+        this.appearanceTab.mouseReleased(mx, my, btn);
         this.gizmoTab.mouseReleased(mx, my, btn);
         this.engineTabs.mouseReleased(this.selectedCategory, mx, my, btn);
-        return true;
+        return this.visible;
     }
 
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy, int screenW)
@@ -265,14 +260,14 @@ public class EditorSettingsPopup
             return false;
         }
 
-        if (btn == 0 && this.selectedCategory == 1 && this.draggingGizmoSlider)
-        {
-            int pX = (screenW - MODAL_W) / 2;
-            int contentX = pX + SIDE_W + 12;
-            float t = Math.max(0F, Math.min(1F, (float) (mx - contentX) / 160F));
+        int pX = (screenW - MODAL_W) / 2;
+        int paneX = pX + PAD + SIDE_W + PAD;
+        int paneW = MODAL_W - SIDE_W - PAD * 3;
+        int contentX = paneX + 10;
+        int contentW = paneW - 20;
 
-            EditorSettings.INSTANCE.gizmoSize = t * 20F;
-            EditorSettings.INSTANCE.save();
+        if (this.selectedCategory == 1 && this.appearanceTab.mouseDragged(mx, my, btn, dx, dy, contentX, contentW))
+        {
             return true;
         }
 
@@ -290,16 +285,31 @@ public class EditorSettingsPopup
 
         if (session.activeRebindingKeyIndex >= 0)
         {
-            if (keyCode == CalInputKeys.KEY_ESCAPE)
-            {
-                session.activeRebindingKeyIndex = -1;
-            }
-            else
+            if (keyCode != CalInputKeys.KEY_ESCAPE)
             {
                 setSettingKey(session.activeRebindingKeyIndex, keyCode);
-                session.activeRebindingKeyIndex = -1;
             }
 
+            session.activeRebindingKeyIndex = -1;
+            return true;
+        }
+
+        if (this.searchFocused)
+        {
+            if (keyCode == CalInputKeys.KEY_ESCAPE || keyCode == CalInputKeys.KEY_ENTER)
+            {
+                this.searchFocused = false;
+            }
+            else if (keyCode == CalInputKeys.KEY_BACKSPACE && !this.searchQuery.isEmpty())
+            {
+                this.searchQuery = this.searchQuery.substring(0, this.searchQuery.length() - 1);
+            }
+
+            return true;
+        }
+
+        if (this.selectedCategory == 1 && this.appearanceTab.keyPressed(keyCode))
+        {
             return true;
         }
 
@@ -310,250 +320,267 @@ public class EditorSettingsPopup
 
         if (keyCode == CalInputKeys.KEY_ESCAPE)
         {
-            this.close(session);
+            if (this.appearanceTab.hasActivePopover())
+            {
+                this.appearanceTab.closePopovers();
+            }
+            else
+            {
+                this.close(session);
+            }
+
             return true;
         }
 
         return true;
     }
 
-    private void renderChrome(UIContext ctx, int pX, int pY)
+    public boolean charTyped(char chr, int modifiers)
     {
-        UITheme.drawDropShadow(ctx, pX, pY, MODAL_W, MODAL_H, 4);
-        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + MODAL_H, UITheme.surfaceBase());
-        ctx.batcher.outline(pX, pY, pX + MODAL_W, pY + MODAL_H, UITheme.outlineRaised(), 1);
-
-        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + HEADER_H, UITheme.surfaceRaised());
-        UITheme.drawDividerH(ctx, pX, pY + HEADER_H - 1, MODAL_W);
-
-        if (Icons.GEAR != null)
+        if (!this.visible)
         {
-            ctx.batcher.icon(Icons.GEAR, pX + 8, pY + 3, UITheme.primaryColor());
+            return false;
         }
 
-        ctx.batcher.text(UIKeys.SETTINGS.get(), pX + 26, pY + 7, UITheme.TEXT_PRIMARY);
+        if (this.searchFocused && chr >= 32 && chr < 127)
+        {
+            this.searchQuery += chr;
+            return true;
+        }
 
-        boolean hoverX = ctx.mouseX >= pX + MODAL_W - 22 && ctx.mouseX < pX + MODAL_W - 4 && ctx.mouseY >= pY + 2 && ctx.mouseY < pY + HEADER_H - 2;
+        if (this.selectedCategory == 1 && this.appearanceTab.charTyped(chr))
+        {
+            return true;
+        }
+
+        return UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers);
+    }
+
+    private void renderWindowShell(UIContext ctx, int pX, int pY, int sideX, int sideY, int sideH, int paneX, int paneW)
+    {
+        UITheme.drawDropShadow(ctx, pX, pY, MODAL_W, MODAL_H, 4);
+        UITheme.drawSurfacePanel(ctx, pX, pY, MODAL_W, MODAL_H);
+
+        /* Centered BBS CML 3.0 title bar */
+        ctx.batcher.box(pX + 1, pY + 1, pX + MODAL_W - 1, pY + TITLE_H, 0xFF151922);
+        UITheme.drawDividerH(ctx, pX + 1, pY + TITLE_H, MODAL_W - 2);
+
+        String title = UIKeys.SETTINGS.get();
+        int titleW = CalPlatform.textWidth(title);
+
+        ctx.batcher.text(title, pX + (MODAL_W - titleW) / 2, pY + 9, UITheme.TEXT_ACTIVE);
+
+        boolean hoverX = ctx.mouseX >= pX + MODAL_W - 26 && ctx.mouseX < pX + MODAL_W - 2
+            && ctx.mouseY >= pY + 2 && ctx.mouseY < pY + TITLE_H - 2;
+
+        if (hoverX)
+        {
+            ctx.batcher.box(pX + MODAL_W - 26, pY + 2, pX + MODAL_W - 2, pY + TITLE_H - 1, UITheme.ACCENT_RED);
+        }
 
         if (Icons.CLOSE != null)
         {
-            ctx.batcher.icon(Icons.CLOSE, pX + MODAL_W - 20, pY + 3, hoverX ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
-        }
-        else
-        {
-            ctx.batcher.text("X", pX + MODAL_W - 16, pY + 7, hoverX ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
+            ctx.batcher.icon(Icons.CLOSE, pX + MODAL_W - 22, pY + 5, hoverX ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
         }
 
-        ctx.batcher.box(pX + 1, pY + HEADER_H, pX + SIDE_W, pY + MODAL_H - 1, UITheme.surfaceRecessed());
-        UITheme.drawDividerV(ctx, pX + SIDE_W, pY + HEADER_H, MODAL_H - HEADER_H);
-        UITheme.drawDividerH(ctx, pX + SIDE_W + 1, pY + MODAL_H - FOOTER_H, MODAL_W - SIDE_W - 2);
+        UITheme.drawSurfacePane(ctx, sideX, sideY, SIDE_W, sideH);
+        UITheme.drawSurfacePane(ctx, paneX, sideY, paneW, sideH);
     }
 
-    private void renderSidebarCategories(UIContext ctx, int pX, int pY)
+    private void renderSearchAndCategories(UIContext ctx, int sideX, int sideY, int sideH)
     {
-        int startY = pY + HEADER_H + 6;
-        String[] categoryNames = {
-            UIKeys.GENERAL.get(),
-            UIKeys.INTERFACE.get(),
-            UIKeys.KEYBINDS.get(),
-            UIKeys.PRESETS.get(),
-            UIKeys.SHADOWS.get(),
-            UIKeys.VOLUMETRICS.get(),
-            UIKeys.OUTLINE.get(),
-            UIKeys.AUTO_LIGHTS.get(),
-            UIKeys.GIZMO_TAB.get(),
-            UIKeys.SURFACE_TAB.get()
-        };
-        Icon[] categoryIcons = {
-            Icons.GEAR,
-            Icons.EDITOR,
-            Icons.KEY_CAP,
-            Icons.SAVED,
-            Icons.FADING,
-            Icons.PARTICLE,
-            Icons.OUTLINE,
-            Icons.LIGHT,
-            Icons.ALL_DIRECTIONS,
-            Icons.MATERIAL
-        };
+        int searchX = sideX + 6;
+        int searchY = sideY + 6;
+        int searchW = SIDE_W - 12;
+        boolean hoverSearch = ctx.mouseX >= searchX && ctx.mouseX < searchX + searchW && ctx.mouseY >= searchY && ctx.mouseY < searchY + 18;
 
-        for (int i = 0; i < categoryNames.length; i++)
+        UITheme.drawInputBox(ctx, searchX, searchY, searchW, 18, this.searchFocused, hoverSearch);
+
+        if (Icons.SEARCH != null)
         {
-            int rowY = startY + i * 22;
-            boolean active = this.selectedCategory == i;
-            boolean hover = ctx.mouseX >= pX + 2 && ctx.mouseX < pX + SIDE_W - 2 && ctx.mouseY >= rowY && ctx.mouseY < rowY + 20;
+            ctx.batcher.icon(Icons.SEARCH, searchX + 2, searchY + 1, this.searchFocused ? UITheme.primaryColor() : UITheme.TEXT_MUTED);
+        }
+
+        String disp = this.searchQuery.isEmpty() ? UIKeys.SEARCH.get() : this.searchQuery;
+
+        ctx.batcher.text(UITheme.trimToWidth(disp, searchW - 24), searchX + 20, searchY + 5, this.searchQuery.isEmpty() ? UITheme.TEXT_MUTED : UITheme.TEXT_ACTIVE);
+
+        int curY = searchY + 26;
+        int[] uiCats = { 1, 2 };
+        int[] engineCats = { 3, 4, 5, 6, 7, 8, 9 };
+
+        curY = this.renderCategoryGroup(ctx, sideX, curY, UIKeys.SETTINGS_GROUP_UI.get(), this.uiGroupExpanded, uiCats);
+        curY += 6;
+        this.renderCategoryGroup(ctx, sideX, curY, UIKeys.SETTINGS_GROUP_ENGINE.get(), this.engineGroupExpanded, engineCats);
+    }
+
+    private int renderCategoryGroup(UIContext ctx, int sideX, int curY, String groupTitle, boolean expanded, int[] cats)
+    {
+        boolean hoverHeader = ctx.mouseX >= sideX + 4 && ctx.mouseX < sideX + SIDE_W - 4 && ctx.mouseY >= curY && ctx.mouseY < curY + 18;
+
+        ctx.batcher.text(UITheme.trimToWidth(groupTitle, SIDE_W - 26), sideX + 8, curY + 5, hoverHeader ? UITheme.TEXT_ACTIVE : UITheme.primaryColor());
+
+        Icon chevron = expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW;
+
+        if (chevron != null)
+        {
+            ctx.batcher.icon(chevron, sideX + SIDE_W - 20, curY + 1, UITheme.TEXT_SECONDARY);
+        }
+
+        curY += 20;
+
+        if (!expanded)
+        {
+            return curY;
+        }
+
+        String q = this.searchQuery.toLowerCase(Locale.ROOT);
+
+        for (int cat : cats)
+        {
+            String name = this.categoryTitle(cat);
+
+            if (!q.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(q))
+            {
+                continue;
+            }
+
+            boolean active = this.selectedCategory == cat;
+            boolean hover = ctx.mouseX >= sideX + 4 && ctx.mouseX < sideX + SIDE_W - 4 && ctx.mouseY >= curY && ctx.mouseY < curY + 20;
 
             if (active)
             {
-                ctx.batcher.box(pX + 2, rowY, pX + SIDE_W - 1, rowY + 20, UITheme.SURFACE_RAISED);
                 ctx.batcher.gradientH(
-                    pX + 2,
-                    rowY,
-                    pX + SIDE_W - 1,
-                    rowY + 20,
-                    UITheme.withAlpha(UITheme.ACCENT_PRIMARY, 0.24F),
-                    UITheme.withAlpha(UITheme.ACCENT_PRIMARY, 0.04F)
+                    sideX + 4,
+                    curY,
+                    sideX + SIDE_W - 4,
+                    curY + 20,
+                    UITheme.withAlpha(UITheme.primaryColor(), 0.72F),
+                    UITheme.withAlpha(UITheme.secondaryColor(), 0.16F)
                 );
-                ctx.batcher.box(pX + 2, rowY + 1, pX + 4, rowY + 19, UITheme.ACCENT_PRIMARY);
             }
             else if (hover)
             {
-                ctx.batcher.box(pX + 2, rowY, pX + SIDE_W - 1, rowY + 20, UITheme.SURFACE_DARK);
+                ctx.batcher.box(sideX + 4, curY, sideX + SIDE_W - 4, curY + 20, UITheme.isSurfaceBlur() ? 0x26FFFFFF : UITheme.surfaceRaised());
             }
 
-            int iconTint = active ? UITheme.TEXT_ACTIVE : (hover ? UITheme.TEXT_PRIMARY : UITheme.TEXT_SECONDARY);
-            int textTint = active ? UITheme.TEXT_ACTIVE : (hover ? UITheme.TEXT_PRIMARY : UITheme.TEXT_SECONDARY);
+            Icon icon = this.categoryIcon(cat);
 
-            if (categoryIcons[i] != null)
+            if (icon != null)
             {
-                ctx.batcher.icon(categoryIcons[i], pX + 8, rowY + 2, iconTint);
+                ctx.batcher.icon(icon, sideX + 8, curY + 2, (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
             }
 
-            ctx.batcher.text(categoryNames[i], pX + 28, rowY + 6, textTint);
+            ctx.batcher.text(UITheme.trimToWidth(name, SIDE_W - 34), sideX + 28, curY + 6, (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+            curY += 21;
         }
+
+        return curY;
     }
 
-    private void renderCategoryContent(UIContext ctx, EditorSessionState session, int pY, int contentX)
+    private boolean handleSidebarClick(int mx, int my, int sideX, int sideY, EditorSessionState session)
     {
-        int startY = pY + HEADER_H + 10;
+        int searchY = sideY + 6;
 
+        if (my >= searchY && my < searchY + 18)
+        {
+            this.searchFocused = true;
+            return true;
+        }
+
+        this.searchFocused = false;
+        int curY = searchY + 26;
+        int[] uiCats = { 1, 2 };
+        int[] engineCats = { 3, 4, 5, 6, 7, 8, 9 };
+
+        if (my >= curY && my < curY + 20)
+        {
+            this.uiGroupExpanded = !this.uiGroupExpanded;
+            return true;
+        }
+
+        curY += 20;
+
+        if (this.uiGroupExpanded)
+        {
+            int nextY = this.checkCategoryRowClick(my, curY, uiCats, session);
+
+            if (nextY < 0)
+            {
+                return true;
+            }
+
+            curY = nextY;
+        }
+
+        curY += 6;
+
+        if (my >= curY && my < curY + 20)
+        {
+            this.engineGroupExpanded = !this.engineGroupExpanded;
+            return true;
+        }
+
+        curY += 20;
+
+        if (this.engineGroupExpanded)
+        {
+            this.checkCategoryRowClick(my, curY, engineCats, session);
+        }
+
+        return true;
+    }
+
+    private int checkCategoryRowClick(int my, int curY, int[] cats, EditorSessionState session)
+    {
+        String q = this.searchQuery.toLowerCase(Locale.ROOT);
+
+        for (int cat : cats)
+        {
+            String name = this.categoryTitle(cat);
+
+            if (!q.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(q))
+            {
+                continue;
+            }
+
+            if (my >= curY && my < curY + 21)
+            {
+                this.selectedCategory = cat;
+                this.contentScrollY = 0;
+                this.appearanceTab.closePopovers();
+                session.activeRebindingKeyIndex = -1;
+                return -1;
+            }
+
+            curY += 21;
+        }
+
+        return curY;
+    }
+
+    private void renderCategoryContent(UIContext ctx, EditorSessionState session, int contentX, int startY, int contentW)
+    {
         switch (this.selectedCategory)
         {
-            case 0 -> this.renderGeneralTab(ctx, contentX, pY);
-            case 1 -> this.renderInterfaceTab(ctx, contentX, pY);
+            case 1 -> this.appearanceTab.render(ctx, contentX, startY, contentW);
             case 2 -> this.renderKeybindsTab(ctx, session, contentX, startY);
-            case 3 -> this.renderPresetsTab(ctx, contentX, startY);
+            case 3 -> this.renderPresetsTab(ctx, contentX, startY, contentW);
             case 8 -> this.gizmoTab.render(ctx, contentX, startY);
             default -> this.engineTabs.renderTab(ctx, this.selectedCategory, contentX, startY);
         }
     }
 
-    private void renderGeneralTab(UIContext ctx, int contentX, int pY)
+    private void handleCategoryClick(int mx, int my, int btn, EditorSessionState session, int contentX, int startY, int contentW)
     {
-        ctx.batcher.text(UIKeys.LANGUAGE.get(), contentX, pY + HEADER_H + 10, UITheme.TEXT_PRIMARY);
-        ctx.batcher.text(UIKeys.LANGUAGE_SUB.get(), contentX, pY + HEADER_H + 22, UITheme.TEXT_MUTED);
-
-        int btnY = pY + HEADER_H + 36;
-        boolean hoverLang = ctx.mouseX >= contentX && ctx.mouseX < contentX + LANG_BTN_W && ctx.mouseY >= btnY && ctx.mouseY < btnY + 18;
-
-        UITheme.drawSurfaceButton(ctx, contentX, btnY, LANG_BTN_W, 18, UITheme.ACCENT_PRIMARY, this.showLanguageDropdown, hoverLang);
-
-        if (Icons.GLOBE != null)
+        switch (this.selectedCategory)
         {
-            ctx.batcher.icon(Icons.GLOBE, contentX + 4, btnY + 1, UITheme.TEXT_SECONDARY);
+            case 1 -> this.appearanceTab.mouseClicked(mx, my, btn, contentX, startY, contentW);
+            case 2 -> this.handleKeybindsClick(mx, my, session, startY, contentX);
+            case 3 -> this.handlePresetsClick(mx, my, startY, contentX, contentW);
+            case 8 -> this.gizmoTab.mouseClicked(mx, my, btn, startY, contentX);
+            default -> this.engineTabs.mouseClicked(this.selectedCategory, mx, my, btn, startY, contentX);
         }
-
-        String currentCode = EditorSettings.INSTANCE.language == null ? "" : EditorSettings.INSTANCE.language;
-        String langLabel = LANG_LABELS[0];
-
-        for (int i = 0; i < LANG_CODES.length; i++)
-        {
-            if (LANG_CODES[i].equals(currentCode))
-            {
-                langLabel = LANG_LABELS[i];
-                break;
-            }
-        }
-
-        ctx.batcher.text(langLabel, contentX + 24, btnY + 5, UITheme.TEXT_ACTIVE);
-
-        if (Icons.VERTICAL_ARROW != null)
-        {
-            ctx.batcher.icon(Icons.VERTICAL_ARROW, contentX + LANG_BTN_W - 18, btnY + 1, UITheme.TEXT_SECONDARY);
-        }
-    }
-
-    private void renderInterfaceTab(UIContext ctx, int contentX, int pY)
-    {
-        ctx.batcher.text(UIKeys.GUI_SCALE.get(), contentX, pY + HEADER_H + 10, UITheme.TEXT_PRIMARY);
-        ctx.batcher.text(UIKeys.GUI_SCALE_SUB.get(), contentX, pY + HEADER_H + 22, UITheme.TEXT_MUTED);
-
-        String[] scaleLabels = { "1", "2", "3", "4" };
-        int activeScale = Math.max(0, Math.min(3, EditorSettings.INSTANCE.guiScale - 1));
-
-        SettingsEngineTabs.drawSegmentedBar(ctx, contentX, pY + HEADER_H + 34, 140, 18, scaleLabels, activeScale);
-
-        int sliderSectionY = pY + HEADER_H + 60;
-
-        ctx.batcher.text(UIKeys.GIZMO_SIZE.get(), contentX, sliderSectionY, UITheme.TEXT_PRIMARY);
-        ctx.batcher.text(UIKeys.GIZMO_SIZE_SUB.get(EditorSettings.INSTANCE.gizmoSize), contentX, sliderSectionY + 12, UITheme.TEXT_MUTED);
-
-        int sliderY = sliderSectionY + 28;
-        int trackW = 160;
-        float sliderT = Math.max(0F, Math.min(1F, EditorSettings.INSTANCE.gizmoSize / 20F));
-        int handleX = contentX + (int) (sliderT * trackW);
-
-        ctx.batcher.box(contentX, sliderY, contentX + trackW, sliderY + 4, UITheme.SURFACE_RECESSED);
-        ctx.batcher.box(contentX, sliderY, handleX, sliderY + 4, UITheme.ACCENT_PRIMARY);
-        ctx.batcher.outline(contentX, sliderY, contentX + trackW, sliderY + 4, UITheme.OUTLINE_CONTROL, 1);
-        ctx.batcher.box(handleX - 3, sliderY - 3, handleX + 3, sliderY + 7, UITheme.TEXT_ACTIVE);
-        ctx.batcher.outline(handleX - 3, sliderY - 3, handleX + 3, sliderY + 7, UITheme.ACCENT_PRIMARY, 1);
-
-        int timeUnitY = pY + HEADER_H + 112;
-
-        ctx.batcher.text(UIKeys.TIME_UNIT.get(), contentX, timeUnitY, UITheme.TEXT_PRIMARY);
-        ctx.batcher.text(UIKeys.TIME_FORMAT_DESC.get(), contentX, timeUnitY + 12, UITheme.TEXT_MUTED);
-        SettingsEngineTabs.drawSegmentedBar(
-            ctx,
-            contentX,
-            timeUnitY + 28,
-            156,
-            18,
-            new String[] { UIKeys.TICKS.get(), UIKeys.SECONDS.get() },
-            EditorSettings.INSTANCE.durationMode.equals("ticks") ? 0 : 1
-        );
-
-        int animSectionY = timeUnitY + 54;
-
-        ctx.batcher.text(UIKeys.SIMPLIFY_ANIMS.get(), contentX, animSectionY, UITheme.TEXT_PRIMARY);
-        ctx.batcher.text(UIKeys.SIMPLIFY_ANIMS_SUB.get(), contentX, animSectionY + 12, UITheme.TEXT_MUTED);
-        SettingsEngineTabs.drawSegmentedBar(
-            ctx,
-            contentX,
-            animSectionY + 28,
-            156,
-            18,
-            new String[] { UIKeys.YES.get(), UIKeys.NO.get() },
-            EditorSettings.INSTANCE.simplifyAnimations ? 0 : 1
-        );
-
-        int col2X = contentX + 196;
-        int themeY = pY + HEADER_H + 10;
-
-        ctx.batcher.text(UIKeys.THEME_ACCENT.get(), col2X, themeY, UITheme.TEXT_PRIMARY);
-        ctx.batcher.text(UIKeys.THEME_ACCENT_SUB.get(), col2X, themeY + 12, UITheme.TEXT_MUTED);
-
-        int swatchY = themeY + 28;
-
-        for (int i = 0; i < UIThemePalette.PRESET_PRIMARY.length; i++)
-        {
-            int sx = col2X + i * 28;
-            int pCol = UIThemePalette.opaque(UIThemePalette.PRESET_PRIMARY[i]);
-            int sCol = UIThemePalette.opaque(UIThemePalette.PRESET_SECONDARY[i]);
-            boolean activeSwatch = (EditorSettings.INSTANCE.primaryColor & 0x00FFFFFF) == UIThemePalette.PRESET_PRIMARY[i];
-            boolean hoverSwatch = ctx.mouseX >= sx && ctx.mouseX < sx + 22 && ctx.mouseY >= swatchY && ctx.mouseY < swatchY + 18;
-
-            ctx.batcher.gradientH(sx, swatchY, sx + 22, swatchY + 18, pCol, sCol);
-            ctx.batcher.outline(sx, swatchY, sx + 22, swatchY + 18, activeSwatch ? UITheme.TEXT_ACTIVE : (hoverSwatch ? UITheme.TEXT_PRIMARY : UITheme.outlineControl()), activeSwatch ? 2 : 1);
-        }
-
-        int coloredY = themeY + 60;
-
-        ctx.batcher.text(UIKeys.THEME_COLORED_UI.get(), col2X, coloredY, UITheme.TEXT_PRIMARY);
-        ctx.batcher.text(UIKeys.THEME_COLORED_UI_SUB.get(), col2X, coloredY + 12, UITheme.TEXT_MUTED);
-        SettingsEngineTabs.drawSegmentedBar(
-            ctx,
-            col2X,
-            coloredY + 28,
-            156,
-            18,
-            new String[] { UIKeys.YES.get(), UIKeys.NO.get() },
-            EditorSettings.INSTANCE.coloredUI ? 0 : 1
-        );
-
-        int debugY = coloredY + 60;
-
-        SettingsEngineTabs.drawCheckbox(ctx, col2X, debugY, 180, UIKeys.SHOW_DEBUG_COORDS.get(), EditorSettings.INSTANCE.showDebugCoords);
     }
 
     private void renderKeybindsTab(UIContext ctx, EditorSessionState session, int contentX, int keyListY)
@@ -584,8 +611,8 @@ public class EditorSettingsPopup
             }
             else
             {
-                ctx.batcher.box(btnX, rowY, btnX + btnW, rowY + btnH, UITheme.SURFACE_RECESSED);
-                ctx.batcher.outline(btnX, rowY, btnX + btnW, rowY + btnH, UITheme.OUTLINE_CONTROL, 1);
+                ctx.batcher.box(btnX, rowY, btnX + btnW, rowY + btnH, UITheme.isSurfaceBlur() ? 0x36000000 : UITheme.surfaceRecessed());
+                ctx.batcher.outline(btnX, rowY, btnX + btnW, rowY + btnH, UITheme.outlineControl(), 1);
             }
 
             String keyLabel = isRebinding ? "???" : (isRebindable ? KeyNameHelper.getKeyName(getSettingKey(i)) : this.getFixedShortcutLabel(i));
@@ -595,19 +622,35 @@ public class EditorSettingsPopup
         }
     }
 
-    private void renderPresetsTab(UIContext ctx, int contentX, int startY)
+    private void handleKeybindsClick(int mx, int my, EditorSessionState session, int keyListY, int contentX)
+    {
+        for (int i = 0; i < KEY_NAMES.length; i++)
+        {
+            int col = i / 6;
+            int row = i % 6;
+            int kBtnX = contentX + col * 204 + 116;
+            int rowY = keyListY + row * 22;
+
+            if (mx >= kBtnX && mx < kBtnX + 78 && my >= rowY && my < rowY + 16 && i < 3)
+            {
+                session.activeRebindingKeyIndex = i;
+                return;
+            }
+        }
+    }
+
+    private void renderPresetsTab(UIContext ctx, int contentX, int startY, int contentW)
     {
         int curY = startY;
-        int fullW = 410;
 
         ctx.batcher.text(UIKeys.PRESETS_QUALITY_TITLE.get(), contentX, curY, UITheme.TEXT_PRIMARY);
         curY += 12;
-        SettingsEngineTabs.drawSegmentedBar(ctx, contentX, curY, fullW, 18, SettingsPresets.QUALITY_LABELS, SettingsPresets.quality());
+        SettingsEngineTabs.drawSegmentedBar(ctx, contentX, curY, contentW, 18, SettingsPresets.QUALITY_LABELS, SettingsPresets.quality());
         curY += 32;
 
         ctx.batcher.text(UIKeys.PRESETS_STYLE_TITLE.get(), contentX, curY, UITheme.TEXT_PRIMARY);
         curY += 12;
-        SettingsEngineTabs.drawSegmentedBar(ctx, contentX, curY, fullW, 18, SettingsPresets.STYLE_LABELS, SettingsPresets.style());
+        SettingsEngineTabs.drawSegmentedBar(ctx, contentX, curY, contentW, 18, SettingsPresets.STYLE_LABELS, SettingsPresets.style());
         curY += 34;
 
         ctx.batcher.text(UIKeys.PRESETS_DEV_TITLE.get(), contentX, curY, UITheme.TEXT_PRIMARY);
@@ -617,268 +660,86 @@ public class EditorSettingsPopup
         SettingsEngineTabs.drawCheckbox(ctx, contentX, curY, 220, UIKeys.HOLD_BAKE_ON_JOIN.get(), LightConfig.holdBakeOnJoin);
     }
 
-    private void renderCloseFooterButton(UIContext ctx, int pX, int pY)
+    private void handlePresetsClick(int mx, int my, int startY, int contentX, int contentW)
     {
-        int btnW = 58;
-        int btnH = 16;
-        int btnX = pX + MODAL_W - btnW - 10;
-        int btnY = pY + MODAL_H - 22;
-        boolean hoverClose = ctx.mouseX >= btnX && ctx.mouseX < btnX + btnW && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
+        int curY = startY + 12;
 
-        UITheme.drawSurfaceButton(ctx, btnX, btnY, btnW, btnH, UITheme.ACCENT_PRIMARY, false, hoverClose);
-
-        String closeLabel = UIKeys.CLOSE.get();
-        int closeW = CalPlatform.textWidth(closeLabel);
-
-        ctx.batcher.text(closeLabel, btnX + (btnW - closeW) / 2, btnY + 4, hoverClose ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
-    }
-
-    private void renderLanguageDropdown(UIContext ctx, int dropX, int dropY)
-    {
-        int rows = (LANG_LABELS.length + LANG_COLS - 1) / LANG_COLS;
-        int dropW = LANG_COL_W * LANG_COLS;
-        int dropH = LANG_ITEM_H * rows;
-        String currentCode = EditorSettings.INSTANCE.language == null ? "" : EditorSettings.INSTANCE.language;
-
-        ctx.batcher.box(dropX + 2, dropY + 2, dropX + dropW + 2, dropY + dropH + 2, 0x66000000);
-        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + dropH, UITheme.SURFACE_BASE);
-        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + dropH, UITheme.OUTLINE_RAISED, 1);
-
-        for (int i = 0; i < LANG_LABELS.length; i++)
+        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, curY, contentW, 18, SettingsPresets.QUALITY_LABELS.length, SettingsPresets::applyQuality))
         {
-            int col = i / rows;
-            int row = i % rows;
-            int itemX = dropX + col * LANG_COL_W;
-            int itemY = dropY + row * LANG_ITEM_H;
-            boolean activeItem = LANG_CODES[i].equals(currentCode);
-            boolean hoverItem = ctx.mouseX >= itemX && ctx.mouseX < itemX + LANG_COL_W && ctx.mouseY >= itemY && ctx.mouseY < itemY + LANG_ITEM_H;
+            return;
+        }
 
-            if (activeItem)
-            {
-                ctx.batcher.box(itemX + 1, itemY + 1, itemX + LANG_COL_W - 1, itemY + LANG_ITEM_H - 1, UITheme.SURFACE_LIGHT);
-                ctx.batcher.box(itemX + 1, itemY + 2, itemX + 3, itemY + LANG_ITEM_H - 2, UITheme.ACCENT_PRIMARY);
-            }
-            else if (hoverItem)
-            {
-                ctx.batcher.box(itemX + 1, itemY + 1, itemX + LANG_COL_W - 1, itemY + LANG_ITEM_H - 1, UITheme.SURFACE_RAISED);
-            }
+        curY += 32 + 12;
 
-            int fg = (activeItem || hoverItem) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY;
+        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, curY, contentW, 18, SettingsPresets.STYLE_LABELS.length, SettingsPresets::applyStyle))
+        {
+            return;
+        }
 
-            ctx.batcher.text(LANG_LABELS[i], itemX + 7, itemY + 5, fg);
+        curY += 34 + 14;
+
+        if (mx >= contentX && mx < contentX + 220 && my >= curY && my < curY + 16)
+        {
+            LightConfig.holdBake = !LightConfig.holdBake;
+            return;
+        }
+
+        curY += 18;
+
+        if (mx >= contentX && mx < contentX + 220 && my >= curY && my < curY + 16)
+        {
+            LightConfig.holdBakeOnJoin = !LightConfig.holdBakeOnJoin;
         }
     }
 
-    private boolean handleLanguageDropdownClick(int mx, int my, int contentX, int pY)
+    private String categoryTitle(int cat)
     {
-        int dropX = contentX;
-        int dropY = pY + HEADER_H + 54;
-        int rows = (LANG_LABELS.length + LANG_COLS - 1) / LANG_COLS;
-        int dropW = LANG_COL_W * LANG_COLS;
-        int dropH = LANG_ITEM_H * rows;
-
-        if (mx >= dropX && mx < dropX + dropW && my >= dropY && my < dropY + dropH)
+        return switch (cat)
         {
-            int col = (mx - dropX) / LANG_COL_W;
-            int row = (my - dropY) / LANG_ITEM_H;
-            int clickedIdx = col * rows + row;
-
-            if (clickedIdx >= 0 && clickedIdx < LANG_CODES.length)
-            {
-                String nextLang = LANG_CODES[clickedIdx];
-
-                EditorSettings.INSTANCE.language = nextLang;
-                EditorSettings.INSTANCE.englishSelected = nextLang.equals("en_us");
-                EditorSettings.INSTANCE.save();
-                this.showLanguageDropdown = false;
-                return true;
-            }
-        }
-
-        this.showLanguageDropdown = false;
-        return mx >= contentX && mx < contentX + LANG_BTN_W && my >= pY + HEADER_H + 36 && my < pY + HEADER_H + 54;
-    }
-
-    private boolean handleCategoryClick(int mx, int my, int btn, EditorSessionState session, int pY, int contentX)
-    {
-        int startY = pY + HEADER_H + 10;
-
-        return switch (this.selectedCategory)
-        {
-            case 0 -> this.handleGeneralClick(mx, my, pY, contentX);
-            case 1 -> this.handleInterfaceClick(mx, my, pY, contentX);
-            case 2 -> this.handleKeybindsClick(mx, my, session, startY, contentX);
-            case 3 -> this.handlePresetsClick(mx, my, startY, contentX);
-            case 8 -> this.gizmoTab.mouseClicked(mx, my, btn, startY, contentX);
-            default -> this.engineTabs.mouseClicked(this.selectedCategory, mx, my, btn, startY, contentX);
+            case 1 -> UIKeys.SETTINGS_APPEARANCE.get();
+            case 2 -> UIKeys.KEYBINDS.get();
+            case 3 -> UIKeys.PRESETS.get();
+            case 4 -> UIKeys.SHADOWS.get();
+            case 5 -> UIKeys.VOLUMETRICS.get();
+            case 6 -> UIKeys.OUTLINE.get();
+            case 7 -> UIKeys.AUTO_LIGHTS.get();
+            case 8 -> UIKeys.GIZMO_TAB.get();
+            case 9 -> UIKeys.SURFACE_TAB.get();
+            default -> UIKeys.SETTINGS_APPEARANCE.get();
         };
     }
 
-    private boolean handleGeneralClick(int mx, int my, int pY, int contentX)
+    private Icon categoryIcon(int cat)
     {
-        if (mx >= contentX && mx < contentX + LANG_BTN_W && my >= pY + HEADER_H + 36 && my < pY + HEADER_H + 54)
+        return switch (cat)
         {
-            this.showLanguageDropdown = !this.showLanguageDropdown;
-            return true;
-        }
-
-        return false;
-    }
-
-    private boolean handleInterfaceClick(int mx, int my, int pY, int contentX)
-    {
-        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, pY + HEADER_H + 34, 140, 18, 4, i ->
-        {
-            int sc = i + 1;
-
-            EditorSettings.INSTANCE.guiScale = sc;
-            EditorSettings.INSTANCE.save();
-            CalPlatform.applyGuiScale(sc);
-        }))
-        {
-            return true;
-        }
-
-        int sliderY = pY + HEADER_H + 60 + 28;
-
-        if (mx >= contentX - 4 && mx <= contentX + 164 && my >= sliderY - 6 && my <= sliderY + 8)
-        {
-            float t = Math.max(0F, Math.min(1F, (float) (mx - contentX) / 160F));
-
-            EditorSettings.INSTANCE.gizmoSize = t * 20F;
-            EditorSettings.INSTANCE.save();
-            this.draggingGizmoSlider = true;
-            return true;
-        }
-
-        int timeBtnY = pY + HEADER_H + 112 + 28;
-
-        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, timeBtnY, 156, 18, 2, i ->
-        {
-            EditorSettings.INSTANCE.durationMode = i == 0 ? "ticks" : "seconds";
-            EditorSettings.INSTANCE.save();
-        }))
-        {
-            return true;
-        }
-
-        int animBtnY = pY + HEADER_H + 112 + 54 + 28;
-
-        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, animBtnY, 156, 18, 2, i ->
-        {
-            EditorSettings.INSTANCE.simplifyAnimations = i == 0;
-            EditorSettings.INSTANCE.save();
-        }))
-        {
-            return true;
-        }
-
-        int col2X = contentX + 196;
-        int swatchY = pY + HEADER_H + 10 + 28;
-
-        for (int i = 0; i < UIThemePalette.PRESET_PRIMARY.length; i++)
-        {
-            int sx = col2X + i * 28;
-
-            if (mx >= sx && mx < sx + 22 && my >= swatchY && my < swatchY + 18)
-            {
-                EditorSettings.INSTANCE.primaryColor = UIThemePalette.PRESET_PRIMARY[i];
-                EditorSettings.INSTANCE.secondaryColor = UIThemePalette.PRESET_SECONDARY[i];
-                EditorSettings.INSTANCE.save();
-                return true;
-            }
-        }
-
-        int coloredBtnY = pY + HEADER_H + 10 + 60 + 28;
-
-        if (SettingsEngineTabs.handleSegmentedClick(mx, my, col2X, coloredBtnY, 156, 18, 2, i ->
-        {
-            EditorSettings.INSTANCE.coloredUI = i == 0;
-            EditorSettings.INSTANCE.save();
-        }))
-        {
-            return true;
-        }
-
-        int debugY = pY + HEADER_H + 10 + 60 + 60;
-
-        if (mx >= col2X && mx < col2X + 180 && my >= debugY && my < debugY + 16)
-        {
-            EditorSettings.INSTANCE.showDebugCoords = !EditorSettings.INSTANCE.showDebugCoords;
-            EditorSettings.INSTANCE.save();
-            return true;
-        }
-
-        return false;
-    }
-
-    private boolean handleKeybindsClick(int mx, int my, EditorSessionState session, int keyListY, int contentX)
-    {
-        for (int i = 0; i < KEY_NAMES.length; i++)
-        {
-            int col = i / 6;
-            int row = i % 6;
-            int rowX = contentX + col * 204;
-            int rowY = keyListY + row * 22;
-            int kBtnX = rowX + 116;
-
-            if (mx >= kBtnX && mx < kBtnX + 78 && my >= rowY && my < rowY + 16)
-            {
-                if (i < 3)
-                {
-                    session.activeRebindingKeyIndex = i;
-                }
-
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private boolean handlePresetsClick(int mx, int my, int startY, int contentX)
-    {
-        int fullW = 410;
-
-        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, startY + 12, fullW, 18, 5, SettingsPresets::applyQuality))
-        {
-            return true;
-        }
-
-        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, startY + 56, fullW, 18, 4, SettingsPresets::applyStyle))
-        {
-            return true;
-        }
-
-        if (SettingsEngineTabs.isCheckboxHit(mx, my, contentX, startY + 102, 220))
-        {
-            LightConfig.holdBake = !LightConfig.holdBake;
-            return true;
-        }
-
-        if (SettingsEngineTabs.isCheckboxHit(mx, my, contentX, startY + 120, 220))
-        {
-            LightConfig.holdBakeOnJoin = !LightConfig.holdBakeOnJoin;
-            return true;
-        }
-
-        return false;
+            case 1 -> Icons.GEAR;
+            case 2 -> Icons.KEY_CAP;
+            case 3 -> Icons.SAVED;
+            case 4 -> Icons.FADING;
+            case 5 -> Icons.PARTICLE;
+            case 6 -> Icons.OUTLINE;
+            case 7 -> Icons.LIGHT;
+            case 8 -> Icons.ALL_DIRECTIONS;
+            case 9 -> Icons.MATERIAL;
+            default -> Icons.GEAR;
+        };
     }
 
     private String getFixedShortcutLabel(int idx)
     {
         return switch (idx)
         {
-            case 3 -> "Ctrl + Z";
-            case 4 -> "Ctrl + Y";
-            case 5 -> "Ctrl + A";
-            case 6 -> "Ctrl + C";
-            case 7 -> "Ctrl + V";
-            case 8 -> "Ctrl + X";
-            case 9 -> "F1";
-            case 10 -> "Ctrl + L";
-            case 11 -> "F8";
-            default -> "---";
+            case 3 -> "Ctrl+Z";
+            case 4 -> "Ctrl+Y";
+            case 5 -> "Ctrl+A";
+            case 6 -> "Ctrl+C";
+            case 7 -> "Ctrl+V";
+            case 8 -> "Ctrl+X";
+            case 9 -> "H";
+            case 10 -> "K";
+            case 11 -> "L / Esc";
+            default -> "";
         };
     }
 }

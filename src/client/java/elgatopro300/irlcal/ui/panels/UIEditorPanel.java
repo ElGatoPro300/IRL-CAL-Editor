@@ -14,6 +14,9 @@ import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.animation.Easing;
+import elgatopro300.irlcal.ui.animation.UIAnimatedValue;
+import elgatopro300.irlcal.ui.animation.UIAnimations;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.panels.editor.EditorSettingsPopup;
 import elgatopro300.irlcal.ui.panels.editor.EditorStatusBar;
@@ -50,12 +53,20 @@ public class UIEditorPanel extends UIElement
     private boolean draggingRightBorder;
     private boolean draggingTimelineBorder;
 
+    private final UIAnimatedValue leftPanelAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
+    private final UIAnimatedValue rightPanelAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
+    private final UIAnimatedValue timelineAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
+    private final UIAnimatedValue topMenuAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
+    private final UIAnimatedValue statusBarAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
+    private final UIAnimatedValue patcherAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
+
     private float currentTopMenuY = -999F;
     private float currentStatusBarY = -999F;
     private float currentTimelineH = -1F;
     private float currentRightPanelW = -1F;
     private float currentLeftPanelW = -1F;
     private float patcherPopupScale;
+    private boolean animsInitialized;
 
     private UIElement activeSettingsPanel;
     private AnimationEditorPanel timelinePanel;
@@ -150,14 +161,12 @@ public class UIEditorPanel extends UIElement
 
         if (animLeftW > 0)
         {
-            ctx.batcher.box(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, UITheme.surfaceBase());
-            ctx.batcher.outline(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, UITheme.OUTLINE_SUBTLE, 1);
+            UITheme.drawSurfacePanel(ctx, 0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY - (topY + EditorTopMenuBar.TOP_MENU_H));
         }
 
         if (animRightW > 0)
         {
-            ctx.batcher.box(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, UITheme.surfaceBase());
-            ctx.batcher.outline(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, UITheme.OUTLINE_SUBTLE, 1);
+            UITheme.drawSurfacePanel(ctx, this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, animRightW, botY - (topY + EditorTopMenuBar.TOP_MENU_H));
         }
 
         this.topMenuBar.renderTopAndToolbar(ctx, this.session, this.w, this.h, topY, animLeftW, animRightW, contentH);
@@ -568,12 +577,7 @@ public class UIEditorPanel extends UIElement
 
         if (this.settingsPopup.isVisible())
         {
-            if (UITrackpad.activeEditingTrackpad != null)
-            {
-                UITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers);
-            }
-
-            return true;
+            return this.settingsPopup.charTyped(chr, modifiers);
         }
 
         if (this.session.showLeftSidebar && this.outlinerPanel.charTyped(chr))
@@ -646,31 +650,23 @@ public class UIEditorPanel extends UIElement
         if (this.currentTopMenuY < -900F) this.currentTopMenuY = -EditorTopMenuBar.TOP_MENU_H;
         if (this.currentStatusBarY < -900F) this.currentStatusBarY = this.h;
 
-        if (EditorSettings.INSTANCE.simplifyAnimations)
+        if (!this.animsInitialized)
         {
-            this.patcherPopupScale = targetPatcherScale;
-            this.currentLeftPanelW = targetLeftW;
-            this.currentRightPanelW = targetRightW;
-            this.currentTimelineH = targetTimelineH;
-            this.currentTopMenuY = targetTopY;
-            this.currentStatusBarY = targetBotY;
+            this.animsInitialized = true;
+            this.leftPanelAnim.snap(0F);
+            this.rightPanelAnim.snap(0F);
+            this.timelineAnim.snap(0F);
+            this.topMenuAnim.snap(-EditorTopMenuBar.TOP_MENU_H);
+            this.statusBarAnim.snap(this.h);
+            this.patcherAnim.snap(0F);
         }
-        else
-        {
-            this.patcherPopupScale += (targetPatcherScale - this.patcherPopupScale) * 0.25F;
-            this.currentLeftPanelW = approach(this.currentLeftPanelW, targetLeftW);
-            this.currentRightPanelW = approach(this.currentRightPanelW, targetRightW);
-            this.currentTimelineH = approach(this.currentTimelineH, targetTimelineH);
-            this.currentTopMenuY = approach(this.currentTopMenuY, targetTopY);
-            this.currentStatusBarY = approach(this.currentStatusBarY, targetBotY);
-        }
-    }
 
-    private static float approach(float current, float target)
-    {
-        float diff = target - current;
-
-        return Math.abs(diff) > 0.1F ? current + diff * 0.2F : target;
+        this.patcherPopupScale = this.patcherAnim.update(targetPatcherScale);
+        this.currentLeftPanelW = this.leftPanelAnim.update(targetLeftW);
+        this.currentRightPanelW = this.rightPanelAnim.update(targetRightW);
+        this.currentTimelineH = this.timelineAnim.update(targetTimelineH);
+        this.currentTopMenuY = this.topMenuAnim.update(targetTopY);
+        this.currentStatusBarY = this.statusBarAnim.update(targetBotY);
     }
 
     private void openPatcherPopup()

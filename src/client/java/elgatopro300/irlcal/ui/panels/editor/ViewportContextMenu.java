@@ -56,18 +56,15 @@ public class ViewportContextMenu
         int popX = this.clampX(this.popupX, screenW);
         int popY = this.clampY(this.popupY, popH, screenH);
 
-        ctx.batcher.box(popX + 2, popY + 2, popX + POPUP_WIDTH + 2, popY + popH + 2, 0x66000000);
-        ctx.batcher.box(popX, popY, popX + POPUP_WIDTH, popY + popH, UITheme.SURFACE_BASE);
-        ctx.batcher.outline(popX, popY, popX + POPUP_WIDTH, popY + popH, UITheme.OUTLINE_RAISED, 1);
+        UITheme.drawContextMenuPanel(ctx, popX, popY, POPUP_WIDTH, popH);
 
         if (this.clickingLight)
         {
             boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + popH;
 
-            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover1 ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_BASE);
-
             if (hover1)
             {
+                ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, UITheme.isSurfaceBlur() ? 0x38000000 : UITheme.surfaceLight());
                 ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + popH - 2, UITheme.ACCENT_RED);
             }
 
@@ -78,26 +75,24 @@ public class ViewportContextMenu
         {
             boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + ITEM_HEIGHT;
 
-            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + ITEM_HEIGHT - 1, hover1 ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_BASE);
-
             if (hover1)
             {
-                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + ITEM_HEIGHT - 2, UITheme.ACCENT_PRIMARY);
+                ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + ITEM_HEIGHT - 1, UITheme.isSurfaceBlur() ? 0x38000000 : UITheme.surfaceLight());
+                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + ITEM_HEIGHT - 2, UITheme.primaryColor());
             }
 
-            ctx.batcher.icon(Icons.POINT_LIGHT, popX + 4, popY + 1, hover1 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
+            ctx.batcher.icon(Icons.LIGHT, popX + 4, popY + 1, hover1 ? UITheme.TEXT_ACTIVE : UITheme.primaryColor());
             ctx.batcher.text(UIKeys.ADD_POINT.get(), popX + 22, popY + 5, hover1 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
 
             boolean hover2 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY + ITEM_HEIGHT && ctx.mouseY < popY + popH;
 
-            ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover2 ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_BASE);
-
             if (hover2)
             {
-                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 2, popX + 3, popY + popH - 2, UITheme.ACCENT_PRIMARY);
+                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, UITheme.isSurfaceBlur() ? 0x38000000 : UITheme.surfaceLight());
+                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 2, popX + 3, popY + popH - 2, UITheme.primaryColor());
             }
 
-            ctx.batcher.icon(Icons.SPOT_LIGHT, popX + 4, popY + ITEM_HEIGHT + 1, hover2 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
+            ctx.batcher.icon(Icons.FRUSTUM, popX + 4, popY + ITEM_HEIGHT + 1, hover2 ? UITheme.TEXT_ACTIVE : UITheme.primaryColor());
             ctx.batcher.text(UIKeys.ADD_SPOT.get(), popX + 22, popY + ITEM_HEIGHT + 5, hover2 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
         }
     }

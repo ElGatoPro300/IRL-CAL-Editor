@@ -84,8 +84,7 @@ public class AnimationEditorPanel extends UIElement
 
         anim.synchronizeTracks(this.light.isSpot, this.light.getProfile());
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.surfaceBase());
-        ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
+        UITheme.drawSurfacePanel(ctx, this.x, this.y, this.w, this.h);
 
         int col2W = this.w - COL1_W - COL3_W;
         int xC2 = this.x + COL1_W;
@@ -307,61 +306,61 @@ public class AnimationEditorPanel extends UIElement
 
     private void renderTrackColumn(UIContext ctx, LightAnimation anim)
     {
-        ctx.batcher.box(this.x, this.y, this.x + COL1_W, this.y + this.h, UITheme.SURFACE_DARK);
+        ctx.batcher.box(this.x, this.y, this.x + COL1_W, this.y + this.h, UITheme.isSurfaceBlur() ? 0x2A000000 : UITheme.surfaceDark());
         ctx.batcher.outline(this.x, this.y, this.x + COL1_W, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
-        ctx.batcher.icon(Icons.FILM, this.x + 8, this.y + 3, UITheme.ACCENT_PRIMARY);
-        ctx.batcher.text(UIKeys.ANIMATIONS.get(), this.x + 26, this.y + 6, UITheme.TEXT_PRIMARY);
+        ctx.batcher.box(this.x, this.y, this.x + COL1_W, this.y + 16, UITheme.surfaceDarkest());
+        UITheme.drawDividerH(ctx, this.x, this.y + 16, COL1_W);
+        ctx.batcher.icon(Icons.FILM, this.x + 6, this.y, UITheme.primaryColor());
+        ctx.batcher.text(UIKeys.ANIMATIONS.get(), this.x + 24, this.y + 4, UITheme.TEXT_ACTIVE);
 
-        boolean hoverPlay = ctx.mouseX >= this.x + 8 && ctx.mouseX < this.x + COL1_W - 8 && ctx.mouseY >= this.y + 18 && ctx.mouseY < this.y + 34;
+        /* Compact BBS CML 3.0 timeline toolbar strip */
+        int tbY = this.y + 18;
+        int btnW = 24;
+        int playX = this.x + 6;
+        int rewindX = playX + btnW + 3;
+        int addX = rewindX + btnW + 3;
+        int delX = addX + btnW + 3;
 
-        UITheme.drawSurfaceButton(
-            ctx,
-            this.x + 8,
-            this.y + 18,
-            COL1_W - 16,
-            16,
-            anim.isPlaying ? UITheme.ACCENT_RED : UITheme.ACCENT_PRIMARY,
-            anim.isPlaying,
-            hoverPlay
-        );
-        ctx.batcher.icon(anim.isPlaying ? Icons.PAUSE : Icons.PLAY, this.x + 12, this.y + 18, UITheme.TEXT_ACTIVE);
-        ctx.batcher.text(anim.isPlaying ? UIKeys.PAUSE.get() : UIKeys.PLAY.get(), this.x + 32, this.y + 22, UITheme.TEXT_ACTIVE);
+        UITheme.drawIconButton(ctx, playX, tbY, btnW, 16, anim.isPlaying ? Icons.PAUSE : Icons.PLAY, anim.isPlaying ? UITheme.TEXT_ACTIVE : UITheme.ACCENT_GREEN, anim.isPlaying, this.hitRect(ctx.mouseX, ctx.mouseY, playX, tbY, btnW, 16));
+        UITheme.drawIconButton(ctx, rewindX, tbY, btnW, 16, Icons.STOP, UITheme.TEXT_SECONDARY, false, this.hitRect(ctx.mouseX, ctx.mouseY, rewindX, tbY, btnW, 16));
+        UITheme.drawIconButton(ctx, addX, tbY, btnW, 16, Icons.ADD, UITheme.primaryColor(), false, this.hitRect(ctx.mouseX, ctx.mouseY, addX, tbY, btnW, 16));
+        UITheme.drawIconButton(ctx, delX, tbY, btnW, 16, Icons.TRASH, this.selectedKeyframes.isEmpty() ? UITheme.TEXT_MUTED : UITheme.ACCENT_RED, false, this.hitRect(ctx.mouseX, ctx.mouseY, delX, tbY, btnW, 16));
 
         List<LightAnimationTrack> tracks = anim.tracks;
         int listStartY = this.y + 38;
 
-        ctx.batcher.clip(this.x + 6, this.y + 38, COL1_W - 12, this.h - 40);
+        ctx.batcher.clip(this.x + 4, this.y + 38, COL1_W - 8, this.h - 40);
 
         for (int i = 0; i < tracks.size(); i++)
         {
             LightAnimationTrack tr = tracks.get(i);
             int rowY = listStartY + i * ROW_H - this.timelineScrollY;
             boolean isSel = i == this.selectedTrack;
-            boolean hoverRow = ctx.mouseX >= this.x + 6 && ctx.mouseX < this.x + COL1_W - 6
-                && ctx.mouseY >= rowY && ctx.mouseY < rowY + ROW_H - 2
+            boolean hoverRow = ctx.mouseX >= this.x + 4 && ctx.mouseX < this.x + COL1_W - 4
+                && ctx.mouseY >= rowY && ctx.mouseY < rowY + ROW_H - 1
                 && ctx.mouseY >= this.y + 38 && ctx.mouseY < this.y + this.h;
-            int rowBg = isSel ? UITheme.surfaceLight() : (hoverRow ? UITheme.surfaceRaised() : UITheme.surfaceRecessed());
+            int rowBg = UITheme.isSurfaceBlur()
+                ? (isSel ? 0x44000000 : (hoverRow ? 0x36000000 : 0x24000000))
+                : (isSel ? UITheme.surfaceLight() : (hoverRow ? UITheme.surfaceRaised() : UITheme.surfaceRecessed()));
             Icon tIcon = TimelineTrackCatalog.getTrackIcon(tr.property);
             int tColor = TimelineTrackCatalog.getTrackColor(tr.property);
 
-            ctx.batcher.box(this.x + 6, rowY, this.x + COL1_W - 6, rowY + ROW_H - 2, rowBg);
+            ctx.batcher.box(this.x + 4, rowY, this.x + COL1_W - 4, rowY + ROW_H - 1, rowBg);
             ctx.batcher.gradientH(
-                this.x + 6,
+                this.x + 4,
                 rowY,
-                this.x + COL1_W - 6,
-                rowY + ROW_H - 2,
-                UITheme.withAlpha(tColor, isSel ? 0.24F : 0.10F),
+                this.x + COL1_W - 4,
+                rowY + ROW_H - 1,
+                UITheme.withAlpha(tColor, isSel ? 0.28F : 0.14F),
                 UITheme.withAlpha(tColor, 0.02F)
             );
-            ctx.batcher.outline(this.x + 6, rowY, this.x + COL1_W - 6, rowY + ROW_H - 2, isSel ? UITheme.outlineRaised() : UITheme.outlineControl(), 1);
+            ctx.batcher.box(this.x + 4, rowY, this.x + 6, rowY + ROW_H - 1, isSel ? tColor : UITheme.withAlpha(tColor, 0.65F));
+            UITheme.drawDividerH(ctx, this.x + 4, rowY + ROW_H - 1, COL1_W - 8);
 
-            if (isSel)
-            {
-                ctx.batcher.box(this.x + 6, rowY + 1, this.x + 8, rowY + ROW_H - 3, tColor);
-            }
+            String label = UITheme.trimToWidth(TimelineTrackCatalog.getPropertyLabel(tr.property), COL1_W - 34);
 
-            ctx.batcher.icon(tIcon, this.x + 11, rowY - 1, tColor);
-            ctx.batcher.text(TimelineTrackCatalog.getPropertyLabel(tr.property), this.x + 29, rowY + 3, isSel ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(label, this.x + 11, rowY + 4, isSel ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+            ctx.batcher.icon(tIcon, this.x + COL1_W - 22, rowY, isSel ? UITheme.TEXT_ACTIVE : tColor);
         }
 
         ctx.batcher.unclip();
@@ -369,25 +368,38 @@ public class AnimationEditorPanel extends UIElement
 
     private void renderGridColumn(UIContext ctx, LightAnimation anim, int xC2, int col2W)
     {
-        ctx.batcher.box(xC2, this.y, xC2 + col2W, this.y + this.h, UITheme.surfaceRecessed());
+        ctx.batcher.box(xC2, this.y, xC2 + col2W, this.y + this.h, UITheme.isSurfaceBlur() ? 0x22000000 : UITheme.surfaceRecessed());
         ctx.batcher.outline(xC2, this.y, xC2 + col2W, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
         ctx.batcher.box(xC2, this.y, xC2 + col2W, this.y + 16, UITheme.surfaceDarkest());
         UITheme.drawDividerH(ctx, xC2, this.y + 16, col2W);
 
         float timelineLen = this.getTimelineLength();
         boolean ticksMode = TimelineInspectorColumn.isTicksMode();
+        float playheadTime = anim.playbackTimeMs % Math.max(timelineLen, 1F);
+        int playheadX = xC2 + 10 + (int) ((playheadTime / timelineLen) * (col2W - 20));
 
-        for (int t = 0; t < 5; t++)
+        /* Subtle BBS CML 3.0 active playback range wash */
+        if (playheadX > xC2 + 10)
         {
-            float tVal = (timelineLen / 4F) * t;
+            ctx.batcher.box(xC2 + 10, this.y + 17, Math.min(xC2 + col2W - 10, playheadX), this.y + this.h - 1, UITheme.withAlpha(UITheme.secondaryColor(), 0.08F));
+        }
+
+        for (int t = 0; t <= 8; t++)
+        {
+            float tVal = (timelineLen / 8F) * t;
             int tickX = xC2 + 10 + (int) ((tVal / timelineLen) * (col2W - 20));
+            boolean major = (t % 2 == 0);
 
-            ctx.batcher.box(tickX, this.y + 10, tickX + 1, this.y + 16, UITheme.outlineRaised());
-            ctx.batcher.text(TimelineTimeFormatter.formatTime(tVal, ticksMode), tickX - 10, this.y + 3, UITheme.TEXT_SECONDARY);
+            ctx.batcher.box(tickX, this.y + (major ? 9 : 12), tickX + 1, this.y + 16, major ? UITheme.outlineRaised() : UITheme.OUTLINE_SUBTLE);
 
-            if (t > 0 && t < 4)
+            if (major)
             {
-                ctx.batcher.box(tickX, this.y + 16, tickX + 1, this.y + this.h, UITheme.OUTLINE_SUBTLE);
+                ctx.batcher.text(TimelineTimeFormatter.formatTime(tVal, ticksMode), tickX - 10, this.y + 3, UITheme.TEXT_SECONDARY);
+            }
+
+            if (t > 0 && t < 8)
+            {
+                ctx.batcher.box(tickX, this.y + 16, tickX + 1, this.y + this.h, major ? 0x1AFFFFFF : 0x0CFFFFFF);
             }
         }
 
@@ -400,15 +412,16 @@ public class AnimationEditorPanel extends UIElement
         {
             LightAnimationTrack tr = anim.tracks.get(i);
             int rowY = listStartY + i * ROW_H - this.timelineScrollY;
-            int yCenter = rowY + (ROW_H - 2) / 2;
+            int yCenter = rowY + (ROW_H - 1) / 2;
             int trackCol = TimelineTrackCatalog.getTrackColor(tr.property);
 
             if (i == this.selectedTrack)
             {
-                ctx.batcher.box(xC2 + 2, rowY, xC2 + col2W - 2, rowY + ROW_H - 2, UITheme.withAlpha(trackCol, 0.14F));
+                ctx.batcher.box(xC2 + 2, rowY, xC2 + col2W - 2, rowY + ROW_H - 1, UITheme.withAlpha(trackCol, 0.16F));
             }
 
-            ctx.batcher.box(xC2 + 6, yCenter, xC2 + col2W - 6, yCenter + 1, UITheme.withAlpha(trackCol, 0.45F));
+            UITheme.drawDividerH(ctx, xC2 + 2, rowY + ROW_H - 1, col2W - 4);
+            ctx.batcher.box(xC2 + 6, yCenter, xC2 + col2W - 6, yCenter + 1, UITheme.withAlpha(trackCol, 0.50F));
 
             for (LightKeyframe kf : tr.keyframes)
             {
@@ -419,19 +432,16 @@ public class AnimationEditorPanel extends UIElement
 
                 int kfX = xC2 + 10 + (int) ((kf.tick / timelineLen) * (col2W - 20));
                 boolean isKfSel = this.selectedKeyframes.contains(kf);
-                boolean hoverKf = ctx.mouseX >= kfX - 4 && ctx.mouseX <= kfX + 4
-                    && ctx.mouseY >= yCenter - 4 && ctx.mouseY <= yCenter + 4
+                boolean hoverKf = ctx.mouseX >= kfX - 5 && ctx.mouseX <= kfX + 5
+                    && ctx.mouseY >= yCenter - 5 && ctx.mouseY <= yCenter + 5
                     && ctx.mouseY >= this.y + 16 && ctx.mouseY < this.y + this.h;
-                int kfCol = isKfSel ? UITheme.TEXT_ACTIVE : (hoverKf ? (ctrlDown ? UITheme.ACCENT_RED : UITheme.primaryColor()) : trackCol);
+                int kfCol = hoverKf && ctrlDown ? UITheme.ACCENT_RED : trackCol;
 
-                drawDiamond(ctx.batcher, kfX, yCenter, kfCol);
+                drawKeyframeMarker(ctx.batcher, kfX, yCenter, kfCol, isKfSel, hoverKf);
             }
         }
 
         this.renderCtrlHoverGhost(ctx, anim, xC2, col2W, listStartY, timelineLen, ctrlDown);
-
-        float playheadTime = anim.playbackTimeMs % Math.max(timelineLen, 1F);
-        int playheadX = xC2 + 10 + (int) ((playheadTime / timelineLen) * (col2W - 20));
 
         if (playheadX >= xC2 + 10 && playheadX <= xC2 + col2W - 10)
         {
@@ -494,10 +504,59 @@ public class AnimationEditorPanel extends UIElement
 
     private boolean handleTrackColumnClick(int mx, int my, LightAnimation anim)
     {
-        if (mx >= this.x + 8 && mx < this.x + COL1_W - 8 && my >= this.y + 18 && my < this.y + 34)
+        int tbY = this.y + 18;
+        int btnW = 24;
+        int playX = this.x + 6;
+        int rewindX = playX + btnW + 3;
+        int addX = rewindX + btnW + 3;
+        int delX = addX + btnW + 3;
+
+        if (this.hitRect(mx, my, playX, tbY, btnW, 16))
         {
             anim.isPlaying = !anim.isPlaying;
             this.notifyUpdate();
+            return true;
+        }
+
+        if (this.hitRect(mx, my, rewindX, tbY, btnW, 16))
+        {
+            anim.isPlaying = false;
+            anim.playbackTimeMs = 0L;
+            this.notifyUpdate();
+            return true;
+        }
+
+        if (this.hitRect(mx, my, addX, tbY, btnW, 16))
+        {
+            LightAnimationTrack tr = this.getSelectedTrackObj();
+
+            if (tr == null && !anim.tracks.isEmpty())
+            {
+                this.selectedTrack = 0;
+                tr = anim.tracks.get(0);
+            }
+
+            if (tr != null)
+            {
+                float timelineLen = this.getTimelineLength();
+                float tick = this.snapTick(anim.playbackTimeMs % Math.max(timelineLen, 1F), timelineLen);
+
+                UndoManager.pushState();
+                LightKeyframe kf = new LightKeyframe(tick, tr.evaluate((long) tick, 0F));
+                tr.keyframes.add(kf);
+                this.sortKeyframesOfSelectedTrack();
+                this.selectedKeyframes.clear();
+                this.selectedKeyframes.add(kf);
+                this.selectedKeyframe = tr.keyframes.indexOf(kf);
+                this.notifyUpdate();
+            }
+
+            return true;
+        }
+
+        if (this.hitRect(mx, my, delX, tbY, btnW, 16))
+        {
+            this.deleteSelectedKeyframes();
             return true;
         }
 
@@ -946,6 +1005,21 @@ public class AnimationEditorPanel extends UIElement
         {
             this.onUpdate.run();
         }
+    }
+
+    private boolean hitRect(int mx, int my, int x, int y, int w, int h)
+    {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    private static void drawKeyframeMarker(Batcher2D batcher, int cx, int cy, int color, boolean selected, boolean hover)
+    {
+        int outer = selected ? 0xFFFFFFFF : (hover ? UITheme.TEXT_PRIMARY : 0xFF0E1218);
+        int inner = selected ? UITheme.TEXT_ACTIVE : color;
+
+        batcher.box(cx - 3, cy - 3, cx + 4, cy + 4, outer);
+        batcher.box(cx - 2, cy - 2, cx + 3, cy + 3, 0xFF10141C);
+        batcher.box(cx - 1, cy - 1, cx + 2, cy + 2, inner);
     }
 
     private static void drawDiamond(Batcher2D batcher, int cx, int cy, int color)

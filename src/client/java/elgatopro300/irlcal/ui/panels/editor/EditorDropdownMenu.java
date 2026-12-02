@@ -5,13 +5,16 @@ import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.animation.Easing;
+import elgatopro300.irlcal.ui.animation.UIAnimation;
+import elgatopro300.irlcal.ui.animation.UIAnimations;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Reusable BBS CML 3.0-styled dropdown menu with 16x16 icons, checkmarks,
- * dividers, right-aligned keyboard shortcut hints, and danger highlighting.
+ * dividers, right-aligned keyboard shortcut hints, danger highlighting, and smooth reveal animation.
  */
 public class EditorDropdownMenu
 {
@@ -21,6 +24,12 @@ public class EditorDropdownMenu
     private static final int PAD_X = 6;
 
     private final List<Entry> entries = new ArrayList<>();
+    private final UIAnimation revealAnim = new UIAnimation(UIAnimations.DURATION * 0.75F, Easing.EASE_OUT_CUBIC);
+
+    public void restartAnimation()
+    {
+        this.revealAnim.set(0F).forward();
+    }
 
     public EditorDropdownMenu clear()
     {
@@ -99,8 +108,11 @@ public class EditorDropdownMenu
 
         int w = this.computeWidth();
         int h = this.computeHeight();
+        float progress = this.revealAnim.update();
+        int animH = Math.max(8, (int) (h * progress));
 
-        UITheme.drawContextMenuPanel(ctx, x, y, w, h);
+        UITheme.drawContextMenuPanel(ctx, x, y, w, animH);
+        ctx.batcher.clip(x, y, w, animH);
 
         int curY = y + 2;
 
@@ -160,6 +172,8 @@ public class EditorDropdownMenu
 
             curY += ITEM_H;
         }
+
+        ctx.batcher.unclip();
     }
 
     public boolean mouseClicked(int mx, int my, int x, int y)

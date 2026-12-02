@@ -63,8 +63,7 @@ public class GizmoViewportToolbar
         String tooltip = null;
         int tooltipY = y;
 
-        ctx.batcher.box(x, y, x + BAR_W, y + totalH, UITheme.withAlpha(UITheme.SURFACE_DARK, 0.88F));
-        ctx.batcher.outline(x, y, x + BAR_W, y + totalH, UITheme.OUTLINE_CONTROL, 1);
+        UITheme.drawSurfacePanel(ctx, x, y, BAR_W, totalH);
 
         for (int i = 0; i < MODES.length; i++)
         {

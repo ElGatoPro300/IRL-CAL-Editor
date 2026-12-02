@@ -330,8 +330,12 @@ public final class CalPlatform
         backup.hudHidden = mc.options.hideGui;
         mc.options.hideGui = true;
         backup.guiScale = mc.options.guiScale().get();
-        mc.options.guiScale().set(configuredGuiScale);
-        mc.resizeGui();
+
+        if (backup.guiScale != configuredGuiScale)
+        {
+            mc.options.guiScale().set(configuredGuiScale);
+            mc.resizeGui();
+        }
         return backup;
     }
 
@@ -358,8 +362,12 @@ public final class CalPlatform
         }
 
         int currentGuiScale = mc.options.guiScale().get();
-        mc.options.guiScale().set(backup.guiScale);
-        mc.resizeGui();
+
+        if (currentGuiScale != backup.guiScale)
+        {
+            mc.options.guiScale().set(backup.guiScale);
+            mc.resizeGui();
+        }
         return currentGuiScale;
     }
 

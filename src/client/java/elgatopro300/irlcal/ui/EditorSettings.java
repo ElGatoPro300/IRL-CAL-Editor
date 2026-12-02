@@ -39,8 +39,9 @@ public class EditorSettings {
     public float gizmoGuideOpacity = 0.35F;
     public boolean simplifyAnimations = false; // true = simple/no animation, false = premium visual slide transitions
     public int primaryColor = 0x0088FF;
-    public int secondaryColor = 0x00C8FF;
-    public boolean coloredUI = true;
+    public int secondaryColor = 0x7209B7;
+    public boolean coloredUI = false;
+    public boolean surfaceBlur = true;
     public boolean showDebugCoords = false;
     public String dockLayoutJson = "";
     
@@ -205,6 +206,9 @@ public class EditorSettings {
                 if (json.has("coloredUI")) {
                     this.coloredUI = json.get("coloredUI").getAsBoolean();
                 }
+                if (json.has("surfaceBlur")) {
+                    this.surfaceBlur = json.get("surfaceBlur").getAsBoolean();
+                }
                 if (json.has("showDebugCoords")) {
                     this.showDebugCoords = json.get("showDebugCoords").getAsBoolean();
                 }
@@ -269,6 +273,7 @@ public class EditorSettings {
             json.addProperty("primaryColor", this.primaryColor & 0x00FFFFFF);
             json.addProperty("secondaryColor", this.secondaryColor & 0x00FFFFFF);
             json.addProperty("coloredUI", this.coloredUI);
+            json.addProperty("surfaceBlur", this.surfaceBlur);
             json.addProperty("showDebugCoords", this.showDebugCoords);
             json.addProperty("dockLayoutJson", this.dockLayoutJson == null ? "" : this.dockLayoutJson);
             

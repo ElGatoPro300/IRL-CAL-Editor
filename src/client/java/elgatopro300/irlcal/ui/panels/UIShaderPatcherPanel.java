@@ -210,17 +210,16 @@ public class UIShaderPatcherPanel extends UIElement {
 
     @Override
     public void render(UIContext ctx) {
-        ctx.batcher.box(x + 3, y + 3, x + w + 3, y + h + 3, 0x66000000);
-        ctx.batcher.box(x, y, x + w, y + h, UITheme.SURFACE_BASE);
-        ctx.batcher.outline(x, y, x + w, y + h, UITheme.OUTLINE_RAISED, 1);
+        UITheme.drawDropShadow(ctx, x, y, w, h, 4);
+        UITheme.drawSurfacePanel(ctx, x, y, w, h);
 
         int headerH = 22;
-        ctx.batcher.box(x, y, x + w, y + headerH, UITheme.SURFACE_RAISED);
+        ctx.batcher.box(x + 1, y + 1, x + w - 1, y + headerH, UITheme.isSurfaceBlur() ? 0x36000000 : UITheme.surfaceRaised());
         UITheme.drawDividerH(ctx, x, y + headerH - 1, w);
         if (Icons.WRENCH != null) {
-            ctx.batcher.icon(Icons.WRENCH, x + 8, y + 3, UITheme.ACCENT_PRIMARY);
+            ctx.batcher.icon(Icons.WRENCH, x + 8, y + 3, UITheme.primaryColor());
         }
-        ctx.batcher.text(L10n.get("cal.ui.patcher_title"), x + 26, y + 7, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(L10n.get("cal.ui.patcher_title"), x + 26, y + 7, UITheme.TEXT_ACTIVE);
 
         boolean hoverX = ctx.mouseX >= x + w - 22 && ctx.mouseX < x + w - 4 && ctx.mouseY >= y + 2 && ctx.mouseY < y + headerH - 2;
         if (Icons.CLOSE != null) {
@@ -284,8 +283,7 @@ public class UIShaderPatcherPanel extends UIElement {
     }
 
     private void renderListBox(UIContext ctx, String id, int lx, int ly, int lw, int lh, List<String> items, int selected, String emptyLabel, int scrollVal) {
-        ctx.batcher.box(lx, ly, lx + lw, ly + lh, UITheme.SURFACE_RECESSED);
-        ctx.batcher.outline(lx, ly, lx + lw, ly + lh, UITheme.OUTLINE_CONTROL, 1);
+        UITheme.drawSurfacePane(ctx, lx, ly, lw, lh);
 
         ctx.batcher.clip(lx + 2, ly + 2, lw - 4, lh - 4);
         int itemH = 16;

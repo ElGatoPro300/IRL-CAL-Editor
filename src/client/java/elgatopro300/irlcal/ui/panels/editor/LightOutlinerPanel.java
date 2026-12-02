@@ -351,7 +351,9 @@ public class LightOutlinerPanel
         boolean isCurrent = light == selected;
         boolean insideList = ctx.mouseY >= listStartY && ctx.mouseY < listStartY + visibleHeight;
         boolean hoverItem = insideList && ctx.mouseX >= rowX && ctx.mouseX < rowX + rowW && ctx.mouseY >= itemY && ctx.mouseY < itemY + ITEM_H;
-        int bg = isCurrent ? UITheme.surfaceLight() : (hoverItem ? UITheme.surfaceRaised() : UITheme.surfaceDark());
+        int bg = UITheme.isSurfaceBlur()
+            ? (isCurrent ? 0x46000000 : (hoverItem ? 0x38000000 : 0x26000000))
+            : (isCurrent ? UITheme.surfaceLight() : (hoverItem ? UITheme.surfaceRaised() : UITheme.surfaceDark()));
 
         ctx.batcher.box(rowX, itemY, rowX + rowW, itemY + ITEM_H, bg);
 
