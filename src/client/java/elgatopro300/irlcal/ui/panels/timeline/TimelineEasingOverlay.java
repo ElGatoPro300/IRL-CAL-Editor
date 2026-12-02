@@ -49,8 +49,7 @@ public class TimelineEasingOverlay
         int gridStartX = dropX + 8;
         int gridStartY = dropY + 28;
 
-        UITheme.drawContextMenuPanel(ctx, dropX, dropY, dropW, DROP_H);
-
+        LightInterpolation activeInterp = selectedKf.interp == null ? LightInterpolation.LINEAR : selectedKf.interp;
         int hoveredCellIdx = -1;
 
         for (int i = 0; i < allInterps.length; i++)
@@ -65,10 +64,10 @@ public class TimelineEasingOverlay
             }
         }
 
-        LightInterpolation activeInterp = selectedKf.interp == null ? LightInterpolation.LINEAR : selectedKf.interp;
         LightInterpolation displayInterp = hoveredCellIdx != -1 ? allInterps[hoveredCellIdx] : activeInterp;
 
-        ctx.batcher.text(displayInterp.name(), dropX + 10, dropY + 8, UITheme.TEXT_PRIMARY);
+        UITheme.drawOverlayShell(ctx, dropX, dropY, dropW, DROP_H, 22, displayInterp.name());
+        UITheme.drawSurfacePane(ctx, dropX + 4, dropY + 25, dropW - 8, DROP_H - 29);
 
         for (int i = 0; i < allInterps.length; i++)
         {

@@ -3,6 +3,8 @@ package elgatopro300.irlcal.ui;
 import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.platform.CalPlatform;
+import elgatopro300.irlcal.ui.animation.UIAnimationRegistry;
+import elgatopro300.irlcal.ui.animation.UIAnimations;
 import elgatopro300.irlcal.ui.theme.AuroraSurfacePainter;
 import elgatopro300.irlcal.ui.theme.UIThemePalette;
 
@@ -129,12 +131,14 @@ public final class UITheme
 
     public static float animateStep(float current, float target, float speed)
     {
-        if (current < 0F || EditorSettings.INSTANCE.simplifyAnimations)
+        if (current < 0F || !UIAnimations.isEnabled())
         {
             return target;
         }
 
-        return current + (target - current) * speed;
+        float diff = target - current;
+
+        return Math.abs(diff) < 0.01F ? target : current + diff * speed;
     }
 
     public static void drawDividerH(UIContext ctx, int x, int y, int w)
@@ -160,6 +164,41 @@ public final class UITheme
             int col = withAlpha(0x000000, alpha);
 
             ctx.batcher.box(x - i + 2, y - i + 2, x + w + i + 2, y + h + i + 2, col);
+        }
+    }
+
+    /**
+     * Unified BBS CML 3.0 modal overlay shell (matching {@code UISettingsOverlayPanel}):
+     * drop shadow, Aurora frosted glass panel, centered dark title bar, and red-hover close button.
+     */
+    public static void drawOverlayShell(UIContext ctx, int x, int y, int w, int h, int titleH, String title)
+    {
+        drawDropShadow(ctx, x, y, w, h, 4);
+        drawSurfacePanel(ctx, x, y, w, h);
+
+        ctx.batcher.box(x + 1, y + 1, x + w - 1, y + titleH, 0xFF151922);
+        drawDividerH(ctx, x + 1, y + titleH, w - 2);
+
+        int titleW = CalPlatform.textWidth(title);
+
+        ctx.batcher.text(title, x + (w - titleW) / 2, y + (titleH - 8) / 2, TEXT_ACTIVE);
+
+        int closeW = titleH - 2;
+        int closeX = x + w - closeW - 2;
+        boolean hoverX = ctx.mouseX >= closeX && ctx.mouseX < x + w - 2
+            && ctx.mouseY >= y + 2 && ctx.mouseY < y + titleH - 1;
+        float closeAnim = UIAnimationRegistry.hover(closeX, y + 2, closeW, titleH - 3, 10, hoverX);
+
+        if (closeAnim > 0.01F)
+        {
+            ctx.batcher.box(closeX, y + 2, x + w - 2, y + titleH - 1, withAlpha(ACCENT_RED, closeAnim));
+        }
+
+        if (Icons.CLOSE != null)
+        {
+            int iconTint = interpolateColor(TEXT_SECONDARY, TEXT_ACTIVE, closeAnim);
+
+            ctx.batcher.icon(Icons.CLOSE, closeX + (closeW - Icons.CLOSE.w) / 2, y + (titleH - Icons.CLOSE.h) / 2, iconTint);
         }
     }
 
@@ -216,23 +255,26 @@ public final class UITheme
         boolean hover
     )
     {
+        float hAnim = UIAnimationRegistry.hover(x, y, w, h, 3, hover);
         int washColor = (accent == 0 || accent == ACCENT_PRIMARY) ? primaryColor() : UIThemePalette.opaque(accent);
-        int bg = isSurfaceBlur() ? (hover ? 0x3A000000 : 0x28000000) : (hover ? surfaceRaised() : surfaceDark());
-        float leftA = expanded ? (hover ? 0.28F : 0.20F) : (hover ? 0.18F : 0.10F);
-        float rightA = hover ? 0.08F : 0.03F;
+        int bg = isSurfaceBlur()
+            ? interpolateColor(0x28000000, 0x42000000, hAnim)
+            : interpolateColor(surfaceDark(), surfaceRaised(), hAnim);
+        float leftA = (expanded ? 0.20F : 0.10F) + 0.10F * hAnim;
+        float rightA = 0.03F + 0.06F * hAnim;
 
         ctx.batcher.box(x, y, x + w, y + h, bg);
         ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(washColor, leftA), withAlpha(washColor, rightA));
         ctx.batcher.box(x, y, x + 2, y + h, washColor);
         ctx.batcher.outline(x, y, x + w, y + h, isSurfaceBlur() ? glassOutline() : outlineControl(), 1);
-        ctx.batcher.text(title, x + 8, y + (h - 8) / 2, hover ? TEXT_ACTIVE : TEXT_PRIMARY);
+        ctx.batcher.text(title, x + 8, y + (h - 8) / 2, interpolateColor(TEXT_PRIMARY, TEXT_ACTIVE, hAnim));
 
         Icon chevron = expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW;
         int rightX = x + w - 18;
 
         if (chevron != null)
         {
-            ctx.batcher.icon(chevron, rightX, y + (h - chevron.h) / 2, hover ? TEXT_ACTIVE : TEXT_SECONDARY);
+            ctx.batcher.icon(chevron, rightX, y + (h - chevron.h) / 2, interpolateColor(TEXT_SECONDARY, TEXT_ACTIVE, hAnim));
         }
 
         if (count > 0)
@@ -340,20 +382,23 @@ public final class UITheme
         boolean hover
     )
     {
+        float hAnim = UIAnimationRegistry.hover(x, y, w, h, 1, hover);
         int leftAccent = accent == 0 || accent == ACCENT_PRIMARY ? primaryColor() : UIThemePalette.opaque(accent);
         int rightAccent = accent == 0 || accent == ACCENT_PRIMARY ? secondaryColor() : leftAccent;
-        int baseBg = isSurfaceBlur()
-            ? (active ? 0x4C000000 : (hover ? 0x42000000 : 0x34000000))
-            : (active ? surfaceLight() : (hover ? surfaceLight() : surfaceRaised()));
-        float leftA = active ? 0.40F : (hover ? 0.28F : 0.12F);
-        float rightA = active ? 0.24F : (hover ? 0.16F : 0.06F);
+        int idleBg = isSurfaceBlur() ? (active ? 0x44000000 : 0x34000000) : (active ? surfaceLight() : surfaceRaised());
+        int hoverBg = isSurfaceBlur() ? 0x58000000 : surfaceHover();
+        int baseBg = interpolateColor(idleBg, hoverBg, hAnim);
+        float leftA = (active ? 0.34F : 0.12F) + 0.26F * hAnim;
+        float rightA = (active ? 0.22F : 0.06F) + 0.20F * hAnim;
         int baseOutline = isSurfaceBlur() ? glassOutline() : outlineFor(baseBg);
-        int border = active
-            ? interpolateColor(baseOutline, leftAccent, 0.85F)
-            : interpolateColor(baseOutline, leftAccent, hover ? 0.60F : 0.18F);
+        int border = interpolateColor(
+            baseOutline,
+            interpolateColor(leftAccent, TEXT_ACTIVE, active ? 0.35F * hAnim : 0.15F * hAnim),
+            (active ? 0.72F : 0.18F) + (active ? 0.28F : 0.64F) * hAnim
+        );
 
         ctx.batcher.box(x, y, x + w, y + h, baseBg);
-        ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(leftAccent, leftA), withAlpha(rightAccent, rightA));
+        ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(leftAccent, Math.min(0.75F, leftA)), withAlpha(rightAccent, Math.min(0.65F, rightA)));
         ctx.batcher.outline(x, y, x + w, y + h, border, 1);
     }
 
@@ -369,6 +414,7 @@ public final class UITheme
         boolean hover
     )
     {
+        float hAnim = UIAnimationRegistry.hover(x, y, w, h, 2, hover);
         int primary = primaryColor();
         int secondary = secondaryColor();
 
@@ -379,15 +425,15 @@ public final class UITheme
                 y,
                 x + w,
                 y + h,
-                withAlpha(primary, hover ? 0.46F : 0.34F),
-                withAlpha(secondary, hover ? 0.28F : 0.18F)
+                withAlpha(primary, 0.34F + 0.18F * hAnim),
+                withAlpha(secondary, 0.18F + 0.14F * hAnim)
             );
-            ctx.batcher.outline(x, y, x + w, y + h, interpolateColor(outlineControl(), primary, 0.65F), 1);
+            ctx.batcher.outline(x, y, x + w, y + h, interpolateColor(outlineControl(), primary, 0.65F + 0.30F * hAnim), 1);
         }
-        else if (hover)
+        else if (hAnim > 0.01F)
         {
-            ctx.batcher.box(x, y, x + w, y + h, surfaceLight());
-            ctx.batcher.outline(x, y, x + w, y + h, outlineRaised(), 1);
+            ctx.batcher.box(x, y, x + w, y + h, withAlpha(isSurfaceBlur() ? 0xFFFFFF : surfaceLight(), isSurfaceBlur() ? 0.14F * hAnim : hAnim));
+            ctx.batcher.outline(x, y, x + w, y + h, withAlpha(isSurfaceBlur() ? 0xFFFFFF : outlineRaised(), (isSurfaceBlur() ? 0.30F : 0.85F) * hAnim), 1);
         }
 
         if (icon != null)
@@ -575,15 +621,21 @@ public final class UITheme
         int activeAccent
     )
     {
+        float animSlide = (slide == 0F || slide == 1F)
+            ? UIAnimationRegistry.toggle(trackX, trackY, trackW, trackH, slide >= 0.5F)
+            : slide;
+        float animHover = (hover == 0F || hover == 1F)
+            ? UIAnimationRegistry.hover(trackX, trackY, trackW, trackH, 4, hover >= 0.5F)
+            : hover;
         int accent = (activeAccent == 0 || activeAccent == ACCENT_PRIMARY) ? primaryColor() : UIThemePalette.opaque(activeAccent);
         int second = (activeAccent == 0 || activeAccent == ACCENT_PRIMARY) ? secondaryColor() : accent;
-        int recessed = surfaceRecessed();
+        int recessed = isSurfaceBlur() ? 0x3C000000 : surfaceRecessed();
 
         ctx.batcher.box(trackX, trackY, trackX + trackW, trackY + trackH, recessed);
 
-        if (slide > 0.01F)
+        if (animSlide > 0.01F)
         {
-            float alpha = slide * (0.56F - 0.08F * hover);
+            float alpha = animSlide * (0.58F - 0.08F * animHover);
 
             ctx.batcher.gradientH(
                 trackX,
@@ -596,16 +648,16 @@ public final class UITheme
         }
 
         int outline = interpolateColor(
-            outlineFor(recessed),
+            isSurfaceBlur() ? glassOutline() : outlineFor(recessed),
             accent,
-            Math.min(1F, slide * 0.78F + hover * 0.25F)
+            Math.min(1F, animSlide * 0.78F + animHover * 0.25F)
         );
 
         ctx.batcher.outline(trackX, trackY, trackX + trackW, trackY + trackH, outline, 1);
 
         int knobSize = Math.max(6, trackH - 4);
         int pad = (trackH - knobSize) / 2;
-        int knobX = trackX + pad + (int) (slide * (trackW - knobSize - pad * 2));
+        int knobX = trackX + pad + (int) (animSlide * (trackW - knobSize - pad * 2));
         int knobY = trackY + pad;
 
         ctx.batcher.box(knobX, knobY + 1, knobX + knobSize, knobY + knobSize + 1, 0x66000000);

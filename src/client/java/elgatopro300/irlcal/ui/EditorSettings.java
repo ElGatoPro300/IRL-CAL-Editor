@@ -10,12 +10,17 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class EditorSettings {
     public static final EditorSettings INSTANCE = new EditorSettings();
+
+    private boolean loaded;
 
     public int guiScale = 2;
     public boolean englishSelected = true; // false = Español, true = English
@@ -105,6 +110,14 @@ public class EditorSettings {
         return new File(MinecraftClient.getInstance().runDirectory, "config/cal_lights_settings.json");
     }
 
+    public void ensureLoaded()
+    {
+        if (!this.loaded)
+        {
+            this.load();
+        }
+    }
+
     public void load()
     {
         File file = this.getConfigFile();
@@ -121,12 +134,13 @@ public class EditorSettings {
             }
             else
             {
+                this.loaded = true;
                 this.save();
                 return;
             }
         }
 
-        try (FileReader reader = new FileReader(file)) {
+        try (InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
             JsonObject json = new Gson().fromJson(reader, JsonObject.class);
             if (json != null) {
                 if (json.has("guiScale")) {
@@ -231,22 +245,33 @@ public class EditorSettings {
                 if (json.has("keyInterpBounce")) this.keyInterpBounce = json.get("keyInterpBounce").getAsInt();
             }
 
+            this.loaded = true;
+
             if (migrated)
             {
                 this.save();
             }
         } catch (Throwable t) {
+            this.loaded = true;
             t.printStackTrace();
         }
     }
 
     public void save() {
         File file = getConfigFile();
+
+        /* Never overwrite an existing settings file with uninitialized in-memory defaults. */
+        if (!this.loaded && file.exists())
+        {
+            this.load();
+        }
+
+        this.loaded = true;
         File parent = file.getParentFile();
         if (parent != null) {
             parent.mkdirs();
         }
-        try (FileWriter writer = new FileWriter(file)) {
+        try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             JsonObject json = new JsonObject();
             json.addProperty("guiScale", this.guiScale);
             json.addProperty("englishSelected", this.englishSelected);

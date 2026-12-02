@@ -39,6 +39,7 @@ public class L10n
 
     public static String resolveLanguage()
     {
+        EditorSettings.INSTANCE.ensureLoaded();
         String configured = EditorSettings.INSTANCE.language;
 
         if (configured != null && !configured.isEmpty())

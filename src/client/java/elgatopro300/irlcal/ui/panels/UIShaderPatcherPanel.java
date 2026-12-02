@@ -7,7 +7,6 @@ import elgatopro300.irlcal.ui.L10n;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UITheme;
-import elgatopro300.irlcal.ui.panels.editor.SettingsEngineTabs;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -210,23 +209,8 @@ public class UIShaderPatcherPanel extends UIElement {
 
     @Override
     public void render(UIContext ctx) {
-        UITheme.drawDropShadow(ctx, x, y, w, h, 4);
-        UITheme.drawSurfacePanel(ctx, x, y, w, h);
-
         int headerH = 22;
-        ctx.batcher.box(x + 1, y + 1, x + w - 1, y + headerH, UITheme.isSurfaceBlur() ? 0x36000000 : UITheme.surfaceRaised());
-        UITheme.drawDividerH(ctx, x, y + headerH - 1, w);
-        if (Icons.WRENCH != null) {
-            ctx.batcher.icon(Icons.WRENCH, x + 8, y + 3, UITheme.primaryColor());
-        }
-        ctx.batcher.text(L10n.get("cal.ui.patcher_title"), x + 26, y + 7, UITheme.TEXT_ACTIVE);
-
-        boolean hoverX = ctx.mouseX >= x + w - 22 && ctx.mouseX < x + w - 4 && ctx.mouseY >= y + 2 && ctx.mouseY < y + headerH - 2;
-        if (Icons.CLOSE != null) {
-            ctx.batcher.icon(Icons.CLOSE, x + w - 20, y + 3, hoverX ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
-        } else {
-            ctx.batcher.text("X", x + w - 16, y + 7, hoverX ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
-        }
+        UITheme.drawOverlayShell(ctx, x, y, w, h, headerH, L10n.get("cal.ui.patcher_title"));
 
         int colW = 200;
         int colH = 140;
@@ -234,17 +218,19 @@ public class UIShaderPatcherPanel extends UIElement {
         int rightColX = x + w - colW - 15;
         int colY = y + headerH + 20;
 
-        renderColumnHeader(ctx, leftColX, colY - 16, colW, L10n.get("cal.ui.patcher_shaderpacks"), true);
+        renderColumnHeader(ctx, leftColX, colY - 18, colW, L10n.get("cal.ui.patcher_shaderpacks"), true);
         renderListBox(ctx, "packs", leftColX, colY, colW, colH, packs, selPack, L10n.get("cal.ui.patcher_emptypacks"), packsScrollY);
 
-        renderColumnHeader(ctx, rightColX, colY - 16, colW, L10n.get("cal.ui.patcher_patches"), false);
+        renderColumnHeader(ctx, rightColX, colY - 18, colW, L10n.get("cal.ui.patcher_patches"), false);
         renderListBox(ctx, "patches", rightColX, colY, colW, colH, patchLabels, selPatch, L10n.get("cal.ui.patcher_emptypatches"), patchesScrollY);
 
         int metaY = colY + colH + 10;
         renderMetaLine(ctx, x + 15, metaY, w - 30);
 
         int optY = metaY + 28;
-        SettingsEngineTabs.drawCheckbox(ctx, x + 15, optY + 1, 180, L10n.get("cal.ui.patcher_newpack"), newPackEachTime);
+        boolean hoverOpt = ctx.mouseX >= x + 15 && ctx.mouseX < x + 195 && ctx.mouseY >= optY && ctx.mouseY < optY + 16;
+        UITheme.drawToggleControl(ctx, x + 15, optY + 2, 22, 12, newPackEachTime ? 1F : 0F, hoverOpt ? 1F : 0F, UITheme.ACCENT_PRIMARY);
+        ctx.batcher.text(L10n.get("cal.ui.patcher_newpack"), x + 43, optY + 4, hoverOpt ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
 
         int btnW = (w - 38) / 2;
         int btnY = optY + 22;
@@ -255,29 +241,34 @@ public class UIShaderPatcherPanel extends UIElement {
         int valTextW = CalPlatform.textWidth(L10n.get("cal.ui.patcher_validate"));
         ctx.batcher.text(L10n.get("cal.ui.patcher_validate"), x + 15 + (btnW - valTextW) / 2, btnY + 6, hoverVal ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
 
+        boolean canPatch = selPack >= 0 && selPatch >= 0 && !patchBroken;
         boolean hoverPatch = ctx.mouseX >= x + w - 15 - btnW && ctx.mouseX < x + w - 15 && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
-        UITheme.drawSurfaceButton(ctx, x + w - 15 - btnW, btnY, btnW, btnH, UITheme.ACCENT_GREEN, true, hoverPatch);
+        UITheme.drawSurfaceButton(ctx, x + w - 15 - btnW, btnY, btnW, btnH, UITheme.ACCENT_GREEN, canPatch, hoverPatch);
         int patchTextW = CalPlatform.textWidth(L10n.get("cal.ui.patcher_patch"));
-        ctx.batcher.text(L10n.get("cal.ui.patcher_patch"), x + w - 15 - btnW + (btnW - patchTextW) / 2, btnY + 6, UITheme.TEXT_ACTIVE);
+        ctx.batcher.text(L10n.get("cal.ui.patcher_patch"), x + w - 15 - btnW + (btnW - patchTextW) / 2, btnY + 6, (canPatch || hoverPatch) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
 
         int statusY = btnY + btnH + 10;
         renderStatusLine(ctx, x + 15, statusY, w - 30);
     }
 
     private void renderColumnHeader(UIContext ctx, int cx, int cy, int cw, String title, boolean withRefresh) {
-        ctx.batcher.text(title, cx, cy + 4, UITheme.TEXT_PRIMARY);
+        ctx.batcher.box(cx, cy, cx + cw, cy + 18, UITheme.isSurfaceBlur() ? 0x2A000000 : UITheme.surfaceDark());
+        ctx.batcher.gradientH(cx, cy, cx + cw, cy + 18, UITheme.withAlpha(UITheme.primaryColor(), 0.20F), UITheme.withAlpha(UITheme.secondaryColor(), 0.04F));
+        ctx.batcher.box(cx, cy, cx + 2, cy + 18, UITheme.primaryColor());
+        ctx.batcher.outline(cx, cy, cx + cw, cy + 18, UITheme.isSurfaceBlur() ? UITheme.glassOutline() : UITheme.outlineControl(), 1);
+        ctx.batcher.text(UITheme.trimToWidth(title, cw - (withRefresh ? 44 : 24)), cx + 6, cy + 5, UITheme.TEXT_ACTIVE);
         int iconSize = 16;
-        int rightX = cx + cw - iconSize;
+        int rightX = cx + cw - iconSize - 2;
 
         if (withRefresh) {
-            boolean hoverFolder = ctx.mouseX >= rightX && ctx.mouseX < rightX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 16;
+            boolean hoverFolder = ctx.mouseX >= rightX && ctx.mouseX < rightX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 18;
             ctx.batcher.icon(Icons.FOLDER, rightX, cy + 1, hoverFolder ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
 
-            int refX = rightX - 22;
-            boolean hoverRef = ctx.mouseX >= refX && ctx.mouseX < refX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 16;
+            int refX = rightX - 20;
+            boolean hoverRef = ctx.mouseX >= refX && ctx.mouseX < refX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 18;
             ctx.batcher.icon(Icons.REFRESH, refX, cy + 1, hoverRef ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
         } else {
-            boolean hoverFolder = ctx.mouseX >= rightX && ctx.mouseX < rightX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 16;
+            boolean hoverFolder = ctx.mouseX >= rightX && ctx.mouseX < rightX + iconSize && ctx.mouseY >= cy && ctx.mouseY < cy + 18;
             ctx.batcher.icon(Icons.FOLDER, rightX, cy + 1, hoverFolder ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
         }
     }
@@ -301,13 +292,13 @@ public class UIShaderPatcherPanel extends UIElement {
             boolean isSel = (i == selected);
             boolean hoverItem = ctx.mouseX >= lx + 2 && ctx.mouseX < lx + lw - 2 && ctx.mouseY >= itemY && ctx.mouseY < itemY + itemH && ctx.mouseY >= ly + 2 && ctx.mouseY < ly + lh - 2;
 
-            int bg = isSel ? UITheme.SURFACE_LIGHT : (hoverItem ? UITheme.SURFACE_RAISED : UITheme.SURFACE_RECESSED);
-            ctx.batcher.box(lx + 2, itemY, lx + lw - 2, itemY + itemH, bg);
             if (isSel) {
-                ctx.batcher.box(lx + 2, itemY + 1, lx + 4, itemY + itemH - 1, UITheme.ACCENT_PRIMARY);
-                ctx.batcher.outline(lx + 2, itemY, lx + lw - 2, itemY + itemH, UITheme.OUTLINE_RAISED, 1);
+                ctx.batcher.gradientH(lx + 2, itemY, lx + lw - 2, itemY + itemH, UITheme.withAlpha(UITheme.primaryColor(), 0.52F), UITheme.withAlpha(UITheme.secondaryColor(), 0.16F));
+                ctx.batcher.box(lx + 2, itemY + 1, lx + 4, itemY + itemH - 1, UITheme.primaryColor());
+            } else if (hoverItem) {
+                ctx.batcher.box(lx + 2, itemY, lx + lw - 2, itemY + itemH, UITheme.isSurfaceBlur() ? 0x26FFFFFF : UITheme.surfaceRaised());
             }
-            ctx.batcher.text(items.get(i), lx + 7, itemY + 4, isSel ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
+            ctx.batcher.text(UITheme.trimToWidth(items.get(i), lw - 16), lx + 7, itemY + 4, (isSel || hoverItem) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
         }
 
         if (items.isEmpty()) {

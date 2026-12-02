@@ -8,6 +8,8 @@ import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.animation.Easing;
+import elgatopro300.irlcal.ui.animation.UIAnimation;
 
 import java.util.function.Consumer;
 
@@ -27,9 +29,12 @@ public class UITrackpad extends UIElement {
     private String rawLabel;
     private String editBuffer = "";
     private int cursorIdx = 0;
-    private float hoverAnim = 0.0f;
-    private float leftHoverAnim = 0.0f;
-    private float rightHoverAnim = 0.0f;
+    private final UIAnimation valueHoverAnim = new UIAnimation(120F, Easing.EASE_OUT_CUBIC);
+    private final UIAnimation leftBtnHoverAnim = new UIAnimation(120F, Easing.EASE_OUT_CUBIC);
+    private final UIAnimation rightBtnHoverAnim = new UIAnimation(120F, Easing.EASE_OUT_CUBIC);
+    private float hoverAnim = 0F;
+    private float leftHoverAnim = 0F;
+    private float rightHoverAnim = 0F;
 
     public UITrackpad(IKey labelKey, float initial, float min, float max, Consumer<Float> onChange) {
         this.labelKey = labelKey;
@@ -125,21 +130,14 @@ public class UITrackpad extends UIElement {
             boolean hoverRight = ctx.mouseX >= rightBtnX && ctx.mouseX < rightBtnX + 12 && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
             boolean hoverValue = ctx.mouseX >= mainX && ctx.mouseX < mainX + mainW && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
 
-            // Animate states
+            /* Animate states using BBS CML 3.0 UIAnimation */
             boolean activeValue = (activeEditingTrackpad == this) || dragging || hoverValue;
-            float targetHover = activeValue ? 1.0f : 0.0f;
-            float targetLeft = hoverLeft ? 1.0f : 0.0f;
-            float targetRight = hoverRight ? 1.0f : 0.0f;
-
-            if (EditorSettings.INSTANCE.simplifyAnimations) {
-                hoverAnim = targetHover;
-                leftHoverAnim = targetLeft;
-                rightHoverAnim = targetRight;
-            } else {
-                hoverAnim += (targetHover - hoverAnim) * 0.2f;
-                leftHoverAnim += (targetLeft - leftHoverAnim) * 0.2f;
-                rightHoverAnim += (targetRight - rightHoverAnim) * 0.2f;
-            }
+            this.valueHoverAnim.setForward(activeValue);
+            this.leftBtnHoverAnim.setForward(hoverLeft);
+            this.rightBtnHoverAnim.setForward(hoverRight);
+            this.hoverAnim = this.valueHoverAnim.update();
+            this.leftHoverAnim = this.leftBtnHoverAnim.update();
+            this.rightHoverAnim = this.rightBtnHoverAnim.update();
 
             int targetBg = (activeEditingTrackpad == this) ? UITheme.surfaceRecessed() : (dragging ? UITheme.surfaceLight() : UITheme.surfaceRaised());
             int bg = UITheme.interpolateColor(UITheme.surfaceDark(), targetBg, hoverAnim);
@@ -215,21 +213,14 @@ public class UITrackpad extends UIElement {
             boolean hoverRight = ctx.mouseX >= rightBtnX && ctx.mouseX < x + w && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
             boolean hoverValue = ctx.mouseX >= mainX && ctx.mouseX < mainX + mainW && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
 
-            // Animate states
+            /* Animate states using BBS CML 3.0 UIAnimation */
             boolean activeValue = (activeEditingTrackpad == this) || dragging || hoverValue;
-            float targetHover = activeValue ? 1.0f : 0.0f;
-            float targetLeft = hoverLeft ? 1.0f : 0.0f;
-            float targetRight = hoverRight ? 1.0f : 0.0f;
-
-            if (EditorSettings.INSTANCE.simplifyAnimations) {
-                hoverAnim = targetHover;
-                leftHoverAnim = targetLeft;
-                rightHoverAnim = targetRight;
-            } else {
-                hoverAnim += (targetHover - hoverAnim) * 0.2f;
-                leftHoverAnim += (targetLeft - leftHoverAnim) * 0.2f;
-                rightHoverAnim += (targetRight - rightHoverAnim) * 0.2f;
-            }
+            this.valueHoverAnim.setForward(activeValue);
+            this.leftBtnHoverAnim.setForward(hoverLeft);
+            this.rightBtnHoverAnim.setForward(hoverRight);
+            this.hoverAnim = this.valueHoverAnim.update();
+            this.leftHoverAnim = this.leftBtnHoverAnim.update();
+            this.rightHoverAnim = this.rightBtnHoverAnim.update();
 
             int targetBg = (activeEditingTrackpad == this) ? UITheme.surfaceRecessed() : (dragging ? UITheme.surfaceLight() : UITheme.surfaceRaised());
             int bg = UITheme.interpolateColor(UITheme.surfaceDark(), targetBg, hoverAnim);

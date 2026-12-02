@@ -43,7 +43,7 @@ public class EditorSettingsPopup
     };
 
     private static final int MODAL_W = 620;
-    private static final int MODAL_H = 368;
+    private static final int MODAL_H = 392;
     private static final int TITLE_H = 26;
     private static final int SIDE_W = 166;
     private static final int PAD = 8;
@@ -197,25 +197,6 @@ public class EditorSettingsPopup
 
         int pX = (screenW - MODAL_W) / 2;
         int pY = (screenH - MODAL_H) / 2;
-
-        if (mx < pX || mx >= pX + MODAL_W || my < pY || my >= pY + MODAL_H)
-        {
-            if (this.appearanceTab.hasActivePopover())
-            {
-                this.appearanceTab.closePopovers();
-                return true;
-            }
-
-            this.close(session);
-            return true;
-        }
-
-        if (mx >= pX + MODAL_W - 26 && mx < pX + MODAL_W - 2 && my >= pY + 2 && my < pY + TITLE_H - 2)
-        {
-            this.close(session);
-            return true;
-        }
-
         int sideX = pX + PAD;
         int sideY = pY + TITLE_H + PAD;
         int sideH = MODAL_H - TITLE_H - PAD * 2;
@@ -225,9 +206,22 @@ public class EditorSettingsPopup
         int contentW = paneW - 20;
         int clipTop = sideY + 8 + 28;
 
+        /* Handle active popovers (language dropdown / color picker) first even if extending near modal edges */
         if (this.selectedCategory == 1 && this.appearanceTab.hasActivePopover())
         {
             return this.appearanceTab.mouseClicked(mx, my, btn, contentX, clipTop + this.contentScrollY, contentW);
+        }
+
+        if (mx < pX || mx >= pX + MODAL_W || my < pY || my >= pY + MODAL_H)
+        {
+            this.close(session);
+            return true;
+        }
+
+        if (mx >= pX + MODAL_W - 26 && mx < pX + MODAL_W - 2 && my >= pY + 2 && my < pY + TITLE_H - 2)
+        {
+            this.close(session);
+            return true;
         }
 
         if (mx >= sideX && mx < sideX + SIDE_W && my >= sideY && my < sideY + sideH)
@@ -358,31 +352,7 @@ public class EditorSettingsPopup
 
     private void renderWindowShell(UIContext ctx, int pX, int pY, int sideX, int sideY, int sideH, int paneX, int paneW)
     {
-        UITheme.drawDropShadow(ctx, pX, pY, MODAL_W, MODAL_H, 4);
-        UITheme.drawSurfacePanel(ctx, pX, pY, MODAL_W, MODAL_H);
-
-        /* Centered BBS CML 3.0 title bar */
-        ctx.batcher.box(pX + 1, pY + 1, pX + MODAL_W - 1, pY + TITLE_H, 0xFF151922);
-        UITheme.drawDividerH(ctx, pX + 1, pY + TITLE_H, MODAL_W - 2);
-
-        String title = UIKeys.SETTINGS.get();
-        int titleW = CalPlatform.textWidth(title);
-
-        ctx.batcher.text(title, pX + (MODAL_W - titleW) / 2, pY + 9, UITheme.TEXT_ACTIVE);
-
-        boolean hoverX = ctx.mouseX >= pX + MODAL_W - 26 && ctx.mouseX < pX + MODAL_W - 2
-            && ctx.mouseY >= pY + 2 && ctx.mouseY < pY + TITLE_H - 2;
-
-        if (hoverX)
-        {
-            ctx.batcher.box(pX + MODAL_W - 26, pY + 2, pX + MODAL_W - 2, pY + TITLE_H - 1, UITheme.ACCENT_RED);
-        }
-
-        if (Icons.CLOSE != null)
-        {
-            ctx.batcher.icon(Icons.CLOSE, pX + MODAL_W - 22, pY + 5, hoverX ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
-        }
-
+        UITheme.drawOverlayShell(ctx, pX, pY, MODAL_W, MODAL_H, TITLE_H, UIKeys.SETTINGS.get());
         UITheme.drawSurfacePane(ctx, sideX, sideY, SIDE_W, sideH);
         UITheme.drawSurfacePane(ctx, paneX, sideY, paneW, sideH);
     }
