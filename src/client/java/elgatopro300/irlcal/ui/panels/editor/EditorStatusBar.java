@@ -1,32 +1,96 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
+import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.manager.LightManager;
+import elgatopro300.irlcal.platform.CalPlatform;
 import elgatopro300.irlcal.ui.CALKeys;
 import elgatopro300.irlcal.ui.CALTheme;
 import elgatopro300.irlcal.ui.CLUIContext;
+import elgatopro300.irlcal.ui.CalSettings;
 import elgatopro300.irlcal.ui.input.KeyNameHelper;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 /**
- * Renders the bottom diagnostic status bar and panel resize border grab handles.
+ * Renders the bottom BBS CML 3.0-styled status HUD (light counts, camera speed,
+ * crisp keycap badges for pressed keys, optional debug coordinates) and panel resize handles.
  */
 public class EditorStatusBar
 {
-    public static final int HEIGHT = 16;
+    public static final int HEIGHT = 20;
 
     public void renderStatusBar(CLUIContext ctx, EditorSessionState session, int width, int barY)
     {
-        ctx.batcher.box(0, barY, width, barY + HEIGHT, CALTheme.CONTROL_BAR);
+        ctx.batcher.box(0, barY, width, barY + HEIGHT, CALTheme.surfaceDarkest());
         CALTheme.drawDividerH(ctx, 0, barY, width);
 
-        ctx.batcher.text(CALKeys.MOUSE_POS.get(ctx.mouseX, ctx.mouseY), 8, barY + 4, CALTheme.TEXT_MUTED);
+        int pointCount = LightManager.INSTANCE.getPointLights().size();
+        int spotCount = LightManager.INSTANCE.getSpotLights().size();
+        int totalLights = pointCount + spotCount;
+        int leftX = 8;
+
+        if (CalLightsIcons.LIGHT != null)
+        {
+            ctx.batcher.icon(CalLightsIcons.LIGHT, leftX, barY + 2, CALTheme.primaryColor());
+            leftX += 18;
+        }
+
+        String lightsLabel = CALKeys.STATUS_LIGHTS_COUNT.get(totalLights, pointCount, spotCount);
+
+        ctx.batcher.text(lightsLabel, leftX, barY + 6, CALTheme.TEXT_SECONDARY);
+        leftX += CalPlatform.textWidth(lightsLabel) + 12;
+
+        if (CalSettings.INSTANCE.showDebugCoords)
+        {
+            CALTheme.drawDividerV(ctx, leftX - 6, barY + 4, HEIGHT - 8);
+            ctx.batcher.text(CALKeys.MOUSE_POS.get(ctx.mouseX, ctx.mouseY), leftX, barY + 6, CALTheme.TEXT_MUTED);
+        }
 
         String scrollStr = CALKeys.SCROLL_VALUE.get(session.lastScrollY);
+        int scrollW = CalPlatform.textWidth(scrollStr);
+        int centerX = (width - scrollW) / 2;
 
-        ctx.batcher.text(scrollStr, (width - 100) / 2, barY + 4, CALTheme.TEXT_MUTED);
+        if (CalLightsIcons.CAMERA != null)
+        {
+            ctx.batcher.icon(CalLightsIcons.CAMERA, centerX - 18, barY + 2, CALTheme.TEXT_MUTED);
+        }
 
-        String keysStr = CALKeys.PRESSED_KEYS.get(KeyNameHelper.formatPressedKeys(session.currentlyPressedKeys));
+        ctx.batcher.text(scrollStr, centerX, barY + 6, CALTheme.TEXT_SECONDARY);
 
-        ctx.batcher.text(keysStr, width - 180, barY + 4, CALTheme.TEXT_MUTED);
+        this.renderPressedKeyCaps(ctx, session, width, barY);
+    }
+
+    private void renderPressedKeyCaps(CLUIContext ctx, EditorSessionState session, int width, int barY)
+    {
+        if (session.currentlyPressedKeys.isEmpty())
+        {
+            return;
+        }
+
+        String formatted = KeyNameHelper.formatPressedKeys(session.currentlyPressedKeys);
+
+        if (formatted == null || formatted.isEmpty() || formatted.equals("-"))
+        {
+            return;
+        }
+
+        String[] parts = formatted.split("\\+");
+        int rightX = width - 8;
+
+        for (int i = parts.length - 1; i >= 0; i--)
+        {
+            String key = parts[i].trim();
+
+            if (key.isEmpty())
+            {
+                continue;
+            }
+
+            int capW = Math.max(18, CalPlatform.textWidth(key) + 10);
+
+            rightX -= capW;
+            CALTheme.drawKeyCap(ctx, key, rightX, barY + 3);
+            rightX -= 4;
+        }
     }
 
     public void renderResizeHandles(
@@ -62,19 +126,19 @@ public class EditorStatusBar
         {
             if (hoverTimeline || dragTimeline)
             {
-                int col = dragTimeline ? CALTheme.ACCENT_PRIMARY : CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.55F);
+                int col = dragTimeline ? CALTheme.primaryColor() : CALTheme.withAlpha(CALTheme.primaryColor(), 0.55F);
 
                 ctx.batcher.box(animLeftW, contentH - 1, width - animRightW, contentH + 1, col);
             }
 
             boolean active = hoverTimeline || dragTimeline;
-            int handleBg = active ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED;
-            int handleBorder = active ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL;
+            int handleBg = active ? CALTheme.surfaceLight() : CALTheme.surfaceRaised();
+            int handleBorder = active ? CALTheme.primaryColor() : CALTheme.outlineControl();
             int dotCol = active ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED;
             int cx = animLeftW + (width - animLeftW - animRightW) / 2;
 
-            ctx.batcher.box(cx - 15, contentH - 3, cx + 15, contentH + 3, handleBg);
-            ctx.batcher.outline(cx - 15, contentH - 3, cx + 15, contentH + 3, handleBorder, 1);
+            ctx.batcher.box(cx - 16, contentH - 3, cx + 16, contentH + 3, handleBg);
+            ctx.batcher.outline(cx - 16, contentH - 3, cx + 16, contentH + 3, handleBorder, 1);
             ctx.batcher.box(cx - 5, contentH - 1, cx - 3, contentH + 1, dotCol);
             ctx.batcher.box(cx - 1, contentH - 1, cx + 1, contentH + 1, dotCol);
             ctx.batcher.box(cx + 3, contentH - 1, cx + 5, contentH + 1, dotCol);
@@ -85,21 +149,9 @@ public class EditorStatusBar
     {
         if (hovered || dragging)
         {
-            int col = dragging ? CALTheme.ACCENT_PRIMARY : CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.55F);
+            int col = dragging ? CALTheme.primaryColor() : CALTheme.withAlpha(CALTheme.primaryColor(), 0.55F);
 
             ctx.batcher.box(x - 1, topY, x + 1, botY, col);
         }
-
-        boolean active = hovered || dragging;
-        int handleBg = active ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED;
-        int handleBorder = active ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL;
-        int dotCol = active ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED;
-        int cy = topY + (botY - topY) / 2;
-
-        ctx.batcher.box(x - 3, cy - 15, x + 3, cy + 15, handleBg);
-        ctx.batcher.outline(x - 3, cy - 15, x + 3, cy + 15, handleBorder, 1);
-        ctx.batcher.box(x - 1, cy - 5, x + 1, cy - 3, dotCol);
-        ctx.batcher.box(x - 1, cy - 1, x + 1, cy + 1, dotCol);
-        ctx.batcher.box(x - 1, cy + 3, x + 1, cy + 5, dotCol);
     }
 }

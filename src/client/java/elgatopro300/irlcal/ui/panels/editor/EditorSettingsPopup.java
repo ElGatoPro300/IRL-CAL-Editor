@@ -14,6 +14,7 @@ import elgatopro300.irlcal.ui.IKey;
 import elgatopro300.irlcal.ui.elements.CLUITrackpad;
 import elgatopro300.irlcal.ui.input.KeyNameHelper;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
+import elgatopro300.irlcal.ui.theme.CALThemePalette;
 
 /**
  * Modal Settings popup styled after BBS CML 3.0 {@code UISettingsOverlayPanel},
@@ -318,16 +319,16 @@ public class EditorSettingsPopup
 
     private void renderChrome(CLUIContext ctx, int pX, int pY)
     {
-        ctx.batcher.box(pX + 3, pY + 3, pX + MODAL_W + 3, pY + MODAL_H + 3, 0x66000000);
-        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + MODAL_H, CALTheme.SURFACE_BASE);
-        ctx.batcher.outline(pX, pY, pX + MODAL_W, pY + MODAL_H, CALTheme.OUTLINE_RAISED, 1);
+        CALTheme.drawDropShadow(ctx, pX, pY, MODAL_W, MODAL_H, 4);
+        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + MODAL_H, CALTheme.surfaceBase());
+        ctx.batcher.outline(pX, pY, pX + MODAL_W, pY + MODAL_H, CALTheme.outlineRaised(), 1);
 
-        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + HEADER_H, CALTheme.SURFACE_RAISED);
+        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + HEADER_H, CALTheme.surfaceRaised());
         CALTheme.drawDividerH(ctx, pX, pY + HEADER_H - 1, MODAL_W);
 
         if (CalLightsIcons.GEAR != null)
         {
-            ctx.batcher.icon(CalLightsIcons.GEAR, pX + 8, pY + 3, CALTheme.ACCENT_PRIMARY);
+            ctx.batcher.icon(CalLightsIcons.GEAR, pX + 8, pY + 3, CALTheme.primaryColor());
         }
 
         ctx.batcher.text(CALKeys.SETTINGS.get(), pX + 26, pY + 7, CALTheme.TEXT_PRIMARY);
@@ -343,7 +344,7 @@ public class EditorSettingsPopup
             ctx.batcher.text("X", pX + MODAL_W - 16, pY + 7, hoverX ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
         }
 
-        ctx.batcher.box(pX + 1, pY + HEADER_H, pX + SIDE_W, pY + MODAL_H - 1, CALTheme.SURFACE_RECESSED);
+        ctx.batcher.box(pX + 1, pY + HEADER_H, pX + SIDE_W, pY + MODAL_H - 1, CALTheme.surfaceRecessed());
         CALTheme.drawDividerV(ctx, pX + SIDE_W, pY + HEADER_H, MODAL_H - HEADER_H);
         CALTheme.drawDividerH(ctx, pX + SIDE_W + 1, pY + MODAL_H - FOOTER_H, MODAL_W - SIDE_W - 2);
     }
@@ -515,6 +516,44 @@ public class EditorSettingsPopup
             new String[] { CALKeys.YES.get(), CALKeys.NO.get() },
             CalSettings.INSTANCE.simplifyAnimations ? 0 : 1
         );
+
+        int col2X = contentX + 196;
+        int themeY = pY + HEADER_H + 10;
+
+        ctx.batcher.text(CALKeys.THEME_ACCENT.get(), col2X, themeY, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(CALKeys.THEME_ACCENT_SUB.get(), col2X, themeY + 12, CALTheme.TEXT_MUTED);
+
+        int swatchY = themeY + 28;
+
+        for (int i = 0; i < CALThemePalette.PRESET_PRIMARY.length; i++)
+        {
+            int sx = col2X + i * 28;
+            int pCol = CALThemePalette.opaque(CALThemePalette.PRESET_PRIMARY[i]);
+            int sCol = CALThemePalette.opaque(CALThemePalette.PRESET_SECONDARY[i]);
+            boolean activeSwatch = (CalSettings.INSTANCE.primaryColor & 0x00FFFFFF) == CALThemePalette.PRESET_PRIMARY[i];
+            boolean hoverSwatch = ctx.mouseX >= sx && ctx.mouseX < sx + 22 && ctx.mouseY >= swatchY && ctx.mouseY < swatchY + 18;
+
+            ctx.batcher.gradientH(sx, swatchY, sx + 22, swatchY + 18, pCol, sCol);
+            ctx.batcher.outline(sx, swatchY, sx + 22, swatchY + 18, activeSwatch ? CALTheme.TEXT_ACTIVE : (hoverSwatch ? CALTheme.TEXT_PRIMARY : CALTheme.outlineControl()), activeSwatch ? 2 : 1);
+        }
+
+        int coloredY = themeY + 60;
+
+        ctx.batcher.text(CALKeys.THEME_COLORED_UI.get(), col2X, coloredY, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(CALKeys.THEME_COLORED_UI_SUB.get(), col2X, coloredY + 12, CALTheme.TEXT_MUTED);
+        SettingsEngineTabs.drawSegmentedBar(
+            ctx,
+            col2X,
+            coloredY + 28,
+            156,
+            18,
+            new String[] { CALKeys.YES.get(), CALKeys.NO.get() },
+            CalSettings.INSTANCE.coloredUI ? 0 : 1
+        );
+
+        int debugY = coloredY + 60;
+
+        SettingsEngineTabs.drawCheckbox(ctx, col2X, debugY, 180, CALKeys.SHOW_DEBUG_COORDS.get(), CalSettings.INSTANCE.showDebugCoords);
     }
 
     private void renderKeybindsTab(CLUIContext ctx, EditorSessionState session, int contentX, int keyListY)
@@ -725,11 +764,52 @@ public class EditorSettingsPopup
 
         int animBtnY = pY + HEADER_H + 112 + 54 + 28;
 
-        return SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, animBtnY, 156, 18, 2, i ->
+        if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, animBtnY, 156, 18, 2, i ->
         {
             CalSettings.INSTANCE.simplifyAnimations = i == 0;
             CalSettings.INSTANCE.save();
-        });
+        }))
+        {
+            return true;
+        }
+
+        int col2X = contentX + 196;
+        int swatchY = pY + HEADER_H + 10 + 28;
+
+        for (int i = 0; i < CALThemePalette.PRESET_PRIMARY.length; i++)
+        {
+            int sx = col2X + i * 28;
+
+            if (mx >= sx && mx < sx + 22 && my >= swatchY && my < swatchY + 18)
+            {
+                CalSettings.INSTANCE.primaryColor = CALThemePalette.PRESET_PRIMARY[i];
+                CalSettings.INSTANCE.secondaryColor = CALThemePalette.PRESET_SECONDARY[i];
+                CalSettings.INSTANCE.save();
+                return true;
+            }
+        }
+
+        int coloredBtnY = pY + HEADER_H + 10 + 60 + 28;
+
+        if (SettingsEngineTabs.handleSegmentedClick(mx, my, col2X, coloredBtnY, 156, 18, 2, i ->
+        {
+            CalSettings.INSTANCE.coloredUI = i == 0;
+            CalSettings.INSTANCE.save();
+        }))
+        {
+            return true;
+        }
+
+        int debugY = pY + HEADER_H + 10 + 60 + 60;
+
+        if (mx >= col2X && mx < col2X + 180 && my >= debugY && my < debugY + 16)
+        {
+            CalSettings.INSTANCE.showDebugCoords = !CalSettings.INSTANCE.showDebugCoords;
+            CalSettings.INSTANCE.save();
+            return true;
+        }
+
+        return false;
     }
 
     private boolean handleKeybindsClick(int mx, int my, EditorSessionState session, int keyListY, int contentX)

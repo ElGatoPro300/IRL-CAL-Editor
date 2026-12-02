@@ -42,8 +42,8 @@ public class CLUIToggle extends CLUIElement
         this.hoverAnim = CALTheme.animateStep(this.hoverAnim, hover ? 1F : 0F, 0.25F);
         this.currentKnobX = CALTheme.animateStep(this.currentKnobX, this.value ? 1F : 0F, 0.25F);
 
-        int bg = hover ? CALTheme.SURFACE_RAISED : CALTheme.SURFACE_DARK;
-        int outline = CALTheme.interpolateColor(CALTheme.OUTLINE_CONTROL, CALTheme.OUTLINE_RAISED, this.hoverAnim);
+        int bg = hover ? CALTheme.surfaceRaised() : CALTheme.surfaceDark();
+        int outline = CALTheme.interpolateColor(CALTheme.outlineControl(), CALTheme.outlineRaised(), this.hoverAnim);
 
         ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, bg);
         ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, outline, 1);

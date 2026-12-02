@@ -69,6 +69,7 @@ public class CALEditorPanel extends CLUIElement
     public CALEditorPanel(EditorSessionState session)
     {
         this.session = session;
+        this.session.loadDockLayout();
         this.outlinerPanel = new LightOutlinerPanel(this::rebuildSettings);
         this.contextMenu = new ViewportContextMenu(this::rebuildSettings);
         this.patcherPanel = new CALShaderPatcherPanel(() -> this.showPatcherPopup = false);
@@ -84,11 +85,6 @@ public class CALEditorPanel extends CLUIElement
 
     public void rebuildSettings()
     {
-        if (this.session.showTimeline && this.session.showRightSidebar)
-        {
-            this.session.showTimeline = false;
-        }
-
         CLUITrackpad.activeEditingTrackpad = null;
 
         LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
@@ -137,9 +133,14 @@ public class CALEditorPanel extends CLUIElement
             this.rebuildSettings();
         }
 
-        if (this.activeSettingsPanel != null && animRightW > 0)
+        int inspectorX = this.session.swappedSides ? this.x : (this.x + this.w - animRightW);
+        int inspectorW = this.session.swappedSides ? animLeftW : animRightW;
+        int outlinerX = this.session.swappedSides ? (this.x + this.w - animRightW) : this.x;
+        int outlinerW = this.session.swappedSides ? animRightW : animLeftW;
+
+        if (this.activeSettingsPanel != null && inspectorW > 0)
         {
-            this.activeSettingsPanel.resize(this.x + this.w - animRightW, this.y + topY + headerOffset, animRightW, botY - topY - headerOffset);
+            this.activeSettingsPanel.resize(inspectorX, this.y + topY + headerOffset, inspectorW, botY - topY - headerOffset);
         }
 
         if (this.timelinePanel != null && animTimelineH > 0)
@@ -149,19 +150,19 @@ public class CALEditorPanel extends CLUIElement
 
         if (animLeftW > 0)
         {
-            ctx.batcher.box(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, CALTheme.SURFACE_BASE);
+            ctx.batcher.box(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, CALTheme.surfaceBase());
             ctx.batcher.outline(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, CALTheme.OUTLINE_SUBTLE, 1);
         }
 
         if (animRightW > 0)
         {
-            ctx.batcher.box(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, CALTheme.SURFACE_BASE);
+            ctx.batcher.box(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, CALTheme.surfaceBase());
             ctx.batcher.outline(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, CALTheme.OUTLINE_SUBTLE, 1);
         }
 
         this.topMenuBar.renderTopAndToolbar(ctx, this.session, this.w, this.h, topY, animLeftW, animRightW, contentH);
-        this.outlinerPanel.render(ctx, selected, animLeftW, topY, botY, headerOffset);
-        this.renderRightInspector(ctx, animRightW, topY, headerOffset);
+        this.outlinerPanel.render(ctx, selected, outlinerX, outlinerW, topY, botY, headerOffset);
+        this.renderRightInspector(ctx, inspectorX, inspectorW, topY, headerOffset);
 
         if (!this.closing)
         {
@@ -202,7 +203,23 @@ public class CALEditorPanel extends CLUIElement
             this.draggingTimelineBorder
         );
 
-        this.topMenuBar.renderDropdowns(ctx, this.session);
+        this.topMenuBar.renderDropdowns(
+            ctx,
+            this.session,
+            () ->
+            {
+                this.settingsPopup.open();
+                this.showSettingsPopup = true;
+            },
+            () ->
+            {
+                this.settingsPopup.openCategory(2);
+                this.showSettingsPopup = true;
+            },
+            this::openPatcherPopup,
+            this::onDockLayoutChanged,
+            this::rebuildSettings
+        );
         this.settingsPopup.render(ctx, this.session, this.w, this.h);
         this.renderPatcherPopup(ctx);
         this.contextMenu.render(ctx, this.w, this.h);
@@ -239,13 +256,17 @@ public class CALEditorPanel extends CLUIElement
         }
 
         int headerOffset = EditorTopMenuBar.TOP_MENU_H + EditorTopMenuBar.TABS_H;
+        int outlinerX = this.session.swappedSides ? (this.w - animRightW) : 0;
+        int outlinerW = this.session.swappedSides ? animRightW : animLeftW;
+        int inspectorX = this.session.swappedSides ? 0 : (this.w - animRightW);
+        int inspectorW = this.session.swappedSides ? animLeftW : animRightW;
 
-        if (this.session.showLeftSidebar && this.outlinerPanel.scroll(mx, my, amount, animLeftW, headerOffset, this.h - EditorStatusBar.HEIGHT))
+        if (outlinerW > 0 && this.outlinerPanel.scroll(mx, my, amount, outlinerX, outlinerW, headerOffset, this.h - EditorStatusBar.HEIGHT))
         {
             return true;
         }
 
-        if (animRightW > 0 && this.activeSettingsPanel != null && mx >= this.w - animRightW && mx < this.w && my >= headerOffset && my < contentH)
+        if (inspectorW > 0 && this.activeSettingsPanel != null && mx >= inspectorX && mx < inspectorX + inspectorW && my >= headerOffset && my < this.h - EditorStatusBar.HEIGHT)
         {
             return this.activeSettingsPanel.scroll(mx, my, amount);
         }
@@ -335,13 +356,11 @@ public class CALEditorPanel extends CLUIElement
             },
             () ->
             {
-                this.showPatcherPopup = true;
-
-                if (this.patcherPanel != null)
-                {
-                    this.patcherPanel.reload();
-                }
+                this.settingsPopup.openCategory(2);
+                this.showSettingsPopup = true;
             },
+            this::openPatcherPopup,
+            this::onDockLayoutChanged,
             this::rebuildSettings
         ))
         {
@@ -353,12 +372,16 @@ public class CALEditorPanel extends CLUIElement
             return true;
         }
 
-        if (this.session.showRightSidebar && this.activeSettingsPanel != null && this.activeSettingsPanel.mouseClicked(mx, my, btn))
+        int outlinerX = this.session.swappedSides ? (this.w - animRightW) : 0;
+        int outlinerW = this.session.swappedSides ? animRightW : leftPanelW;
+        int inspectorW = this.session.swappedSides ? leftPanelW : animRightW;
+
+        if (inspectorW > 0 && this.activeSettingsPanel != null && this.activeSettingsPanel.mouseClicked(mx, my, btn))
         {
             return true;
         }
 
-        if (this.session.showLeftSidebar && this.outlinerPanel.mouseClicked(mx, my, leftPanelW, headerOffset, this.h - EditorStatusBar.HEIGHT))
+        if (outlinerW > 0 && this.outlinerPanel.mouseClicked(mx, my, outlinerX, outlinerW, headerOffset, this.h - EditorStatusBar.HEIGHT))
         {
             this.searchFocused = this.outlinerPanel.isSearchFocused();
             return true;
@@ -366,7 +389,7 @@ public class CALEditorPanel extends CLUIElement
 
         this.searchFocused = this.outlinerPanel.isSearchFocused();
 
-        if (this.topMenuBar.handleToolbarClick(mx, my, leftPanelW, this.w - animRightW, this.session, this::rebuildSettings))
+        if (this.topMenuBar.handleToolbarClick(mx, my, leftPanelW, this.w - animRightW, this.session, this::onDockLayoutChanged))
         {
             return true;
         }
@@ -391,6 +414,7 @@ public class CALEditorPanel extends CLUIElement
             this.draggingLeftBorder = false;
             this.draggingRightBorder = false;
             this.draggingTimelineBorder = false;
+            this.session.saveDockLayout();
             return true;
         }
 
@@ -649,7 +673,23 @@ public class CALEditorPanel extends CLUIElement
         return Math.abs(diff) > 0.1F ? current + diff * 0.2F : target;
     }
 
-    private void renderRightInspector(CLUIContext ctx, int animRightW, int topY, int headerOffset)
+    private void openPatcherPopup()
+    {
+        this.showPatcherPopup = true;
+
+        if (this.patcherPanel != null)
+        {
+            this.patcherPanel.reload();
+        }
+    }
+
+    private void onDockLayoutChanged()
+    {
+        this.session.saveDockLayout();
+        this.rebuildSettings();
+    }
+
+    private void renderRightInspector(CLUIContext ctx, int panelX, int animRightW, int topY, int headerOffset)
     {
         if (animRightW <= 0)
         {
@@ -662,7 +702,6 @@ public class CALEditorPanel extends CLUIElement
         }
         else
         {
-            int panelX = this.w - animRightW;
             int panelTop = topY + headerOffset;
             int panelH = (int) this.currentStatusBarY - panelTop;
             int cx = panelX + animRightW / 2;

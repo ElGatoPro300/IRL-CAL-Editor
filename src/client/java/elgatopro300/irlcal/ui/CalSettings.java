@@ -38,6 +38,11 @@ public class CalSettings {
     public float gizmoGuideThickness = 2.0F;
     public float gizmoGuideOpacity = 0.35F;
     public boolean simplifyAnimations = false; // true = simple/no animation, false = premium visual slide transitions
+    public int primaryColor = 0x0088FF;
+    public int secondaryColor = 0x00C8FF;
+    public boolean coloredUI = true;
+    public boolean showDebugCoords = false;
+    public String dockLayoutJson = "";
     
     // Premium BBS-style Timeline preferences
     public String durationMode = "ticks"; // "ticks" or "seconds"
@@ -191,6 +196,21 @@ public class CalSettings {
                 if (json.has("simplifyAnimations")) {
                     this.simplifyAnimations = json.get("simplifyAnimations").getAsBoolean();
                 }
+                if (json.has("primaryColor")) {
+                    this.primaryColor = json.get("primaryColor").getAsInt() & 0x00FFFFFF;
+                }
+                if (json.has("secondaryColor")) {
+                    this.secondaryColor = json.get("secondaryColor").getAsInt() & 0x00FFFFFF;
+                }
+                if (json.has("coloredUI")) {
+                    this.coloredUI = json.get("coloredUI").getAsBoolean();
+                }
+                if (json.has("showDebugCoords")) {
+                    this.showDebugCoords = json.get("showDebugCoords").getAsBoolean();
+                }
+                if (json.has("dockLayoutJson")) {
+                    this.dockLayoutJson = json.get("dockLayoutJson").getAsString();
+                }
                 if (json.has("keyPlayPause")) this.keyPlayPause = json.get("keyPlayPause").getAsInt();
                 if (json.has("keyAddKeyframe")) this.keyAddKeyframe = json.get("keyAddKeyframe").getAsInt();
                 if (json.has("keyDeleteKeyframe")) this.keyDeleteKeyframe = json.get("keyDeleteKeyframe").getAsInt();
@@ -246,6 +266,11 @@ public class CalSettings {
             json.addProperty("gizmoGuideOpacity", this.gizmoGuideOpacity);
             json.addProperty("durationMode", this.durationMode);
             json.addProperty("simplifyAnimations", this.simplifyAnimations);
+            json.addProperty("primaryColor", this.primaryColor & 0x00FFFFFF);
+            json.addProperty("secondaryColor", this.secondaryColor & 0x00FFFFFF);
+            json.addProperty("coloredUI", this.coloredUI);
+            json.addProperty("showDebugCoords", this.showDebugCoords);
+            json.addProperty("dockLayoutJson", this.dockLayoutJson == null ? "" : this.dockLayoutJson);
             
             json.addProperty("keyPlayPause", this.keyPlayPause);
             json.addProperty("keyAddKeyframe", this.keyAddKeyframe);

@@ -179,17 +179,26 @@ public class LightInspectorPanel extends CLUIElement
         this.blocksOnlySwitch.setValue(this.light.blocksOnly);
         this.animationSwitch.setValue(this.light.animation != null && this.light.animation.enabled);
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, CALTheme.SURFACE_BASE);
+        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, CALTheme.surfaceBase());
         ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, CALTheme.OUTLINE_SUBTLE, 1);
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + 22, CALTheme.SURFACE_DARK);
+        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + 22, CALTheme.surfaceDark());
+        ctx.batcher.gradientH(
+            this.x,
+            this.y,
+            this.x + this.w,
+            this.y + 22,
+            CALTheme.withAlpha(CALTheme.primaryColor(), 0.14F),
+            CALTheme.withAlpha(CALTheme.secondaryColor(), 0.03F)
+        );
         CALTheme.drawDividerH(ctx, this.x, this.y + 22, this.w);
 
         int lightCol = 0xFF000000 | ((int) (this.light.r * 255) << 16) | ((int) (this.light.g * 255) << 8) | (int) (this.light.b * 255);
         String title = this.light.isSpot ? CALKeys.PANEL_SPOT_TITLE.get() : CALKeys.PANEL_POINT_TITLE.get();
 
-        ctx.batcher.icon(this.light.isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT, this.x + 8, this.y + 3, lightCol);
-        ctx.batcher.text(title, this.x + 26, this.y + 7, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.box(this.x + 6, this.y + 6, this.x + 10, this.y + 16, lightCol);
+        ctx.batcher.icon(this.light.isSpot ? CalLightsIcons.FRUSTUM : CalLightsIcons.LIGHT, this.x + 13, this.y + 3, lightCol);
+        ctx.batcher.text(title, this.x + 32, this.y + 7, CALTheme.TEXT_ACTIVE);
         ctx.batcher.clip(this.x + 2, this.y + 25, this.w - 4, this.h - 27);
 
         int currentY = this.y + 25 + this.scrollY;

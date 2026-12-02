@@ -141,14 +141,14 @@ public class CLUITrackpad extends CLUIElement {
                 rightHoverAnim += (targetRight - rightHoverAnim) * 0.2f;
             }
 
-            int targetBg = (activeEditingTrackpad == this) ? CALTheme.SURFACE_RECESSED : (dragging ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED);
-            int bg = CALTheme.interpolateColor(CALTheme.SURFACE_DARK, targetBg, hoverAnim);
+            int targetBg = (activeEditingTrackpad == this) ? CALTheme.surfaceRecessed() : (dragging ? CALTheme.surfaceLight() : CALTheme.surfaceRaised());
+            int bg = CALTheme.interpolateColor(CALTheme.surfaceDark(), targetBg, hoverAnim);
 
-            int targetBorder = (activeEditingTrackpad == this) ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_RAISED;
-            int border = CALTheme.interpolateColor(CALTheme.OUTLINE_CONTROL, targetBorder, hoverAnim);
+            int targetBorder = (activeEditingTrackpad == this) ? CALTheme.primaryColor() : CALTheme.outlineRaised();
+            int border = CALTheme.interpolateColor(CALTheme.outlineControl(), targetBorder, hoverAnim);
 
-            // Draw integrated trackpad background
-            ctx.batcher.box(x, y, x + w, y + h, CALTheme.SURFACE_DARK);
+            /* Draw integrated trackpad background */
+            ctx.batcher.box(x, y, x + w, y + h, CALTheme.surfaceDark());
 
             // Highlight the value box area with interpolated bg
             ctx.batcher.box(mainX, y, mainX + mainW, y + h, bg);
@@ -187,16 +187,16 @@ public class CLUITrackpad extends CLUIElement {
                 ctx.batcher.box(cursorX, cursorY, cursorX + 1, cursorY + 10, 0xFFFFFFFF);
             }
 
-            // Draw subtle CML background for chevron buttons
-            int leftBtnBg = CALTheme.interpolateColor(CALTheme.SURFACE_RAISED, CALTheme.SURFACE_LIGHT, leftHoverAnim);
-            int rightBtnBg = CALTheme.interpolateColor(CALTheme.SURFACE_RAISED, CALTheme.SURFACE_LIGHT, rightHoverAnim);
+            /* Draw subtle CML background for chevron buttons */
+            int leftBtnBg = CALTheme.interpolateColor(CALTheme.surfaceRaised(), CALTheme.surfaceLight(), leftHoverAnim);
+            int rightBtnBg = CALTheme.interpolateColor(CALTheme.surfaceRaised(), CALTheme.surfaceLight(), rightHoverAnim);
 
             ctx.batcher.box(leftBtnX + 1, btnY + 1, leftBtnX + 11, btnY + btnH - 1, leftBtnBg);
             ctx.batcher.box(rightBtnX + 1, btnY + 1, rightBtnX + 11, btnY + btnH - 1, rightBtnBg);
 
-            // Draw vertical dividers separating the buttons from the main area
-            ctx.batcher.box(leftBtnX + 11, btnY + 1, leftBtnX + 12, btnY + btnH - 1, CALTheme.OUTLINE_CONTROL);
-            ctx.batcher.box(rightBtnX, btnY + 1, rightBtnX + 1, btnY + btnH - 1, CALTheme.OUTLINE_CONTROL);
+            /* Draw vertical dividers separating the buttons from the main area */
+            ctx.batcher.box(leftBtnX + 11, btnY + 1, leftBtnX + 12, btnY + btnH - 1, CALTheme.outlineControl());
+            ctx.batcher.box(rightBtnX, btnY + 1, rightBtnX + 1, btnY + btnH - 1, CALTheme.outlineControl());
 
             // Draw beautiful BBS chevrons on the sides
             int mColor = CALTheme.interpolateColor(0x80FFFFFF, 0xFFFFFFFF, leftHoverAnim);
@@ -231,14 +231,14 @@ public class CLUITrackpad extends CLUIElement {
                 rightHoverAnim += (targetRight - rightHoverAnim) * 0.2f;
             }
 
-            int targetBg = (activeEditingTrackpad == this) ? CALTheme.SURFACE_RECESSED : (dragging ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED);
-            int bg = CALTheme.interpolateColor(CALTheme.SURFACE_DARK, targetBg, hoverAnim);
+            int targetBg = (activeEditingTrackpad == this) ? CALTheme.surfaceRecessed() : (dragging ? CALTheme.surfaceLight() : CALTheme.surfaceRaised());
+            int bg = CALTheme.interpolateColor(CALTheme.surfaceDark(), targetBg, hoverAnim);
 
-            int targetBorder = (activeEditingTrackpad == this) ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_RAISED;
-            int border = CALTheme.interpolateColor(CALTheme.OUTLINE_CONTROL, targetBorder, hoverAnim);
+            int targetBorder = (activeEditingTrackpad == this) ? CALTheme.primaryColor() : CALTheme.outlineRaised();
+            int border = CALTheme.interpolateColor(CALTheme.outlineControl(), targetBorder, hoverAnim);
 
-            // Draw integrated trackpad background
-            ctx.batcher.box(x, y, x + w, y + h, CALTheme.SURFACE_DARK);
+            /* Draw integrated trackpad background */
+            ctx.batcher.box(x, y, x + w, y + h, CALTheme.surfaceDark());
 
             // Highlight the value box area with interpolated bg
             ctx.batcher.box(mainX, y, mainX + mainW, y + h, bg);

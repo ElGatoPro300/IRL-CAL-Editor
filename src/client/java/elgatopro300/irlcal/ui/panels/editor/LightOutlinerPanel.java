@@ -22,15 +22,27 @@ import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Left outliner sidebar managing light search filtering, quick creation, visibility, and deletion.
+ * BBS CML 3.0-styled outliner sidebar managing light search, type filtering (All/Point/Spot),
+ * quick creation with crisp atlas icons, color badges, visibility, and deletion.
+ * Supports docking on either the left or right sidebar slot via {@code panelX}.
  */
 public class LightOutlinerPanel
 {
+    private static final int FILTER_ALL = 0;
+    private static final int FILTER_POINT = 1;
+    private static final int FILTER_SPOT = 2;
+
+    private static final int SEARCH_H = 18;
+    private static final int ADD_BTN_H = 18;
+    private static final int FILTER_H = 16;
+    private static final int ITEM_H = 22;
+
     private final List<LightInstance> cachedLights = new ArrayList<>();
     private final Runnable onSelectionChanged;
 
     private String searchQuery = "";
     private boolean searchFocused;
+    private int filterMode = FILTER_ALL;
     private int scrollY;
 
     public LightOutlinerPanel(Runnable onSelectionChanged)
@@ -43,7 +55,7 @@ public class LightOutlinerPanel
         return this.searchFocused;
     }
 
-    public void render(CLUIContext ctx, LightInstance selected, int panelW, int topY, int botY, int headerOffset)
+    public void render(CLUIContext ctx, LightInstance selected, int panelX, int panelW, int topY, int botY, int headerOffset)
     {
         if (panelW <= 0)
         {
@@ -52,17 +64,20 @@ public class LightOutlinerPanel
 
         int searchY = topY + headerOffset + 6;
 
-        this.renderSearchBox(ctx, panelW, searchY);
+        this.renderSearchBox(ctx, panelX, panelW, searchY);
 
-        int addY = searchY + 22;
+        int addY = searchY + SEARCH_H + 5;
 
-        this.renderQuickAddButtons(ctx, panelW, addY);
+        this.renderQuickAddButtons(ctx, panelX, panelW, addY);
+
+        int filterY = addY + ADD_BTN_H + 5;
+
+        this.renderFilterTabs(ctx, panelX, panelW, filterY);
         this.rebuildFilteredList();
 
-        int listStartY = addY + 22;
-        int itemH = 20;
-        int visibleHeight = botY - listStartY - 10;
-        int totalListHeight = this.cachedLights.size() * (itemH + 2);
+        int listStartY = filterY + FILTER_H + 6;
+        int visibleHeight = Math.max(0, botY - listStartY - 8);
+        int totalListHeight = this.cachedLights.size() * (ITEM_H + 2);
         int maxScroll = Math.min(0, visibleHeight - totalListHeight);
 
         if (this.scrollY < maxScroll)
@@ -70,44 +85,43 @@ public class LightOutlinerPanel
             this.scrollY = maxScroll;
         }
 
-        ctx.batcher.clip(2, listStartY, panelW - 4, visibleHeight);
+        ctx.batcher.clip(panelX + 2, listStartY, Math.max(0, panelW - 4), visibleHeight);
 
         for (int i = 0; i < this.cachedLights.size(); i++)
         {
-            this.renderLightRow(ctx, this.cachedLights.get(i), selected, panelW, listStartY, visibleHeight, itemH, i);
+            this.renderLightRow(ctx, this.cachedLights.get(i), selected, panelX, panelW, listStartY, visibleHeight, i);
         }
 
         ctx.batcher.unclip();
-        this.renderScrollbar(ctx, panelW, listStartY, visibleHeight, totalListHeight);
+        this.renderScrollbar(ctx, panelX, panelW, listStartY, visibleHeight, totalListHeight);
     }
 
-    public boolean scroll(int mx, int my, double amount, int panelW, int headerOffset, int contentH)
+    public boolean scroll(int mx, int my, double amount, int panelX, int panelW, int headerOffset, int contentH)
     {
-        if (mx < 0 || mx >= panelW || my < headerOffset)
+        if (mx < panelX || mx >= panelX + panelW || my < headerOffset)
         {
             return false;
         }
 
-        int listStartY = headerOffset + 6 + 22 + 22;
-        int visibleHeight = contentH - listStartY - 10;
-        int itemH = 20;
+        int listStartY = headerOffset + 6 + SEARCH_H + 5 + ADD_BTN_H + 5 + FILTER_H + 6;
+        int visibleHeight = Math.max(0, contentH - listStartY - 8);
 
         this.rebuildFilteredList();
 
-        int totalListHeight = this.cachedLights.size() * (itemH + 2);
+        int totalListHeight = this.cachedLights.size() * (ITEM_H + 2);
         int maxScroll = Math.min(0, visibleHeight - totalListHeight);
 
         this.scrollY = Math.max(maxScroll, Math.min(0, this.scrollY + (int) (amount * 16D)));
         return true;
     }
 
-    public boolean mouseClicked(int mx, int my, int panelW, int headerOffset, int botY)
+    public boolean mouseClicked(int mx, int my, int panelX, int panelW, int headerOffset, int botY)
     {
         int searchY = headerOffset + 6;
 
-        if (mx >= 8 && mx < panelW - 8 && my >= searchY && my < searchY + 16)
+        if (mx >= panelX + 8 && mx < panelX + panelW - 8 && my >= searchY && my < searchY + SEARCH_H)
         {
-            if (!this.searchQuery.isEmpty() && mx >= panelW - 20 && mx < panelW - 8 && my >= searchY + 2 && my < searchY + 14)
+            if (!this.searchQuery.isEmpty() && mx >= panelX + panelW - 22 && mx < panelX + panelW - 8)
             {
                 this.searchQuery = "";
                 this.scrollY = 0;
@@ -120,50 +134,63 @@ public class LightOutlinerPanel
 
         this.searchFocused = false;
 
-        int addY = searchY + 22;
+        int addY = searchY + SEARCH_H + 5;
         int btnW = (panelW - 22) / 2;
 
-        if (mx >= 8 && mx < 8 + btnW && my >= addY && my < addY + 16)
+        if (my >= addY && my < addY + ADD_BTN_H)
         {
-            this.createQuickLight(false);
-            return true;
-        }
-
-        if (mx >= 8 + btnW + 6 && mx < panelW - 8 && my >= addY && my < addY + 16)
-        {
-            this.createQuickLight(true);
-            return true;
-        }
-
-        int listStartY = addY + 22;
-        int itemH = 20;
-        int visibleHeight = botY - listStartY - 10;
-
-        if (my >= listStartY && my < listStartY + visibleHeight)
-        {
-            for (int i = 0; i < this.cachedLights.size(); i++)
+            if (mx >= panelX + 8 && mx < panelX + 8 + btnW)
             {
-                LightInstance light = this.cachedLights.get(i);
-                int itemY = listStartY + i * (itemH + 2) + this.scrollY;
+                this.createQuickLight(false);
+                return true;
+            }
 
-                if (mx >= panelW - 42 && mx < panelW - 28 && my >= itemY + 3 && my < itemY + 17)
-                {
-                    light.visible = !light.visible;
-                    return true;
-                }
+            if (mx >= panelX + 8 + btnW + 6 && mx < panelX + panelW - 8)
+            {
+                this.createQuickLight(true);
+                return true;
+            }
+        }
 
-                if (mx >= panelW - 24 && mx < panelW - 10 && my >= itemY + 3 && my < itemY + 17)
+        int filterY = addY + ADD_BTN_H + 5;
+
+        if (SettingsEngineTabs.handleSegmentedClick(mx, my, panelX + 8, filterY, panelW - 16, FILTER_H, 3, idx ->
+        {
+            this.filterMode = idx;
+            this.scrollY = 0;
+        }))
+        {
+            return true;
+        }
+
+        int listStartY = filterY + FILTER_H + 6;
+
+        if (mx >= panelX + 6 && mx < panelX + panelW - 6 && my >= listStartY && my < botY - 8)
+        {
+            this.rebuildFilteredList();
+
+            int clickedIdx = (my - listStartY - this.scrollY) / (ITEM_H + 2);
+
+            if (clickedIdx >= 0 && clickedIdx < this.cachedLights.size())
+            {
+                LightInstance light = this.cachedLights.get(clickedIdx);
+
+                if (mx >= panelX + panelW - 24 && mx < panelX + panelW - 8)
                 {
                     this.deleteLight(light);
                     return true;
                 }
 
-                if (mx >= 8 && mx < panelW - 8 && my >= itemY && my < itemY + itemH)
+                if (mx >= panelX + panelW - 42 && mx < panelX + panelW - 26)
                 {
-                    LightGizmo.INSTANCE.setSelectedLight(light);
-                    this.onSelectionChanged.run();
+                    CALUndoManager.pushState();
+                    light.visible = !light.visible;
                     return true;
                 }
+
+                LightGizmo.INSTANCE.setSelectedLight(light);
+                this.onSelectionChanged.run();
+                return true;
             }
         }
 
@@ -177,23 +204,20 @@ public class LightOutlinerPanel
             return false;
         }
 
-        if (keyCode == CalInputKeys.KEY_BACKSPACE)
-        {
-            if (!this.searchQuery.isEmpty())
-            {
-                this.searchQuery = this.searchQuery.substring(0, this.searchQuery.length() - 1);
-            }
-
-            return true;
-        }
-
-        if (keyCode == CalInputKeys.KEY_ENTER || keyCode == CalInputKeys.KEY_ESCAPE)
+        if (keyCode == CalInputKeys.KEY_ESCAPE || keyCode == CalInputKeys.KEY_ENTER)
         {
             this.searchFocused = false;
             return true;
         }
 
-        return false;
+        if (keyCode == CalInputKeys.KEY_BACKSPACE && !this.searchQuery.isEmpty())
+        {
+            this.searchQuery = this.searchQuery.substring(0, this.searchQuery.length() - 1);
+            this.scrollY = 0;
+            return true;
+        }
+
+        return true;
     }
 
     public boolean charTyped(char chr)
@@ -206,153 +230,193 @@ public class LightOutlinerPanel
         if (chr >= 32 && chr < 127)
         {
             this.searchQuery += chr;
+            this.scrollY = 0;
+            return true;
         }
 
-        return true;
+        return false;
     }
 
-    private void renderSearchBox(CLUIContext ctx, int panelW, int searchY)
+    private void renderSearchBox(CLUIContext ctx, int panelX, int panelW, int searchY)
     {
-        int searchBg = CALTheme.SURFACE_RECESSED;
-        int searchOutline = this.searchFocused ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL;
+        int x = panelX + 8;
+        int w = panelW - 16;
+        boolean hover = ctx.mouseX >= x && ctx.mouseX < x + w && ctx.mouseY >= searchY && ctx.mouseY < searchY + SEARCH_H;
 
-        ctx.batcher.box(8, searchY, panelW - 8, searchY + 16, searchBg);
-        ctx.batcher.outline(8, searchY, panelW - 8, searchY + 16, searchOutline, 1);
+        CALTheme.drawInputBox(ctx, x, searchY, w, SEARCH_H, this.searchFocused, hover);
 
         if (CalLightsIcons.SEARCH != null)
         {
             ctx.batcher.icon(
                 CalLightsIcons.SEARCH,
-                10,
-                searchY,
-                this.searchFocused ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED
+                x + 2,
+                searchY + 1,
+                this.searchFocused ? CALTheme.primaryColor() : CALTheme.TEXT_MUTED
             );
         }
 
-        int textX = 27;
+        int textX = x + 20;
+        int maxTextW = Math.max(12, w - 34);
 
         if (this.searchQuery.isEmpty())
         {
-            ctx.batcher.text(CALKeys.SEARCH.get(), textX, searchY + 4, CALTheme.TEXT_MUTED);
+            ctx.batcher.text(CALTheme.trimToWidth(CALKeys.SEARCH.get(), maxTextW), textX, searchY + 5, CALTheme.TEXT_MUTED);
         }
         else
         {
-            ctx.batcher.text(this.searchQuery, textX, searchY + 4, CALTheme.TEXT_ACTIVE);
-            boolean hoverClear = ctx.mouseX >= panelW - 22 && ctx.mouseX < panelW - 8 && ctx.mouseY >= searchY + 2 && ctx.mouseY < searchY + 14;
-            ctx.batcher.text("x", panelW - 18, searchY + 3, hoverClear ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
+            ctx.batcher.text(CALTheme.trimToWidth(this.searchQuery, maxTextW), textX, searchY + 5, CALTheme.TEXT_ACTIVE);
+
+            boolean hoverClear = ctx.mouseX >= x + w - 16 && ctx.mouseX < x + w && ctx.mouseY >= searchY && ctx.mouseY < searchY + SEARCH_H;
+
+            if (CalLightsIcons.CLOSE != null)
+            {
+                ctx.batcher.icon(CalLightsIcons.CLOSE, x + w - 16, searchY + 1, hoverClear ? CALTheme.ACCENT_RED : CALTheme.TEXT_MUTED);
+            }
         }
     }
 
-    private void renderQuickAddButtons(CLUIContext ctx, int panelW, int addY)
+    private void renderQuickAddButtons(CLUIContext ctx, int panelX, int panelW, int addY)
     {
         int btnW = (panelW - 22) / 2;
 
         this.renderQuickAddButton(
             ctx,
-            8,
+            panelX + 8,
             addY,
             btnW,
-            CalLightsIcons.POINT_LIGHT,
+            CalLightsIcons.LIGHT,
             CALKeys.ADD_POINT_SHORT.get()
         );
         this.renderQuickAddButton(
             ctx,
-            8 + btnW + 6,
+            panelX + 8 + btnW + 6,
             addY,
-            panelW - 8 - (8 + btnW + 6),
-            CalLightsIcons.SPOT_LIGHT,
+            panelW - 16 - btnW - 6,
+            CalLightsIcons.FRUSTUM,
             CALKeys.ADD_SPOT_SHORT.get()
         );
     }
 
     private void renderQuickAddButton(CLUIContext ctx, int bx, int by, int bw, CLIcon icon, String label)
     {
-        boolean hover = ctx.mouseX >= bx && ctx.mouseX < bx + bw && ctx.mouseY >= by && ctx.mouseY < by + 16;
+        boolean hover = ctx.mouseX >= bx && ctx.mouseX < bx + bw && ctx.mouseY >= by && ctx.mouseY < by + ADD_BTN_H;
 
-        CALTheme.drawSurfaceButton(ctx, bx, by, bw, 16, CALTheme.ACCENT_PRIMARY, false, hover);
+        CALTheme.drawSurfaceButton(ctx, bx, by, bw, ADD_BTN_H, CALTheme.ACCENT_PRIMARY, false, hover);
 
-        int iconW = icon != null ? 14 : 0;
+        int iconW = icon != null ? 16 : 0;
         int labelW = CalPlatform.textWidth(label);
-        int contentW = iconW + labelW;
-        int startX = bx + Math.max(4, (bw - contentW) / 2);
+        int gap = icon != null ? 2 : 0;
+        int contentW = iconW + gap + labelW;
 
-        if (icon != null && bw >= labelW + 20)
+        if (icon != null && bw >= contentW + 6)
         {
-            ctx.batcher.icon(icon, startX - 2, by, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
-            ctx.batcher.text(label, startX + iconW, by + 4, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+            int startX = bx + (bw - contentW) / 2;
+
+            ctx.batcher.icon(icon, startX, by + 1, hover ? CALTheme.TEXT_ACTIVE : CALTheme.primaryColor());
+            ctx.batcher.text(label, startX + iconW + gap, by + 5, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
         }
         else
         {
-            ctx.batcher.text(label, bx + Math.max(2, (bw - labelW) / 2), by + 4, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+            String clipped = CALTheme.trimToWidth(label, Math.max(8, bw - 6));
+
+            ctx.batcher.text(clipped, bx + (bw - CalPlatform.textWidth(clipped)) / 2, by + 5, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
         }
+    }
+
+    private void renderFilterTabs(CLUIContext ctx, int panelX, int panelW, int filterY)
+    {
+        String[] labels = {
+            CALKeys.FILTER_ALL.get(),
+            CALKeys.FILTER_POINT.get(),
+            CALKeys.FILTER_SPOT.get()
+        };
+
+        SettingsEngineTabs.drawSegmentedBar(ctx, panelX + 8, filterY, panelW - 16, FILTER_H, labels, this.filterMode);
     }
 
     private void renderLightRow(
         CLUIContext ctx,
         LightInstance light,
         LightInstance selected,
+        int panelX,
         int panelW,
         int listStartY,
         int visibleHeight,
-        int itemH,
         int idx
     )
     {
-        int itemY = listStartY + idx * (itemH + 2) + this.scrollY;
+        int rowX = panelX + 8;
+        int rowW = panelW - 16;
+        int itemY = listStartY + idx * (ITEM_H + 2) + this.scrollY;
         boolean isCurrent = light == selected;
         boolean insideList = ctx.mouseY >= listStartY && ctx.mouseY < listStartY + visibleHeight;
-        boolean hoverItem = insideList && ctx.mouseX >= 8 && ctx.mouseX < panelW - 8 && ctx.mouseY >= itemY && ctx.mouseY < itemY + itemH;
-        int bg = isCurrent ? CALTheme.SURFACE_LIGHT : (hoverItem ? CALTheme.SURFACE_RAISED : CALTheme.SURFACE_DARK);
+        boolean hoverItem = insideList && ctx.mouseX >= rowX && ctx.mouseX < rowX + rowW && ctx.mouseY >= itemY && ctx.mouseY < itemY + ITEM_H;
+        int bg = isCurrent ? CALTheme.surfaceLight() : (hoverItem ? CALTheme.surfaceRaised() : CALTheme.surfaceDark());
 
-        ctx.batcher.box(8, itemY, panelW - 8, itemY + itemH, bg);
+        ctx.batcher.box(rowX, itemY, rowX + rowW, itemY + ITEM_H, bg);
 
         if (isCurrent)
         {
             ctx.batcher.gradientH(
-                8,
+                rowX,
                 itemY,
-                panelW - 8,
-                itemY + itemH,
-                CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.22F),
-                CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.04F)
+                rowX + rowW,
+                itemY + ITEM_H,
+                CALTheme.withAlpha(CALTheme.primaryColor(), 0.24F),
+                CALTheme.withAlpha(CALTheme.secondaryColor(), 0.06F)
             );
-            ctx.batcher.outline(8, itemY, panelW - 8, itemY + itemH, CALTheme.OUTLINE_RAISED, 1);
-            ctx.batcher.box(8, itemY + 1, 10, itemY + itemH - 1, CALTheme.ACCENT_PRIMARY);
+            ctx.batcher.outline(rowX, itemY, rowX + rowW, itemY + ITEM_H, CALTheme.interpolateColor(CALTheme.outlineRaised(), CALTheme.primaryColor(), 0.55F), 1);
+            ctx.batcher.box(rowX, itemY + 1, rowX + 2, itemY + ITEM_H - 1, CALTheme.primaryColor());
         }
         else
         {
-            ctx.batcher.outline(8, itemY, panelW - 8, itemY + itemH, hoverItem ? CALTheme.OUTLINE_RAISED : CALTheme.OUTLINE_CONTROL, 1);
+            ctx.batcher.outline(rowX, itemY, rowX + rowW, itemY + ITEM_H, hoverItem ? CALTheme.outlineRaised() : CALTheme.outlineControl(), 1);
         }
 
-        int lightCol = 0xFF000000 | ((int) (light.r * 255) << 16) | ((int) (light.g * 255) << 8) | (int) (light.b * 255);
+        int lightCol = 0xFF000000 | ((int) (light.r * 255F) << 16) | ((int) (light.g * 255F) << 8) | (int) (light.b * 255F);
+        CLIcon typeIcon = light.isSpot ? CalLightsIcons.FRUSTUM : CalLightsIcons.LIGHT;
 
-        ctx.batcher.icon(light.isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT, 13, itemY + 2, lightCol);
+        /* Crisp color indicator dot + vector BBS atlas icon (world billboards keep their own sprites) */
+        ctx.batcher.box(rowX + 5, itemY + 7, rowX + 9, itemY + 15, lightCol);
+        ctx.batcher.outline(rowX + 4, itemY + 6, rowX + 10, itemY + 16, CALTheme.outlineControl(), 1);
 
-        String label = (light.name == null || light.name.isEmpty()) ? String.valueOf(light.id) : light.name;
+        if (typeIcon != null)
+        {
+            int iconTint = light.visible ? lightCol : CALTheme.TEXT_MUTED;
 
-        ctx.batcher.text(label, 33, itemY + 6, isCurrent ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+            ctx.batcher.icon(typeIcon, rowX + 12, itemY + 3, iconTint);
+        }
 
-        boolean hoverEye = insideList && ctx.mouseX >= panelW - 42 && ctx.mouseX < panelW - 28 && ctx.mouseY >= itemY + 3 && ctx.mouseY < itemY + 17;
+        String rawLabel = (light.name == null || light.name.isEmpty()) ? ("#" + light.id) : light.name;
+        int maxLabelW = Math.max(20, rowW - 72);
+        String label = CALTheme.trimToWidth(rawLabel, maxLabelW);
+        int textCol = !light.visible ? CALTheme.TEXT_MUTED : (isCurrent ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+
+        ctx.batcher.text(label, rowX + 31, itemY + 7, textCol);
+
+        int eyeX = panelX + panelW - 42;
+        boolean hoverEye = insideList && ctx.mouseX >= eyeX && ctx.mouseX < eyeX + 16 && ctx.mouseY >= itemY + 2 && ctx.mouseY < itemY + ITEM_H - 2;
         int eyeCol = light.visible ? (hoverEye ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY) : CALTheme.TEXT_MUTED;
 
-        ctx.batcher.icon(light.visible ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE, panelW - 42, itemY + 2, eyeCol);
+        ctx.batcher.icon(light.visible ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE, eyeX, itemY + 3, eyeCol);
 
-        boolean hoverTrash = insideList && ctx.mouseX >= panelW - 24 && ctx.mouseX < panelW - 10 && ctx.mouseY >= itemY + 3 && ctx.mouseY < itemY + 17;
+        int trashX = panelX + panelW - 24;
+        boolean hoverTrash = insideList && ctx.mouseX >= trashX && ctx.mouseX < trashX + 16 && ctx.mouseY >= itemY + 2 && ctx.mouseY < itemY + ITEM_H - 2;
         int trashCol = hoverTrash ? CALTheme.ACCENT_RED : CALTheme.TEXT_MUTED;
 
-        ctx.batcher.icon(CalLightsIcons.TRASH, panelW - 24, itemY + 2, trashCol);
+        ctx.batcher.icon(CalLightsIcons.TRASH, trashX, itemY + 3, trashCol);
     }
 
-    private void renderScrollbar(CLUIContext ctx, int panelW, int listStartY, int visibleHeight, int totalListHeight)
+    private void renderScrollbar(CLUIContext ctx, int panelX, int panelW, int listStartY, int visibleHeight, int totalListHeight)
     {
-        if (totalListHeight <= visibleHeight)
+        if (totalListHeight <= visibleHeight || visibleHeight <= 0)
         {
             return;
         }
 
-        int scrollbarX = panelW - 6;
+        int scrollbarX = panelX + panelW - 5;
         float ratio = (float) visibleHeight / totalListHeight;
-        int thumbH = Math.max(15, (int) (visibleHeight * ratio));
+        int thumbH = Math.max(16, (int) (visibleHeight * ratio));
         float scrollPercent = (float) -this.scrollY / (totalListHeight - visibleHeight);
         int thumbY = listStartY + (int) (scrollPercent * (visibleHeight - thumbH));
 
@@ -360,14 +424,22 @@ public class LightOutlinerPanel
 
         boolean hoverThumb = ctx.mouseX >= scrollbarX - 2 && ctx.mouseX < scrollbarX + 5 && ctx.mouseY >= thumbY && ctx.mouseY < thumbY + thumbH;
 
-        ctx.batcher.box(scrollbarX, thumbY, scrollbarX + 3, thumbY + thumbH, hoverThumb ? CALTheme.ACCENT_PRIMARY : 0x66FFFFFF);
+        ctx.batcher.box(scrollbarX, thumbY, scrollbarX + 3, thumbY + thumbH, hoverThumb ? CALTheme.primaryColor() : 0x66FFFFFF);
     }
 
     private void rebuildFilteredList()
     {
         this.cachedLights.clear();
-        this.appendMatching(LightManager.INSTANCE.getPointLights());
-        this.appendMatching(LightManager.INSTANCE.getSpotLights());
+
+        if (this.filterMode == FILTER_ALL || this.filterMode == FILTER_POINT)
+        {
+            this.appendMatching(LightManager.INSTANCE.getPointLights());
+        }
+
+        if (this.filterMode == FILTER_ALL || this.filterMode == FILTER_SPOT)
+        {
+            this.appendMatching(LightManager.INSTANCE.getSpotLights());
+        }
     }
 
     private void appendMatching(Collection<LightInstance> lights)

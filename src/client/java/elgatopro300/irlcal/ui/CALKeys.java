@@ -324,4 +324,22 @@ public class CALKeys {
     public static final IKey PROFILE_COPY_GLOBALS = IKey.lang("cal.panel.profile_copy_globals");
     public static final IKey TIME_LABEL = IKey.lang("cal.ui.time_label");
     public static final IKey DURATION_LABEL = IKey.lang("cal.ui.duration_label");
+    public static final IKey THEME_ACCENT = IKey.lang("cal.ui.theme_accent");
+    public static final IKey THEME_ACCENT_SUB = IKey.lang("cal.ui.theme_accent_sub");
+    public static final IKey THEME_COLORED_UI = IKey.lang("cal.ui.theme_colored_ui");
+    public static final IKey THEME_COLORED_UI_SUB = IKey.lang("cal.ui.theme_colored_ui_sub");
+    public static final IKey SHOW_DEBUG_COORDS = IKey.lang("cal.ui.show_debug_coords");
+    public static final IKey MENU_EDIT = IKey.lang("cal.ui.menu_edit");
+    public static final IKey MENU_TOOLS = IKey.lang("cal.ui.menu_tools");
+    public static final IKey MENU_HELP = IKey.lang("cal.ui.menu_help");
+    public static final IKey FILTER_ALL = IKey.lang("cal.ui.filter_all");
+    public static final IKey FILTER_POINT = IKey.lang("cal.ui.filter_point");
+    public static final IKey FILTER_SPOT = IKey.lang("cal.ui.filter_spot");
+    public static final IKey LAYOUT_DEFAULT = IKey.lang("cal.ui.layout_default");
+    public static final IKey LAYOUT_STUDIO = IKey.lang("cal.ui.layout_studio");
+    public static final IKey LAYOUT_TIMELINE = IKey.lang("cal.ui.layout_timeline");
+    public static final IKey LAYOUT_MINIMAL = IKey.lang("cal.ui.layout_minimal");
+    public static final IKey LAYOUT_RESET = IKey.lang("cal.ui.layout_reset");
+    public static final IKey LAYOUT_SWAP_SIDES = IKey.lang("cal.ui.layout_swap_sides");
+    public static final IKey STATUS_LIGHTS_COUNT = IKey.lang("cal.ui.status_lights_count");
 }
