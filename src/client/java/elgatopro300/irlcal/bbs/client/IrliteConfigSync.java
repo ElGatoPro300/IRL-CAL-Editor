@@ -3,7 +3,7 @@ package elgatopro300.irlcal.bbs.client;
 import elgatopro300.irlcal.bbs.IrliteConfig;
 import elgatopro300.irlcal.bbs.config.ConfigValues;
 import elgatopro300.irlcal.light.LightConfig;
-import elgatopro300.irlcal.ui.CalSettings;
+import elgatopro300.irlcal.ui.EditorSettings;
 
 import mchorse.bbs_mod.BBSMod;
 import mchorse.bbs_mod.settings.values.numeric.ValueBoolean;
@@ -40,7 +40,7 @@ public final class IrliteConfigSync
         {
             Snapshot currentBbs = captureBbs(values);
             applyToCal(currentBbs);
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.save();
         }
         else
         {
@@ -73,7 +73,7 @@ public final class IrliteConfigSync
         if (!nowBbs.equalsValues(LAST_BBS))
         {
             applyToCal(nowBbs);
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.save();
             LAST_BBS.copyFrom(nowBbs);
             LAST_CAL.copyFrom(nowBbs);
         }

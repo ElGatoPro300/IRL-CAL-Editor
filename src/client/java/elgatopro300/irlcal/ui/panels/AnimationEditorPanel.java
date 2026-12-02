@@ -5,19 +5,19 @@ import elgatopro300.irlcal.animation.LightAnimationTrack;
 import elgatopro300.irlcal.animation.LightKeyframe;
 import elgatopro300.irlcal.animation.TimelineClipboard;
 import elgatopro300.irlcal.animation.TimelineTimeFormatter;
-import elgatopro300.irlcal.graphics.CLBatcher;
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
-import elgatopro300.irlcal.manager.CALUndoManager;
+import elgatopro300.irlcal.graphics.Batcher2D;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CLUIElement;
-import elgatopro300.irlcal.ui.CalSettings;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.ui.EditorSettings;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIElement;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineEasingOverlay;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineInspectorColumn;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineTrackCatalog;
@@ -32,7 +32,7 @@ import java.util.Set;
  * Timeline animation editor orchestrator: track list (Col 1), keyframe grid (Col 2),
  * and inspector/easing collaborators (Col 3).
  */
-public class AnimationEditorPanel extends CLUIElement
+public class AnimationEditorPanel extends UIElement
 {
     private static final int COL1_W = 150;
     private static final int COL3_W = 180;
@@ -78,14 +78,14 @@ public class AnimationEditorPanel extends CLUIElement
     }
 
     @Override
-    public void render(CLUIContext ctx)
+    public void render(UIContext ctx)
     {
         LightAnimation anim = this.getOrCreateAnimation();
 
         anim.synchronizeTracks(this.light.isSpot, this.light.getProfile());
 
-        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, CALTheme.surfaceBase());
-        ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, CALTheme.OUTLINE_SUBTLE, 1);
+        ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.surfaceBase());
+        ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
 
         int col2W = this.w - COL1_W - COL3_W;
         int xC2 = this.x + COL1_W;
@@ -113,8 +113,8 @@ public class AnimationEditorPanel extends CLUIElement
             int y1 = Math.min(this.selectStartY, this.selectEndY);
             int y2 = Math.max(this.selectStartY, this.selectEndY);
 
-            ctx.batcher.box(x1, y1, x2, y2, CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.22F));
-            ctx.batcher.outline(x1, y1, x2, y2, CALTheme.ACCENT_PRIMARY, 1);
+            ctx.batcher.box(x1, y1, x2, y2, UITheme.withAlpha(UITheme.ACCENT_PRIMARY, 0.22F));
+            ctx.batcher.outline(x1, y1, x2, y2, UITheme.ACCENT_PRIMARY, 1);
         }
     }
 
@@ -230,7 +230,7 @@ public class AnimationEditorPanel extends CLUIElement
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
-        if (CLUITrackpad.activeEditingTrackpad != null && CLUITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, scanCode, modifiers))
+        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, scanCode, modifiers))
         {
             return true;
         }
@@ -245,7 +245,7 @@ public class AnimationEditorPanel extends CLUIElement
 
         LightAnimation anim = this.getOrCreateAnimation();
 
-        if (keyCode == CalSettings.INSTANCE.keyPlayPause)
+        if (keyCode == EditorSettings.INSTANCE.keyPlayPause)
         {
             anim.isPlaying = !anim.isPlaying;
             this.notifyUpdate();
@@ -275,7 +275,7 @@ public class AnimationEditorPanel extends CLUIElement
 
         if (ctrl && keyCode == CalInputKeys.KEY_V && !TimelineClipboard.isEmpty())
         {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             TimelineClipboard.paste(anim, this.selectedKeyframes);
             this.syncPrimarySelection(anim);
             this.notifyUpdate();
@@ -294,7 +294,7 @@ public class AnimationEditorPanel extends CLUIElement
     @Override
     public boolean charTyped(char chr, int modifiers)
     {
-        if (CLUITrackpad.activeEditingTrackpad != null && CLUITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers))
+        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers))
         {
             return true;
         }
@@ -305,27 +305,27 @@ public class AnimationEditorPanel extends CLUIElement
         return kf != null && tr != null && tr.property.equals("color") && this.inspectorColumn.kfColorPicker.charTyped(chr, modifiers);
     }
 
-    private void renderTrackColumn(CLUIContext ctx, LightAnimation anim)
+    private void renderTrackColumn(UIContext ctx, LightAnimation anim)
     {
-        ctx.batcher.box(this.x, this.y, this.x + COL1_W, this.y + this.h, CALTheme.SURFACE_DARK);
-        ctx.batcher.outline(this.x, this.y, this.x + COL1_W, this.y + this.h, CALTheme.OUTLINE_SUBTLE, 1);
-        ctx.batcher.icon(CalLightsIcons.FILM, this.x + 8, this.y + 3, CALTheme.ACCENT_PRIMARY);
-        ctx.batcher.text(CALKeys.ANIMATIONS.get(), this.x + 26, this.y + 6, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.box(this.x, this.y, this.x + COL1_W, this.y + this.h, UITheme.SURFACE_DARK);
+        ctx.batcher.outline(this.x, this.y, this.x + COL1_W, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
+        ctx.batcher.icon(Icons.FILM, this.x + 8, this.y + 3, UITheme.ACCENT_PRIMARY);
+        ctx.batcher.text(UIKeys.ANIMATIONS.get(), this.x + 26, this.y + 6, UITheme.TEXT_PRIMARY);
 
         boolean hoverPlay = ctx.mouseX >= this.x + 8 && ctx.mouseX < this.x + COL1_W - 8 && ctx.mouseY >= this.y + 18 && ctx.mouseY < this.y + 34;
 
-        CALTheme.drawSurfaceButton(
+        UITheme.drawSurfaceButton(
             ctx,
             this.x + 8,
             this.y + 18,
             COL1_W - 16,
             16,
-            anim.isPlaying ? CALTheme.ACCENT_RED : CALTheme.ACCENT_PRIMARY,
+            anim.isPlaying ? UITheme.ACCENT_RED : UITheme.ACCENT_PRIMARY,
             anim.isPlaying,
             hoverPlay
         );
-        ctx.batcher.icon(anim.isPlaying ? CalLightsIcons.PAUSE : CalLightsIcons.PLAY, this.x + 12, this.y + 18, CALTheme.TEXT_ACTIVE);
-        ctx.batcher.text(anim.isPlaying ? CALKeys.PAUSE.get() : CALKeys.PLAY.get(), this.x + 32, this.y + 22, CALTheme.TEXT_ACTIVE);
+        ctx.batcher.icon(anim.isPlaying ? Icons.PAUSE : Icons.PLAY, this.x + 12, this.y + 18, UITheme.TEXT_ACTIVE);
+        ctx.batcher.text(anim.isPlaying ? UIKeys.PAUSE.get() : UIKeys.PLAY.get(), this.x + 32, this.y + 22, UITheme.TEXT_ACTIVE);
 
         List<LightAnimationTrack> tracks = anim.tracks;
         int listStartY = this.y + 38;
@@ -340,8 +340,8 @@ public class AnimationEditorPanel extends CLUIElement
             boolean hoverRow = ctx.mouseX >= this.x + 6 && ctx.mouseX < this.x + COL1_W - 6
                 && ctx.mouseY >= rowY && ctx.mouseY < rowY + ROW_H - 2
                 && ctx.mouseY >= this.y + 38 && ctx.mouseY < this.y + this.h;
-            int rowBg = isSel ? CALTheme.surfaceLight() : (hoverRow ? CALTheme.surfaceRaised() : CALTheme.surfaceRecessed());
-            CLIcon tIcon = TimelineTrackCatalog.getTrackIcon(tr.property);
+            int rowBg = isSel ? UITheme.surfaceLight() : (hoverRow ? UITheme.surfaceRaised() : UITheme.surfaceRecessed());
+            Icon tIcon = TimelineTrackCatalog.getTrackIcon(tr.property);
             int tColor = TimelineTrackCatalog.getTrackColor(tr.property);
 
             ctx.batcher.box(this.x + 6, rowY, this.x + COL1_W - 6, rowY + ROW_H - 2, rowBg);
@@ -350,10 +350,10 @@ public class AnimationEditorPanel extends CLUIElement
                 rowY,
                 this.x + COL1_W - 6,
                 rowY + ROW_H - 2,
-                CALTheme.withAlpha(tColor, isSel ? 0.24F : 0.10F),
-                CALTheme.withAlpha(tColor, 0.02F)
+                UITheme.withAlpha(tColor, isSel ? 0.24F : 0.10F),
+                UITheme.withAlpha(tColor, 0.02F)
             );
-            ctx.batcher.outline(this.x + 6, rowY, this.x + COL1_W - 6, rowY + ROW_H - 2, isSel ? CALTheme.outlineRaised() : CALTheme.outlineControl(), 1);
+            ctx.batcher.outline(this.x + 6, rowY, this.x + COL1_W - 6, rowY + ROW_H - 2, isSel ? UITheme.outlineRaised() : UITheme.outlineControl(), 1);
 
             if (isSel)
             {
@@ -361,18 +361,18 @@ public class AnimationEditorPanel extends CLUIElement
             }
 
             ctx.batcher.icon(tIcon, this.x + 11, rowY - 1, tColor);
-            ctx.batcher.text(TimelineTrackCatalog.getPropertyLabel(tr.property), this.x + 29, rowY + 3, isSel ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+            ctx.batcher.text(TimelineTrackCatalog.getPropertyLabel(tr.property), this.x + 29, rowY + 3, isSel ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
         }
 
         ctx.batcher.unclip();
     }
 
-    private void renderGridColumn(CLUIContext ctx, LightAnimation anim, int xC2, int col2W)
+    private void renderGridColumn(UIContext ctx, LightAnimation anim, int xC2, int col2W)
     {
-        ctx.batcher.box(xC2, this.y, xC2 + col2W, this.y + this.h, CALTheme.surfaceRecessed());
-        ctx.batcher.outline(xC2, this.y, xC2 + col2W, this.y + this.h, CALTheme.OUTLINE_SUBTLE, 1);
-        ctx.batcher.box(xC2, this.y, xC2 + col2W, this.y + 16, CALTheme.surfaceDarkest());
-        CALTheme.drawDividerH(ctx, xC2, this.y + 16, col2W);
+        ctx.batcher.box(xC2, this.y, xC2 + col2W, this.y + this.h, UITheme.surfaceRecessed());
+        ctx.batcher.outline(xC2, this.y, xC2 + col2W, this.y + this.h, UITheme.OUTLINE_SUBTLE, 1);
+        ctx.batcher.box(xC2, this.y, xC2 + col2W, this.y + 16, UITheme.surfaceDarkest());
+        UITheme.drawDividerH(ctx, xC2, this.y + 16, col2W);
 
         float timelineLen = this.getTimelineLength();
         boolean ticksMode = TimelineInspectorColumn.isTicksMode();
@@ -382,12 +382,12 @@ public class AnimationEditorPanel extends CLUIElement
             float tVal = (timelineLen / 4F) * t;
             int tickX = xC2 + 10 + (int) ((tVal / timelineLen) * (col2W - 20));
 
-            ctx.batcher.box(tickX, this.y + 10, tickX + 1, this.y + 16, CALTheme.outlineRaised());
-            ctx.batcher.text(TimelineTimeFormatter.formatTime(tVal, ticksMode), tickX - 10, this.y + 3, CALTheme.TEXT_SECONDARY);
+            ctx.batcher.box(tickX, this.y + 10, tickX + 1, this.y + 16, UITheme.outlineRaised());
+            ctx.batcher.text(TimelineTimeFormatter.formatTime(tVal, ticksMode), tickX - 10, this.y + 3, UITheme.TEXT_SECONDARY);
 
             if (t > 0 && t < 4)
             {
-                ctx.batcher.box(tickX, this.y + 16, tickX + 1, this.y + this.h, CALTheme.OUTLINE_SUBTLE);
+                ctx.batcher.box(tickX, this.y + 16, tickX + 1, this.y + this.h, UITheme.OUTLINE_SUBTLE);
             }
         }
 
@@ -405,10 +405,10 @@ public class AnimationEditorPanel extends CLUIElement
 
             if (i == this.selectedTrack)
             {
-                ctx.batcher.box(xC2 + 2, rowY, xC2 + col2W - 2, rowY + ROW_H - 2, CALTheme.withAlpha(trackCol, 0.14F));
+                ctx.batcher.box(xC2 + 2, rowY, xC2 + col2W - 2, rowY + ROW_H - 2, UITheme.withAlpha(trackCol, 0.14F));
             }
 
-            ctx.batcher.box(xC2 + 6, yCenter, xC2 + col2W - 6, yCenter + 1, CALTheme.withAlpha(trackCol, 0.45F));
+            ctx.batcher.box(xC2 + 6, yCenter, xC2 + col2W - 6, yCenter + 1, UITheme.withAlpha(trackCol, 0.45F));
 
             for (LightKeyframe kf : tr.keyframes)
             {
@@ -422,7 +422,7 @@ public class AnimationEditorPanel extends CLUIElement
                 boolean hoverKf = ctx.mouseX >= kfX - 4 && ctx.mouseX <= kfX + 4
                     && ctx.mouseY >= yCenter - 4 && ctx.mouseY <= yCenter + 4
                     && ctx.mouseY >= this.y + 16 && ctx.mouseY < this.y + this.h;
-                int kfCol = isKfSel ? CALTheme.TEXT_ACTIVE : (hoverKf ? (ctrlDown ? CALTheme.ACCENT_RED : CALTheme.primaryColor()) : trackCol);
+                int kfCol = isKfSel ? UITheme.TEXT_ACTIVE : (hoverKf ? (ctrlDown ? UITheme.ACCENT_RED : UITheme.primaryColor()) : trackCol);
 
                 drawDiamond(ctx.batcher, kfX, yCenter, kfCol);
             }
@@ -435,15 +435,15 @@ public class AnimationEditorPanel extends CLUIElement
 
         if (playheadX >= xC2 + 10 && playheadX <= xC2 + col2W - 10)
         {
-            ctx.batcher.box(playheadX, this.y + 16, playheadX + 1, this.y + this.h, CALTheme.ACCENT_GREEN);
-            ctx.batcher.box(playheadX - 3, this.y + 11, playheadX + 4, this.y + 16, CALTheme.ACCENT_GREEN);
+            ctx.batcher.box(playheadX, this.y + 16, playheadX + 1, this.y + this.h, UITheme.ACCENT_GREEN);
+            ctx.batcher.box(playheadX - 3, this.y + 11, playheadX + 4, this.y + 16, UITheme.ACCENT_GREEN);
 
             String badge = TimelineTimeFormatter.formatTime(playheadTime, ticksMode) + "/" + TimelineTimeFormatter.formatTime(timelineLen, ticksMode);
             int badgeW = CalPlatform.textWidth(badge) + 8;
             int badgeX = Math.max(xC2 + 2, Math.min(xC2 + col2W - badgeW - 2, playheadX));
             int badgeY = this.y + this.h - 14;
 
-            ctx.batcher.box(badgeX, badgeY, badgeX + badgeW, badgeY + 12, CALTheme.ACCENT_GREEN);
+            ctx.batcher.box(badgeX, badgeY, badgeX + badgeW, badgeY + 12, UITheme.ACCENT_GREEN);
             ctx.batcher.text(badge, badgeX + 4, badgeY + 2, 0xFF0E140E);
         }
 
@@ -451,7 +451,7 @@ public class AnimationEditorPanel extends CLUIElement
     }
 
     private void renderCtrlHoverGhost(
-        CLUIContext ctx,
+        UIContext ctx,
         LightAnimation anim,
         int xC2,
         int col2W,
@@ -618,7 +618,7 @@ public class AnimationEditorPanel extends CLUIElement
 
     private void insertKeyframeAt(int mx, LightAnimationTrack tr, int trackIdx, int xC2, int col2W, float timelineLen)
     {
-        CALUndoManager.pushState();
+        UndoManager.pushState();
         float clickTime = this.snapTick(((float) (mx - (xC2 + 10)) / (col2W - 20)) * timelineLen, timelineLen);
         LightKeyframe newKf = new LightKeyframe(clickTime, 0F);
 
@@ -734,7 +734,7 @@ public class AnimationEditorPanel extends CLUIElement
 
         if (!this.hasPushedUndoForDrag)
         {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             this.hasPushedUndoForDrag = true;
         }
 
@@ -887,7 +887,7 @@ public class AnimationEditorPanel extends CLUIElement
             return;
         }
 
-        CALUndoManager.pushState();
+        UndoManager.pushState();
 
         for (LightAnimationTrack tr : this.getOrCreateAnimation().tracks)
         {
@@ -948,7 +948,7 @@ public class AnimationEditorPanel extends CLUIElement
         }
     }
 
-    private static void drawDiamond(CLBatcher batcher, int cx, int cy, int color)
+    private static void drawDiamond(Batcher2D batcher, int cx, int cy, int color)
     {
         batcher.box(cx - 3, cy, cx + 4, cy + 1, color);
         batcher.box(cx, cy - 3, cx + 1, cy + 4, color);

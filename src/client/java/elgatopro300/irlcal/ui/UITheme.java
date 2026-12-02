@@ -1,15 +1,15 @@
 package elgatopro300.irlcal.ui;
 
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.theme.CALThemePalette;
+import elgatopro300.irlcal.ui.theme.UIThemePalette;
 
 /**
  * Centralized BBS CML 3.0 slate surface palette and shared UI primitive renderers.
- * Supports dynamic primary/secondary accents and colored UI tinting from {@link CalSettings}.
+ * Supports dynamic primary/secondary accents and colored UI tinting from {@link EditorSettings}.
  */
-public final class CALTheme
+public final class UITheme
 {
     public static final int CONTROL_BAR = 0xFF101217;
     public static final int SURFACE_RECESSED = 0xFF12151B;
@@ -38,58 +38,58 @@ public final class CALTheme
     public static final int AXIS_Y = 0xFF43A047;
     public static final int AXIS_Z = 0xFF1E88E5;
 
-    private CALTheme()
+    private UITheme()
     {
     }
 
     public static int primaryColor()
     {
-        return CALThemePalette.opaque(CalSettings.INSTANCE.primaryColor);
+        return UIThemePalette.opaque(EditorSettings.INSTANCE.primaryColor);
     }
 
     public static int secondaryColor()
     {
-        return CALThemePalette.opaque(CalSettings.INSTANCE.secondaryColor);
+        return UIThemePalette.opaque(EditorSettings.INSTANCE.secondaryColor);
     }
 
     public static int surfaceDarkest()
     {
-        return CALThemePalette.surfaceTone(CALThemePalette.NEUTRAL_DARKEST, CalSettings.INSTANCE.primaryColor, CalSettings.INSTANCE.coloredUI, 0.04F);
+        return UIThemePalette.surfaceTone(UIThemePalette.NEUTRAL_DARKEST, EditorSettings.INSTANCE.primaryColor, EditorSettings.INSTANCE.coloredUI, 0.04F);
     }
 
     public static int surfaceRecessed()
     {
-        return CALThemePalette.surfaceTone(CALThemePalette.NEUTRAL_RECESSED, CalSettings.INSTANCE.primaryColor, CalSettings.INSTANCE.coloredUI, 0.05F);
+        return UIThemePalette.surfaceTone(UIThemePalette.NEUTRAL_RECESSED, EditorSettings.INSTANCE.primaryColor, EditorSettings.INSTANCE.coloredUI, 0.05F);
     }
 
     public static int surfaceDark()
     {
-        return CALThemePalette.surfaceTone(CALThemePalette.NEUTRAL_DARK, CalSettings.INSTANCE.primaryColor, CalSettings.INSTANCE.coloredUI, 0.07F);
+        return UIThemePalette.surfaceTone(UIThemePalette.NEUTRAL_DARK, EditorSettings.INSTANCE.primaryColor, EditorSettings.INSTANCE.coloredUI, 0.07F);
     }
 
     public static int surfaceBase()
     {
-        return CALThemePalette.surfaceTone(CALThemePalette.NEUTRAL_BASE, CalSettings.INSTANCE.primaryColor, CalSettings.INSTANCE.coloredUI, 0.08F);
+        return UIThemePalette.surfaceTone(UIThemePalette.NEUTRAL_BASE, EditorSettings.INSTANCE.primaryColor, EditorSettings.INSTANCE.coloredUI, 0.08F);
     }
 
     public static int surfaceRaised()
     {
-        return CALThemePalette.surfaceTone(CALThemePalette.NEUTRAL_RAISED, CalSettings.INSTANCE.primaryColor, CalSettings.INSTANCE.coloredUI, 0.10F);
+        return UIThemePalette.surfaceTone(UIThemePalette.NEUTRAL_RAISED, EditorSettings.INSTANCE.primaryColor, EditorSettings.INSTANCE.coloredUI, 0.10F);
     }
 
     public static int surfaceLight()
     {
-        return CALThemePalette.surfaceTone(CALThemePalette.NEUTRAL_LIGHT, CalSettings.INSTANCE.primaryColor, CalSettings.INSTANCE.coloredUI, 0.12F);
+        return UIThemePalette.surfaceTone(UIThemePalette.NEUTRAL_LIGHT, EditorSettings.INSTANCE.primaryColor, EditorSettings.INSTANCE.coloredUI, 0.12F);
     }
 
     public static int surfaceHover()
     {
-        return CALThemePalette.surfaceTone(CALThemePalette.NEUTRAL_HOVER, CalSettings.INSTANCE.primaryColor, CalSettings.INSTANCE.coloredUI, 0.14F);
+        return UIThemePalette.surfaceTone(UIThemePalette.NEUTRAL_HOVER, EditorSettings.INSTANCE.primaryColor, EditorSettings.INSTANCE.coloredUI, 0.14F);
     }
 
     public static int outlineFor(int surfaceColor)
     {
-        return CALThemePalette.outlineFor(surfaceColor);
+        return UIThemePalette.outlineFor(surfaceColor);
     }
 
     public static int outlineControl()
@@ -104,17 +104,17 @@ public final class CALTheme
 
     public static int interpolateColor(int c1, int c2, float t)
     {
-        return CALThemePalette.interpolateColor(c1, c2, t);
+        return UIThemePalette.interpolateColor(c1, c2, t);
     }
 
     public static int withAlpha(int color, float alpha)
     {
-        return CALThemePalette.withAlpha(color, alpha);
+        return UIThemePalette.withAlpha(color, alpha);
     }
 
     public static float animateStep(float current, float target, float speed)
     {
-        if (current < 0F || CalSettings.INSTANCE.simplifyAnimations)
+        if (current < 0F || EditorSettings.INSTANCE.simplifyAnimations)
         {
             return target;
         }
@@ -122,12 +122,12 @@ public final class CALTheme
         return current + (target - current) * speed;
     }
 
-    public static void drawDividerH(CLUIContext ctx, int x, int y, int w)
+    public static void drawDividerH(UIContext ctx, int x, int y, int w)
     {
         ctx.batcher.box(x, y, x + w, y + 1, OUTLINE_SUBTLE);
     }
 
-    public static void drawDividerV(CLUIContext ctx, int x, int y, int h)
+    public static void drawDividerV(UIContext ctx, int x, int y, int h)
     {
         ctx.batcher.box(x, y, x + 1, y + h, OUTLINE_SUBTLE);
     }
@@ -135,7 +135,7 @@ public final class CALTheme
     /**
      * Soft multi-layered drop shadow for floating popups, dropdowns, and tooltips.
      */
-    public static void drawDropShadow(CLUIContext ctx, int x, int y, int w, int h, int radius)
+    public static void drawDropShadow(UIContext ctx, int x, int y, int w, int h, int radius)
     {
         int layers = Math.max(1, Math.min(4, radius));
 
@@ -152,7 +152,7 @@ public final class CALTheme
      * Recessed input box styled after BBS CML 3.0 {@code UISurfaceControl.renderInput}.
      */
     public static void drawInputBox(
-        CLUIContext ctx,
+        UIContext ctx,
         int x,
         int y,
         int w,
@@ -174,7 +174,7 @@ public final class CALTheme
     /**
      * Elevated context/dropdown menu container with drop shadow and crisp border.
      */
-    public static void drawContextMenuPanel(CLUIContext ctx, int x, int y, int w, int h)
+    public static void drawContextMenuPanel(UIContext ctx, int x, int y, int w, int h)
     {
         drawDropShadow(ctx, x, y, w, h, 3);
         ctx.batcher.box(x, y, x + w, y + h, surfaceDark());
@@ -182,7 +182,7 @@ public final class CALTheme
     }
 
     public static void drawSurfaceButton(
-        CLUIContext ctx,
+        UIContext ctx,
         int x,
         int y,
         int w,
@@ -192,7 +192,7 @@ public final class CALTheme
         boolean hover
     )
     {
-        int leftAccent = accent == 0 || accent == ACCENT_PRIMARY ? primaryColor() : CALThemePalette.opaque(accent);
+        int leftAccent = accent == 0 || accent == ACCENT_PRIMARY ? primaryColor() : UIThemePalette.opaque(accent);
         int rightAccent = accent == 0 || accent == ACCENT_PRIMARY ? secondaryColor() : leftAccent;
         int baseBg = active ? surfaceLight() : (hover ? surfaceLight() : surfaceRaised());
         float leftA = active ? 0.36F : (hover ? 0.26F : 0.11F);
@@ -208,12 +208,12 @@ public final class CALTheme
     }
 
     public static void drawIconButton(
-        CLUIContext ctx,
+        UIContext ctx,
         int x,
         int y,
         int w,
         int h,
-        CLIcon icon,
+        Icon icon,
         int iconColor,
         boolean active,
         boolean hover
@@ -253,12 +253,12 @@ public final class CALTheme
      * BBS CML 3.0 folder-style dock tab header inside a dark tab strip.
      */
     public static void drawTabHeader(
-        CLUIContext ctx,
+        UIContext ctx,
         int x,
         int y,
         int w,
         int h,
-        CLIcon icon,
+        Icon icon,
         String title,
         boolean active
     )
@@ -273,12 +273,12 @@ public final class CALTheme
     }
 
     public static void drawDockTab(
-        CLUIContext ctx,
+        UIContext ctx,
         int x,
         int y,
         int w,
         int h,
-        CLIcon icon,
+        Icon icon,
         String title,
         boolean active,
         boolean hover
@@ -352,7 +352,7 @@ public final class CALTheme
     /**
      * Renders a crisp BBS CML 3.0 keycap badge (e.g. {@code R.Alt}, {@code Ctrl+Z}) using {@code icons_extra.png}.
      */
-    public static int drawKeyCap(CLUIContext ctx, String label, int x, int y)
+    public static int drawKeyCap(UIContext ctx, String label, int x, int y)
     {
         if (label == null || label.isEmpty())
         {
@@ -373,13 +373,13 @@ public final class CALTheme
     }
 
     public static void drawSectionHeader(
-        CLUIContext ctx,
+        UIContext ctx,
         int x,
         int y,
         int w,
         int h,
         boolean expanded,
-        CLIcon icon,
+        Icon icon,
         int iconColor,
         String title,
         int accent,
@@ -387,7 +387,7 @@ public final class CALTheme
     )
     {
         int headerBg = hover ? surfaceRaised() : surfaceDark();
-        int washColor = (accent == 0 || accent == ACCENT_PRIMARY) ? primaryColor() : CALThemePalette.opaque(accent);
+        int washColor = (accent == 0 || accent == ACCENT_PRIMARY) ? primaryColor() : UIThemePalette.opaque(accent);
         float leftA = expanded ? (hover ? 0.22F : 0.14F) : (hover ? 0.15F : 0.06F);
         float rightA = hover ? 0.05F : 0.02F;
 
@@ -395,7 +395,7 @@ public final class CALTheme
         ctx.batcher.gradientH(x, y, x + w, y + h, withAlpha(washColor, leftA), withAlpha(washColor, rightA));
         ctx.batcher.box(x, y, x + 2, y + h, expanded ? withAlpha(washColor, 0.90F) : outlineControl());
 
-        CLIcon chevron = expanded ? CalLightsIcons.VERTICAL_ARROW : CalLightsIcons.HORIZONTAL_ARROW;
+        Icon chevron = expanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW;
 
         if (chevron != null)
         {
@@ -415,7 +415,7 @@ public final class CALTheme
     }
 
     public static void drawToggleControl(
-        CLUIContext ctx,
+        UIContext ctx,
         int trackX,
         int trackY,
         int trackW,
@@ -425,7 +425,7 @@ public final class CALTheme
         int activeAccent
     )
     {
-        int accent = (activeAccent == 0 || activeAccent == ACCENT_PRIMARY) ? primaryColor() : CALThemePalette.opaque(activeAccent);
+        int accent = (activeAccent == 0 || activeAccent == ACCENT_PRIMARY) ? primaryColor() : UIThemePalette.opaque(activeAccent);
         int second = (activeAccent == 0 || activeAccent == ACCENT_PRIMARY) ? secondaryColor() : accent;
         int recessed = surfaceRecessed();
 
@@ -463,7 +463,7 @@ public final class CALTheme
         ctx.batcher.box(knobX, knobY + knobSize - 2, knobX + knobSize, knobY + knobSize, 0xFFD2D2D6);
     }
 
-    public static void drawTooltip(CLUIContext ctx, String text, int screenW, int screenH)
+    public static void drawTooltip(UIContext ctx, String text, int screenW, int screenH)
     {
         if (text == null || text.isEmpty())
         {

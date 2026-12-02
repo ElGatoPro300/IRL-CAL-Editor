@@ -1,14 +1,14 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.light.cookie.CookieArray;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.elements.CLUISwitch;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UISwitch;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,9 +22,9 @@ public class GoboInspectorSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
-    private final CLUITrackpad trackGoboRotation;
-    private final CLUITrackpad trackCookieScale;
-    private final CLUISwitch cookieInvertSwitch;
+    private final UITrackpad trackGoboRotation;
+    private final UITrackpad trackCookieScale;
+    private final UISwitch cookieInvertSwitch;
 
     private boolean expanded;
     private boolean selectorExpanded;
@@ -35,7 +35,7 @@ public class GoboInspectorSection
         this.light = light;
         this.onUpdate = onUpdate;
 
-        this.trackGoboRotation = new CLUITrackpad(CALKeys.PROP_GOBO_ROTATION_LABEL, light.goboRotation, 0F, 360F, val ->
+        this.trackGoboRotation = new UITrackpad(UIKeys.PROP_GOBO_ROTATION_LABEL, light.goboRotation, 0F, 360F, val ->
         {
             this.light.goboRotation = val;
 
@@ -45,7 +45,7 @@ public class GoboInspectorSection
             }
         }).setArrowStep(1F);
 
-        this.trackCookieScale = new CLUITrackpad(CALKeys.PROP_COOKIE_SCALE, light.cookieScale, 0.1F, 4F, val ->
+        this.trackCookieScale = new UITrackpad(UIKeys.PROP_COOKIE_SCALE, light.cookieScale, 0.1F, 4F, val ->
         {
             this.light.cookieScale = val;
 
@@ -55,7 +55,7 @@ public class GoboInspectorSection
             }
         }).setArrowStep(0.05F);
 
-        this.cookieInvertSwitch = new CLUISwitch(CALKeys.PROP_COOKIE_INVERT, light.cookieInvert, val ->
+        this.cookieInvertSwitch = new UISwitch(UIKeys.PROP_COOKIE_INVERT, light.cookieInvert, val ->
         {
             this.light.cookieInvert = val;
 
@@ -76,7 +76,7 @@ public class GoboInspectorSection
         return InspectorUiHelper.HEADER_H + InspectorUiHelper.GAP + Math.max(0F, this.animHeight);
     }
 
-    public int render(CLUIContext ctx, int x, int currentY, int w)
+    public int render(UIContext ctx, int x, int currentY, int w)
     {
         if (!this.light.isSpot)
         {
@@ -97,9 +97,9 @@ public class GoboInspectorSection
             currentY,
             w,
             this.expanded,
-            CalLightsIcons.IMAGE,
+            Icons.IMAGE,
             0xFFFFFFFF,
-            CALKeys.PANEL_GOBO.get(),
+            UIKeys.PANEL_GOBO.get(),
             0xFF004D40,
             0xFF00796B
         );
@@ -210,15 +210,15 @@ public class GoboInspectorSection
         return this.trackGoboRotation.mouseDragged(mx, my, btn, dx, dy) || this.trackCookieScale.mouseDragged(mx, my, btn, dx, dy);
     }
 
-    private void renderBody(CLUIContext ctx, int x, int currentY, int w, int rowStep)
+    private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
     {
         int drawY = currentY;
         boolean hoverSelect = InspectorUiHelper.isRowButtonHit(ctx.mouseX, ctx.mouseY, x, drawY, w);
 
-        ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, hoverSelect ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RAISED);
-        ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, this.selectorExpanded ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL, 1);
-        ctx.batcher.text(CALKeys.PROP_GOBO_NAME.get() + ": " + this.light.goboName, x + 16, drawY + 4, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.icon(this.selectorExpanded ? CalLightsIcons.VERTICAL_ARROW : CalLightsIcons.HORIZONTAL_ARROW, x + w - 26, drawY, CALTheme.TEXT_SECONDARY);
+        ctx.batcher.box(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, hoverSelect ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_RAISED);
+        ctx.batcher.outline(x + 10, drawY, x + w - 10, drawY + InspectorUiHelper.ELEMENT_H, this.selectorExpanded ? UITheme.ACCENT_PRIMARY : UITheme.OUTLINE_CONTROL, 1);
+        ctx.batcher.text(UIKeys.PROP_GOBO_NAME.get() + ": " + this.light.goboName, x + 16, drawY + 4, UITheme.TEXT_PRIMARY);
+        ctx.batcher.icon(this.selectorExpanded ? Icons.VERTICAL_ARROW : Icons.HORIZONTAL_ARROW, x + w - 26, drawY, UITheme.TEXT_SECONDARY);
         drawY += rowStep;
 
         if (this.selectorExpanded)
@@ -228,8 +228,8 @@ public class GoboInspectorSection
                 boolean hoverItem = ctx.mouseX >= x + 12 && ctx.mouseX < x + w - 12 && ctx.mouseY >= drawY && ctx.mouseY < drawY + InspectorUiHelper.ELEMENT_H;
                 boolean isCurrent = name.equals(this.light.goboName);
 
-                CALTheme.drawSurfaceButton(ctx, x + 12, drawY, w - 24, InspectorUiHelper.ELEMENT_H, CALTheme.ACCENT_PRIMARY, isCurrent, hoverItem);
-                ctx.batcher.text(name, x + 18, drawY + 4, (isCurrent || hoverItem) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+                UITheme.drawSurfaceButton(ctx, x + 12, drawY, w - 24, InspectorUiHelper.ELEMENT_H, UITheme.ACCENT_PRIMARY, isCurrent, hoverItem);
+                ctx.batcher.text(name, x + 18, drawY + 4, (isCurrent || hoverItem) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
                 drawY += rowStep;
             }
         }
@@ -248,10 +248,10 @@ public class GoboInspectorSection
         this.cookieInvertSwitch.render(ctx);
         drawY += rowStep;
 
-        InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, CALKeys.PROP_GOBO_REFRESH.get());
+        InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROP_GOBO_REFRESH.get());
         drawY += rowStep;
 
-        InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, CALKeys.PROP_GOBO_FOLDER.get());
+        InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROP_GOBO_FOLDER.get());
     }
 
     private List<String> collectGoboNames()

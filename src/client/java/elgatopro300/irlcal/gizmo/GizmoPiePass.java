@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.gizmo;
 
-import elgatopro300.irlcal.graphics.CalGlDraw;
+import elgatopro300.irlcal.graphics.GlDraw;
 
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -87,7 +87,7 @@ public final class GizmoPiePass
         GL11.glDepthFunc(GL11.GL_ALWAYS);
         GL11.glDisable(GL11.GL_CULL_FACE);
 
-        CalGlDraw.ColorBuffer fan = CalGlDraw.beginColor();
+        GlDraw.ColorBuffer fan = GlDraw.beginColor();
         int segments = Math.max(12, (int) (Math.abs(sweepDeg) / 360F * 64F));
         float step = sweepDeg / segments;
 
@@ -108,7 +108,7 @@ public final class GizmoPiePass
 
         fan.draw(GL11.GL_TRIANGLES, projection, 1F, 1F, 1F, 1F);
 
-        CalGlDraw.ColorBuffer rim = CalGlDraw.beginColor();
+        GlDraw.ColorBuffer rim = GlDraw.beginColor();
 
         rim.vertex(mat, 0F, 0F, 0F, r, g, b, 0.85F);
 

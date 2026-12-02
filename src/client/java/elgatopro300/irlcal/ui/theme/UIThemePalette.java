@@ -4,7 +4,7 @@ package elgatopro300.irlcal.ui.theme;
  * Pure Domain color and surface derivation math modeled after BBS CML 3.0 {@code BBSSettings}.
  * Zero Minecraft, OpenGL, or UI toolkit dependencies.
  */
-public final class CALThemePalette
+public final class UIThemePalette
 {
     public static final int DEFAULT_PRIMARY = 0x0088FF;
     public static final int DEFAULT_SECONDARY = 0x00C8FF;
@@ -36,7 +36,7 @@ public final class CALThemePalette
         0xE056FD
     };
 
-    private CALThemePalette()
+    private UIThemePalette()
     {
     }
 

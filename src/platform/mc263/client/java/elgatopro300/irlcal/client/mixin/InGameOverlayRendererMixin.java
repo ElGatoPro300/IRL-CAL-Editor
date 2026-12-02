@@ -1,7 +1,7 @@
 package elgatopro300.irlcal.client.mixin;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
-import elgatopro300.irlcal.ui.CALEditorScreen;
+import elgatopro300.irlcal.ui.EditorScreen;
 
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -19,7 +19,7 @@ public class InGameOverlayRendererMixin
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     private void cal_cancelInWallOverlay(float partialTick, SubmitNodeCollector collector, PlayerRenderState player, CameraRenderState camera, boolean firstPerson, CallbackInfo ci)
     {
-        if (RenderApi.screen() instanceof CALEditorScreen)
+        if (RenderApi.screen() instanceof EditorScreen)
         {
             ci.cancel();
         }

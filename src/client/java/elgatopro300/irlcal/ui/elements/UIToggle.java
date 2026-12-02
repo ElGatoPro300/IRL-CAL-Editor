@@ -1,15 +1,15 @@
 package elgatopro300.irlcal.ui.elements;
 
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CLUIElement;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIElement;
+import elgatopro300.irlcal.ui.UITheme;
 
 import java.util.function.Consumer;
 
 /**
  * Compact settings toggle row styled after BBS CML 3.0 {@code UIToggle}.
  */
-public class CLUIToggle extends CLUIElement
+public class UIToggle extends UIElement
 {
     private boolean value;
     private final Consumer<Boolean> onChange;
@@ -17,7 +17,7 @@ public class CLUIToggle extends CLUIElement
     private float currentKnobX = -1F;
     private float hoverAnim = 0F;
 
-    public CLUIToggle(String label, boolean initial, Consumer<Boolean> onChange)
+    public UIToggle(String label, boolean initial, Consumer<Boolean> onChange)
     {
         this.label = label;
         this.value = initial;
@@ -35,15 +35,15 @@ public class CLUIToggle extends CLUIElement
     }
 
     @Override
-    public void render(CLUIContext ctx)
+    public void render(UIContext ctx)
     {
         boolean hover = this.isHovered(ctx.mouseX, ctx.mouseY);
 
-        this.hoverAnim = CALTheme.animateStep(this.hoverAnim, hover ? 1F : 0F, 0.25F);
-        this.currentKnobX = CALTheme.animateStep(this.currentKnobX, this.value ? 1F : 0F, 0.25F);
+        this.hoverAnim = UITheme.animateStep(this.hoverAnim, hover ? 1F : 0F, 0.25F);
+        this.currentKnobX = UITheme.animateStep(this.currentKnobX, this.value ? 1F : 0F, 0.25F);
 
-        int bg = hover ? CALTheme.surfaceRaised() : CALTheme.surfaceDark();
-        int outline = CALTheme.interpolateColor(CALTheme.outlineControl(), CALTheme.outlineRaised(), this.hoverAnim);
+        int bg = hover ? UITheme.surfaceRaised() : UITheme.surfaceDark();
+        int outline = UITheme.interpolateColor(UITheme.outlineControl(), UITheme.outlineRaised(), this.hoverAnim);
 
         ctx.batcher.box(this.x, this.y, this.x + this.w, this.y + this.h, bg);
         ctx.batcher.outline(this.x, this.y, this.x + this.w, this.y + this.h, outline, 1);
@@ -53,7 +53,7 @@ public class CLUIToggle extends CLUIElement
         int trackX = this.x + this.w - trackW - 6;
         int trackY = this.y + (this.h - trackH) / 2;
 
-        CALTheme.drawToggleControl(
+        UITheme.drawToggleControl(
             ctx,
             trackX,
             trackY,
@@ -61,9 +61,9 @@ public class CLUIToggle extends CLUIElement
             trackH,
             this.currentKnobX,
             this.hoverAnim,
-            CALTheme.ACCENT_PRIMARY
+            UITheme.ACCENT_PRIMARY
         );
-        ctx.batcher.text(this.label, this.x + 6, this.y + (this.h - 8) / 2, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(this.label, this.x + 6, this.y + (this.h - 8) / 2, hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
     }
 
     @Override

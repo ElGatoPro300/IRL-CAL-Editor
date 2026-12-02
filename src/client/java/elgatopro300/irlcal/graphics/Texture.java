@@ -7,7 +7,7 @@ import java.io.InputStream;
 /**
  * Engine-agnostic texture handle backed by {@link CalPlatform}.
  */
-public class CLTexture
+public class Texture
 {
     public final Object handle;
     public final Object key;
@@ -16,7 +16,7 @@ public class CLTexture
     public final int height;
     public final boolean nearest;
 
-    public CLTexture(InputStream png, boolean nearest)
+    public Texture(InputStream png, boolean nearest)
     {
         if (png == null)
         {
@@ -32,7 +32,7 @@ public class CLTexture
         this.nearest = nearest;
     }
 
-    public CLTexture(InputStream png)
+    public Texture(InputStream png)
     {
         this(png, false);
     }

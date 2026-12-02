@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.gizmo;
 
-import elgatopro300.irlcal.graphics.CalGlDraw;
+import elgatopro300.irlcal.graphics.GlDraw;
 
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -17,7 +17,7 @@ public final class GizmoMeshPrimitives
     private final float[] scratchSinV = new float[25];
 
     public void cone(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4fStack stack,
         float apexX,
         float apexY,
@@ -104,7 +104,7 @@ public final class GizmoMeshPrimitives
     }
 
     public void sphere(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4f mat,
         float radius,
         int rings,
@@ -168,7 +168,7 @@ public final class GizmoMeshPrimitives
     }
 
     public void arc3D(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4fStack stack,
         GizmoAxis axis,
         float radius,
@@ -187,7 +187,7 @@ public final class GizmoMeshPrimitives
      * Generates a 3D tubular torus arc with optional end tapering matching CML 3.0 {@code Draw.arc3D}.
      */
     public void arc3D(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4fStack stack,
         GizmoAxis axis,
         float radius,
@@ -309,7 +309,7 @@ public final class GizmoMeshPrimitives
     }
 
     public void fillBoxTo(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4fStack stack,
         float x1,
         float y1,
@@ -341,7 +341,7 @@ public final class GizmoMeshPrimitives
     }
 
     public void fillBox(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4f mat,
         float x1,
         float y1,
@@ -364,7 +364,7 @@ public final class GizmoMeshPrimitives
     }
 
     public void fillQuad(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4f mat,
         float x1,
         float y1,

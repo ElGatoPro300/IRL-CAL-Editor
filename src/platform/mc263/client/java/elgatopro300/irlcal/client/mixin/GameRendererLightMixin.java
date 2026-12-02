@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.client.mixin;
 
-import elgatopro300.irlcal.light.CalFramePipeline;
+import elgatopro300.irlcal.light.LightFramePipeline;
 
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -21,8 +21,8 @@ public abstract class GameRendererLightMixin
     {
         LevelRenderState levelState = ((GameRenderer) (Object) this).gameRenderState().levelRenderState;
         float partialTicks = levelState != null ? levelState.worldPartialTicks : 0F;
-        CalFramePipeline.begin(partialTicks);
-        CalFramePipeline.upload();
+        LightFramePipeline.begin(partialTicks);
+        LightFramePipeline.upload();
     }
 
     @Inject(method = "renderLevel", at = @At("RETURN"))
@@ -31,7 +31,7 @@ public abstract class GameRendererLightMixin
         CameraRenderState cam = ((GameRenderer) (Object) this).gameRenderState().levelRenderState.cameraRenderState;
         if (cam != null && cam.viewRotationMatrix != null && cam.projectionMatrix != null)
         {
-            CalFramePipeline.captureFallback(new Matrix4f(cam.viewRotationMatrix), new Matrix4f(cam.projectionMatrix));
+            LightFramePipeline.captureFallback(new Matrix4f(cam.viewRotationMatrix), new Matrix4f(cam.projectionMatrix));
         }
     }
 
@@ -46,6 +46,6 @@ public abstract class GameRendererLightMixin
     )
     private void cal$flushLightGuides(CallbackInfo ci)
     {
-        CalFramePipeline.flushGuides();
+        LightFramePipeline.flushGuides();
     }
 }

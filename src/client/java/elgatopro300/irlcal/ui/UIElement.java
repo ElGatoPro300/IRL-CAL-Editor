@@ -1,12 +1,12 @@
 package elgatopro300.irlcal.ui;
 
-public abstract class CLUIElement {
+public abstract class UIElement {
     public int x;
     public int y;
     public int w;
     public int h;
 
-    public abstract void render(CLUIContext ctx);
+    public abstract void render(UIContext ctx);
 
     public boolean mouseClicked(int mx, int my, int btn) {
         return false;

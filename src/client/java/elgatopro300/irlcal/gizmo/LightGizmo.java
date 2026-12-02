@@ -7,7 +7,7 @@ import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.math.GizmoRayMath;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CalSettings;
+import elgatopro300.irlcal.ui.EditorSettings;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -75,7 +75,7 @@ public class LightGizmo
 
     public GizmoMode getMode()
     {
-        this.state.mode = GizmoMode.fromOrdinal(CalSettings.INSTANCE.gizmoMode);
+        this.state.mode = GizmoMode.fromOrdinal(EditorSettings.INSTANCE.gizmoMode);
         return this.state.mode;
     }
 
@@ -84,14 +84,14 @@ public class LightGizmo
         if (mode != null)
         {
             this.state.mode = mode;
-            CalSettings.INSTANCE.gizmoMode = mode.ordinal();
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.gizmoMode = mode.ordinal();
+            EditorSettings.INSTANCE.save();
         }
     }
 
     public GizmoSpace getSpace()
     {
-        this.state.space = GizmoSpace.fromOrdinal(CalSettings.INSTANCE.gizmoSpace);
+        this.state.space = GizmoSpace.fromOrdinal(EditorSettings.INSTANCE.gizmoSpace);
         return this.state.space;
     }
 
@@ -100,8 +100,8 @@ public class LightGizmo
         if (space != null)
         {
             this.state.space = space;
-            CalSettings.INSTANCE.gizmoSpace = space.ordinal();
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.gizmoSpace = space.ordinal();
+            EditorSettings.INSTANCE.save();
         }
     }
 
@@ -566,7 +566,7 @@ public class LightGizmo
         Vec3d camPosMc = RenderApi.cameraPosition(camera);
         Vector3d camPos = new Vector3d(camPosMc.x, camPosMc.y, camPosMc.z);
         Vector3d lightPos = new Vector3d(light.x, light.y, light.z);
-        GizmoSettingsSnapshot settings = CalSettings.INSTANCE.toGizmoSnapshot();
+        GizmoSettingsSnapshot settings = EditorSettings.INSTANCE.toGizmoSnapshot();
         Matrix3f basis = GizmoGeometryMath.basisForLight(light, this.getSpace());
         double scale = this.state.lastDistanceScale > 1.0E-5F ? this.state.lastDistanceScale : 1.4D * Math.max(0.5D, rayStart.distance(lightPos) * 0.12D) * settings.axesScale;
 

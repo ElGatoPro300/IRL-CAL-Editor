@@ -3,15 +3,15 @@ package elgatopro300.irlcal.ui.panels.timeline;
 import elgatopro300.irlcal.animation.LightAnimationTrack;
 import elgatopro300.irlcal.animation.LightKeyframe;
 import elgatopro300.irlcal.animation.TimelineTimeFormatter;
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
-import elgatopro300.irlcal.manager.CALUndoManager;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CalSettings;
-import elgatopro300.irlcal.ui.elements.CLUIColorPicker;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
+import elgatopro300.irlcal.manager.UndoManager;
+import elgatopro300.irlcal.ui.EditorSettings;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UIColorPicker;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 
 import java.util.function.Supplier;
 
@@ -20,12 +20,12 @@ import java.util.function.Supplier;
  */
 public class TimelineInspectorColumn
 {
-    public final CLUITrackpad kfTickPad;
-    public final CLUITrackpad kfValuePad;
-    public final CLUITrackpad kfValueYPad;
-    public final CLUITrackpad kfValueZPad;
-    public final CLUITrackpad trackDurationPad;
-    public CLUIColorPicker kfColorPicker;
+    public final UITrackpad kfTickPad;
+    public final UITrackpad kfValuePad;
+    public final UITrackpad kfValueYPad;
+    public final UITrackpad kfValueZPad;
+    public final UITrackpad trackDurationPad;
+    public UIColorPicker kfColorPicker;
 
     private final Runnable onUpdate;
 
@@ -38,7 +38,7 @@ public class TimelineInspectorColumn
     {
         this.onUpdate = onUpdate;
 
-        this.kfTickPad = new CLUITrackpad(CALKeys.TIME_LABEL, 0F, 0F, 60000F, val ->
+        this.kfTickPad = new UITrackpad(UIKeys.TIME_LABEL, 0F, 0F, 60000F, val ->
         {
             LightKeyframe kf = selectedKfSupplier.get();
 
@@ -50,7 +50,7 @@ public class TimelineInspectorColumn
             }
         });
 
-        this.kfValuePad = new CLUITrackpad("X", 0F, -1000F, 1000F, val ->
+        this.kfValuePad = new UITrackpad("X", 0F, -1000F, 1000F, val ->
         {
             LightKeyframe kf = selectedKfSupplier.get();
 
@@ -61,7 +61,7 @@ public class TimelineInspectorColumn
             }
         });
 
-        this.kfValueYPad = new CLUITrackpad("Y", 0F, -1000F, 1000F, val ->
+        this.kfValueYPad = new UITrackpad("Y", 0F, -1000F, 1000F, val ->
         {
             LightKeyframe kf = selectedKfSupplier.get();
 
@@ -72,7 +72,7 @@ public class TimelineInspectorColumn
             }
         });
 
-        this.kfValueZPad = new CLUITrackpad("Z", 0F, -1000F, 1000F, val ->
+        this.kfValueZPad = new UITrackpad("Z", 0F, -1000F, 1000F, val ->
         {
             LightKeyframe kf = selectedKfSupplier.get();
 
@@ -83,7 +83,7 @@ public class TimelineInspectorColumn
             }
         });
 
-        this.trackDurationPad = new CLUITrackpad(CALKeys.DURATION_LABEL, 2000F, 100F, 60000F, val ->
+        this.trackDurationPad = new UITrackpad(UIKeys.DURATION_LABEL, 2000F, 100F, 60000F, val ->
         {
             LightAnimationTrack tr = selectedTrackSupplier.get();
 
@@ -94,7 +94,7 @@ public class TimelineInspectorColumn
             }
         });
 
-        this.kfColorPicker = new CLUIColorPicker(1F, 1F, 1F, () ->
+        this.kfColorPicker = new UIColorPicker(1F, 1F, 1F, () ->
         {
             LightKeyframe kf = selectedKfSupplier.get();
 
@@ -110,11 +110,11 @@ public class TimelineInspectorColumn
 
     public static boolean isTicksMode()
     {
-        return CalSettings.INSTANCE.durationMode == null || CalSettings.INSTANCE.durationMode.equals("ticks");
+        return EditorSettings.INSTANCE.durationMode == null || EditorSettings.INSTANCE.durationMode.equals("ticks");
     }
 
     public void render(
-        CLUIContext ctx,
+        UIContext ctx,
         LightKeyframe selectedKf,
         LightAnimationTrack selectedTrack,
         int xC3,
@@ -123,10 +123,10 @@ public class TimelineInspectorColumn
         int h
     )
     {
-        ctx.batcher.box(xC3, y, xC3 + c3W, y + h, CALTheme.SURFACE_DARK);
-        ctx.batcher.outline(xC3, y, xC3 + c3W, y + h, CALTheme.OUTLINE_SUBTLE, 1);
-        ctx.batcher.icon(CalLightsIcons.EDITOR, xC3 + 8, y + 3, CALTheme.ACCENT_PRIMARY);
-        ctx.batcher.text(CALKeys.EDITOR.get(), xC3 + 26, y + 6, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.box(xC3, y, xC3 + c3W, y + h, UITheme.SURFACE_DARK);
+        ctx.batcher.outline(xC3, y, xC3 + c3W, y + h, UITheme.OUTLINE_SUBTLE, 1);
+        ctx.batcher.icon(Icons.EDITOR, xC3 + 8, y + 3, UITheme.ACCENT_PRIMARY);
+        ctx.batcher.text(UIKeys.EDITOR.get(), xC3 + 26, y + 6, UITheme.TEXT_PRIMARY);
 
         boolean ticksMode = isTicksMode();
 
@@ -140,9 +140,9 @@ public class TimelineInspectorColumn
         }
         else
         {
-            ctx.batcher.text(CALKeys.SELECT_TRACK_1.get(), xC3 + 14, y + 36, CALTheme.TEXT_MUTED);
-            ctx.batcher.text(CALKeys.SELECT_TRACK_2.get(), xC3 + 14, y + 48, CALTheme.TEXT_MUTED);
-            ctx.batcher.text(CALKeys.SELECT_TRACK_3.get(), xC3 + 14, y + 60, CALTheme.TEXT_MUTED);
+            ctx.batcher.text(UIKeys.SELECT_TRACK_1.get(), xC3 + 14, y + 36, UITheme.TEXT_MUTED);
+            ctx.batcher.text(UIKeys.SELECT_TRACK_2.get(), xC3 + 14, y + 48, UITheme.TEXT_MUTED);
+            ctx.batcher.text(UIKeys.SELECT_TRACK_3.get(), xC3 + 14, y + 60, UITheme.TEXT_MUTED);
         }
     }
 
@@ -193,7 +193,7 @@ public class TimelineInspectorColumn
 
                 if (mx >= xC3 + 8 && mx < xC3 + c3W - 8 && my >= toggleY && my < toggleY + 16)
                 {
-                    CALUndoManager.pushState();
+                    UndoManager.pushState();
                     kf.value = kf.value >= 0.5F ? 0F : 1F;
                     this.notifyUpdate();
                     return true;
@@ -216,7 +216,7 @@ public class TimelineInspectorColumn
 
             if (mx >= xC3 + 8 && mx < xC3 + c3W - 8 && my >= loopY && my < loopY + 16)
             {
-                CALUndoManager.pushState();
+                UndoManager.pushState();
                 tr.looping = !tr.looping;
                 this.notifyUpdate();
                 return true;
@@ -255,7 +255,7 @@ public class TimelineInspectorColumn
     }
 
     private void renderKeyframeEditor(
-        CLUIContext ctx,
+        UIContext ctx,
         LightKeyframe kf,
         LightAnimationTrack tr,
         int xC3,
@@ -303,9 +303,9 @@ public class TimelineInspectorColumn
             boolean isEnabled = kf.value >= 0.5F;
             boolean hoverToggle = ctx.mouseX >= xC3 + 8 && ctx.mouseX < xC3 + c3W - 8 && ctx.mouseY >= toggleY && ctx.mouseY < toggleY + 16;
 
-            CALTheme.drawSurfaceButton(ctx, xC3 + 8, toggleY, c3W - 16, 16, CALTheme.ACCENT_PRIMARY, isEnabled, hoverToggle);
-            ctx.batcher.icon(isEnabled ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE, xC3 + 12, toggleY, CALTheme.TEXT_ACTIVE);
-            ctx.batcher.text(isEnabled ? CALKeys.STATUS_ACTIVE.get() : CALKeys.STATUS_INACTIVE.get(), xC3 + 32, toggleY + 4, CALTheme.TEXT_ACTIVE);
+            UITheme.drawSurfaceButton(ctx, xC3 + 8, toggleY, c3W - 16, 16, UITheme.ACCENT_PRIMARY, isEnabled, hoverToggle);
+            ctx.batcher.icon(isEnabled ? Icons.VISIBLE : Icons.INVISIBLE, xC3 + 12, toggleY, UITheme.TEXT_ACTIVE);
+            ctx.batcher.text(isEnabled ? UIKeys.STATUS_ACTIVE.get() : UIKeys.STATUS_INACTIVE.get(), xC3 + 32, toggleY + 4, UITheme.TEXT_ACTIVE);
         }
         else
         {
@@ -319,7 +319,7 @@ public class TimelineInspectorColumn
     }
 
     private void renderEasingAndTimeRow(
-        CLUIContext ctx,
+        UIContext ctx,
         LightKeyframe kf,
         LightAnimationTrack tr,
         int xC3,
@@ -333,13 +333,13 @@ public class TimelineInspectorColumn
         int interpBtnW = 20;
         boolean hoverInterp = ctx.mouseX >= interpBtnX && ctx.mouseX < interpBtnX + interpBtnW && ctx.mouseY >= rowY && ctx.mouseY < rowY + rowH;
 
-        CALTheme.drawSurfaceButton(ctx, interpBtnX, rowY, interpBtnW, rowH, CALTheme.ACCENT_PRIMARY, false, hoverInterp);
+        UITheme.drawSurfaceButton(ctx, interpBtnX, rowY, interpBtnW, rowH, UITheme.ACCENT_PRIMARY, false, hoverInterp);
 
-        CLIcon icon = TimelineTrackCatalog.getInterpIcon(kf.interp);
+        Icon icon = TimelineTrackCatalog.getInterpIcon(kf.interp);
 
         if (icon != null)
         {
-            ctx.batcher.icon(icon, interpBtnX + (interpBtnW - 16) / 2, rowY + (rowH - 16) / 2, hoverInterp ? CALTheme.TEXT_ACTIVE : CALTheme.ACCENT_PRIMARY);
+            ctx.batcher.icon(icon, interpBtnX + (interpBtnW - 16) / 2, rowY + (rowH - 16) / 2, hoverInterp ? UITheme.TEXT_ACTIVE : UITheme.ACCENT_PRIMARY);
         }
 
         this.kfTickPad.updateConfig("", 0F, TimelineTimeFormatter.msToVisual(tr.duration, ticksMode));
@@ -348,9 +348,9 @@ public class TimelineInspectorColumn
         this.kfTickPad.render(ctx);
     }
 
-    private void renderTrackEditor(CLUIContext ctx, LightAnimationTrack tr, int xC3, int y, int c3W, boolean ticksMode)
+    private void renderTrackEditor(UIContext ctx, LightAnimationTrack tr, int xC3, int y, int c3W, boolean ticksMode)
     {
-        String durationLabel = ticksMode ? CALKeys.DURATION_TICKS.get() : CALKeys.DURATION_SECS.get();
+        String durationLabel = ticksMode ? UIKeys.DURATION_TICKS.get() : UIKeys.DURATION_SECS.get();
 
         this.trackDurationPad.updateConfig(
             durationLabel,
@@ -364,13 +364,13 @@ public class TimelineInspectorColumn
         int loopY = y + 38;
         boolean hoverLoop = ctx.mouseX >= xC3 + 8 && ctx.mouseX < xC3 + c3W - 8 && ctx.mouseY >= loopY && ctx.mouseY < loopY + 16;
 
-        CALTheme.drawSurfaceButton(ctx, xC3 + 8, loopY, c3W - 16, 16, CALTheme.ACCENT_PRIMARY, tr.looping, hoverLoop);
-        ctx.batcher.icon(CalLightsIcons.REFRESH, xC3 + 12, loopY, CALTheme.TEXT_ACTIVE);
-        ctx.batcher.text(tr.looping ? CALKeys.LOOP_ACTIVE.get() : CALKeys.LOOP_DISABLED.get(), xC3 + 32, loopY + 4, CALTheme.TEXT_ACTIVE);
+        UITheme.drawSurfaceButton(ctx, xC3 + 8, loopY, c3W - 16, 16, UITheme.ACCENT_PRIMARY, tr.looping, hoverLoop);
+        ctx.batcher.icon(Icons.REFRESH, xC3 + 12, loopY, UITheme.TEXT_ACTIVE);
+        ctx.batcher.text(tr.looping ? UIKeys.LOOP_ACTIVE.get() : UIKeys.LOOP_DISABLED.get(), xC3 + 32, loopY + 4, UITheme.TEXT_ACTIVE);
 
-        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_1.get(), xC3 + 14, y + 66, CALTheme.TEXT_MUTED);
-        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_2.get(), xC3 + 14, y + 78, CALTheme.TEXT_MUTED);
-        ctx.batcher.text(CALKeys.CTRL_CLICK_TIMELINE_3.get(), xC3 + 14, y + 90, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.CTRL_CLICK_TIMELINE_1.get(), xC3 + 14, y + 66, UITheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.CTRL_CLICK_TIMELINE_2.get(), xC3 + 14, y + 78, UITheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.CTRL_CLICK_TIMELINE_3.get(), xC3 + 14, y + 90, UITheme.TEXT_MUTED);
     }
 
     private void notifyUpdate()

@@ -1,12 +1,12 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CalSettings;
+import elgatopro300.irlcal.ui.EditorSettings;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.input.KeyNameHelper;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
@@ -18,48 +18,48 @@ public class EditorStatusBar
 {
     public static final int HEIGHT = 20;
 
-    public void renderStatusBar(CLUIContext ctx, EditorSessionState session, int width, int barY)
+    public void renderStatusBar(UIContext ctx, EditorSessionState session, int width, int barY)
     {
-        ctx.batcher.box(0, barY, width, barY + HEIGHT, CALTheme.surfaceDarkest());
-        CALTheme.drawDividerH(ctx, 0, barY, width);
+        ctx.batcher.box(0, barY, width, barY + HEIGHT, UITheme.surfaceDarkest());
+        UITheme.drawDividerH(ctx, 0, barY, width);
 
         int pointCount = LightManager.INSTANCE.getPointLights().size();
         int spotCount = LightManager.INSTANCE.getSpotLights().size();
         int totalLights = pointCount + spotCount;
         int leftX = 8;
 
-        if (CalLightsIcons.LIGHT != null)
+        if (Icons.LIGHT != null)
         {
-            ctx.batcher.icon(CalLightsIcons.LIGHT, leftX, barY + 2, CALTheme.primaryColor());
+            ctx.batcher.icon(Icons.LIGHT, leftX, barY + 2, UITheme.primaryColor());
             leftX += 18;
         }
 
-        String lightsLabel = CALKeys.STATUS_LIGHTS_COUNT.get(totalLights, pointCount, spotCount);
+        String lightsLabel = UIKeys.STATUS_LIGHTS_COUNT.get(totalLights, pointCount, spotCount);
 
-        ctx.batcher.text(lightsLabel, leftX, barY + 6, CALTheme.TEXT_SECONDARY);
+        ctx.batcher.text(lightsLabel, leftX, barY + 6, UITheme.TEXT_SECONDARY);
         leftX += CalPlatform.textWidth(lightsLabel) + 12;
 
-        if (CalSettings.INSTANCE.showDebugCoords)
+        if (EditorSettings.INSTANCE.showDebugCoords)
         {
-            CALTheme.drawDividerV(ctx, leftX - 6, barY + 4, HEIGHT - 8);
-            ctx.batcher.text(CALKeys.MOUSE_POS.get(ctx.mouseX, ctx.mouseY), leftX, barY + 6, CALTheme.TEXT_MUTED);
+            UITheme.drawDividerV(ctx, leftX - 6, barY + 4, HEIGHT - 8);
+            ctx.batcher.text(UIKeys.MOUSE_POS.get(ctx.mouseX, ctx.mouseY), leftX, barY + 6, UITheme.TEXT_MUTED);
         }
 
-        String scrollStr = CALKeys.SCROLL_VALUE.get(session.lastScrollY);
+        String scrollStr = UIKeys.SCROLL_VALUE.get(session.lastScrollY);
         int scrollW = CalPlatform.textWidth(scrollStr);
         int centerX = (width - scrollW) / 2;
 
-        if (CalLightsIcons.CAMERA != null)
+        if (Icons.CAMERA != null)
         {
-            ctx.batcher.icon(CalLightsIcons.CAMERA, centerX - 18, barY + 2, CALTheme.TEXT_MUTED);
+            ctx.batcher.icon(Icons.CAMERA, centerX - 18, barY + 2, UITheme.TEXT_MUTED);
         }
 
-        ctx.batcher.text(scrollStr, centerX, barY + 6, CALTheme.TEXT_SECONDARY);
+        ctx.batcher.text(scrollStr, centerX, barY + 6, UITheme.TEXT_SECONDARY);
 
         this.renderPressedKeyCaps(ctx, session, width, barY);
     }
 
-    private void renderPressedKeyCaps(CLUIContext ctx, EditorSessionState session, int width, int barY)
+    private void renderPressedKeyCaps(UIContext ctx, EditorSessionState session, int width, int barY)
     {
         if (session.currentlyPressedKeys.isEmpty())
         {
@@ -88,13 +88,13 @@ public class EditorStatusBar
             int capW = Math.max(18, CalPlatform.textWidth(key) + 10);
 
             rightX -= capW;
-            CALTheme.drawKeyCap(ctx, key, rightX, barY + 3);
+            UITheme.drawKeyCap(ctx, key, rightX, barY + 3);
             rightX -= 4;
         }
     }
 
     public void renderResizeHandles(
-        CLUIContext ctx,
+        UIContext ctx,
         EditorSessionState session,
         boolean hasSelectedLight,
         int width,
@@ -126,15 +126,15 @@ public class EditorStatusBar
         {
             if (hoverTimeline || dragTimeline)
             {
-                int col = dragTimeline ? CALTheme.primaryColor() : CALTheme.withAlpha(CALTheme.primaryColor(), 0.55F);
+                int col = dragTimeline ? UITheme.primaryColor() : UITheme.withAlpha(UITheme.primaryColor(), 0.55F);
 
                 ctx.batcher.box(animLeftW, contentH - 1, width - animRightW, contentH + 1, col);
             }
 
             boolean active = hoverTimeline || dragTimeline;
-            int handleBg = active ? CALTheme.surfaceLight() : CALTheme.surfaceRaised();
-            int handleBorder = active ? CALTheme.primaryColor() : CALTheme.outlineControl();
-            int dotCol = active ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED;
+            int handleBg = active ? UITheme.surfaceLight() : UITheme.surfaceRaised();
+            int handleBorder = active ? UITheme.primaryColor() : UITheme.outlineControl();
+            int dotCol = active ? UITheme.TEXT_ACTIVE : UITheme.TEXT_MUTED;
             int cx = animLeftW + (width - animLeftW - animRightW) / 2;
 
             ctx.batcher.box(cx - 16, contentH - 3, cx + 16, contentH + 3, handleBg);
@@ -145,11 +145,11 @@ public class EditorStatusBar
         }
     }
 
-    private void drawVerticalHandle(CLUIContext ctx, int x, int topY, int botY, boolean hovered, boolean dragging)
+    private void drawVerticalHandle(UIContext ctx, int x, int topY, int botY, boolean hovered, boolean dragging)
     {
         if (hovered || dragging)
         {
-            int col = dragging ? CALTheme.primaryColor() : CALTheme.withAlpha(CALTheme.primaryColor(), 0.55F);
+            int col = dragging ? UITheme.primaryColor() : UITheme.withAlpha(UITheme.primaryColor(), 0.55F);
 
             ctx.batcher.box(x - 1, topY, x + 1, botY, col);
         }

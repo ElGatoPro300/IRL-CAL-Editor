@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.client.mixin;
 
-import elgatopro300.irlcal.light.CalFramePipeline;
+import elgatopro300.irlcal.light.LightFramePipeline;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
@@ -19,8 +19,8 @@ public abstract class GameRendererLightMixin
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void irlite$collectLights(DeltaTracker deltaTracker, CallbackInfo ci)
     {
-        CalFramePipeline.begin(deltaTracker.getGameTimeDeltaPartialTick(true));
-        CalFramePipeline.upload();
+        LightFramePipeline.begin(deltaTracker.getGameTimeDeltaPartialTick(true));
+        LightFramePipeline.upload();
     }
 
     @Inject(method = "renderLevel", at = @At("RETURN"))
@@ -29,7 +29,7 @@ public abstract class GameRendererLightMixin
         CameraRenderState cam = ((GameRenderer) (Object) this).getGameRenderState().levelRenderState.cameraRenderState;
         if (cam != null && cam.viewRotationMatrix != null && cam.projectionMatrix != null)
         {
-            CalFramePipeline.captureFallback(new Matrix4f(cam.viewRotationMatrix), new Matrix4f(cam.projectionMatrix));
+            LightFramePipeline.captureFallback(new Matrix4f(cam.viewRotationMatrix), new Matrix4f(cam.projectionMatrix));
         }
     }
 
@@ -44,6 +44,6 @@ public abstract class GameRendererLightMixin
     )
     private void cal$flushLightGuides(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci)
     {
-        CalFramePipeline.flushGuides();
+        LightFramePipeline.flushGuides();
     }
 }

@@ -1,12 +1,12 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
-import elgatopro300.irlcal.graphics.CalLightsIcons;
-import elgatopro300.irlcal.manager.CALUndoManager;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.math.LightOrientationMath;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.Vec3d;
@@ -20,13 +20,13 @@ public class SpotDetailsInspectorSection
 {
     private final LightInstance light;
     private final Runnable onUpdate;
-    private final CLUITrackpad trackRX;
-    private final CLUITrackpad trackRY;
-    private final CLUITrackpad trackRZ;
-    private final CLUITrackpad trackRadius;
-    private final CLUITrackpad trackAngle;
-    private final CLUITrackpad trackSoft;
-    private final CLUITrackpad trackDistance;
+    private final UITrackpad trackRX;
+    private final UITrackpad trackRY;
+    private final UITrackpad trackRZ;
+    private final UITrackpad trackRadius;
+    private final UITrackpad trackAngle;
+    private final UITrackpad trackSoft;
+    private final UITrackpad trackDistance;
 
     private boolean expanded = true;
     private float animHeight = -1F;
@@ -36,48 +36,48 @@ public class SpotDetailsInspectorSection
         this.light = light;
         this.onUpdate = onUpdate;
 
-        this.trackRX = new CLUITrackpad("RX", light.rx, -360000F, 360000F, val ->
+        this.trackRX = new UITrackpad("RX", light.rx, -360000F, 360000F, val ->
         {
             this.light.rx = val;
             this.syncDirectionFromEuler();
         });
-        this.trackRY = new CLUITrackpad("RY", light.ry, -360000F, 360000F, val ->
+        this.trackRY = new UITrackpad("RY", light.ry, -360000F, 360000F, val ->
         {
             this.light.ry = val;
             this.syncDirectionFromEuler();
         });
-        this.trackRZ = new CLUITrackpad("RZ", light.rz, -360000F, 360000F, val ->
+        this.trackRZ = new UITrackpad("RZ", light.rz, -360000F, 360000F, val ->
         {
             this.light.rz = val;
             this.syncDirectionFromEuler();
         });
 
-        this.trackRadius = new CLUITrackpad(CALKeys.PROP_RADIUS, light.radius, 0.1F, 64F, val ->
+        this.trackRadius = new UITrackpad(UIKeys.PROP_RADIUS, light.radius, 0.1F, 64F, val ->
         {
             this.light.radius = val;
             this.notifyUpdate();
         }).setArrowStep(0.5F);
 
-        this.trackAngle = new CLUITrackpad(CALKeys.PROP_OUTER_ANGLE, light.angle, 1F, 179F, val ->
+        this.trackAngle = new UITrackpad(UIKeys.PROP_OUTER_ANGLE, light.angle, 1F, 179F, val ->
         {
             this.light.angle = val;
             this.notifyUpdate();
         }).setArrowStep(1F);
 
-        this.trackSoft = new CLUITrackpad(CALKeys.PROP_SOFT, light.soft, 0F, 60F, val ->
+        this.trackSoft = new UITrackpad(UIKeys.PROP_SOFT, light.soft, 0F, 60F, val ->
         {
             this.light.soft = val;
             this.notifyUpdate();
         }).setArrowStep(1F);
 
-        this.trackDistance = new CLUITrackpad(CALKeys.PROP_DISTANCE, light.distance, 0.1F, 128F, val ->
+        this.trackDistance = new UITrackpad(UIKeys.PROP_DISTANCE, light.distance, 0.1F, 128F, val ->
         {
             this.light.distance = val;
             this.notifyUpdate();
         }).setArrowStep(1F);
     }
 
-    public int render(CLUIContext ctx, int x, int currentY, int w)
+    public int render(UIContext ctx, int x, int currentY, int w)
     {
         int rowStep = InspectorUiHelper.ELEMENT_H + InspectorUiHelper.GAP;
         float targetH = this.expanded ? (!this.light.isSpot ? rowStep : rowStep * 6) : 0F;
@@ -85,7 +85,7 @@ public class SpotDetailsInspectorSection
         this.animHeight = InspectorUiHelper.animateHeight(this.animHeight, targetH);
 
         int lightCol = 0xFF000000 | ((int) (this.light.r * 255) << 16) | ((int) (this.light.g * 255) << 8) | (int) (this.light.b * 255);
-        String specTitle = this.light.isSpot ? CALKeys.PANEL_SPOT_SETTINGS.get() : CALKeys.PANEL_POINT_SETTINGS.get();
+        String specTitle = this.light.isSpot ? UIKeys.PANEL_SPOT_SETTINGS.get() : UIKeys.PANEL_POINT_SETTINGS.get();
 
         InspectorUiHelper.drawAccordionHeader(
             ctx,
@@ -93,7 +93,7 @@ public class SpotDetailsInspectorSection
             currentY,
             w,
             this.expanded,
-            this.light.isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT,
+            this.light.isSpot ? Icons.SPOT_LIGHT : Icons.POINT_LIGHT,
             lightCol,
             specTitle,
             0xFFEF6C00,
@@ -178,7 +178,7 @@ public class SpotDetailsInspectorSection
             || this.trackDistance.mouseDragged(mx, my, btn, dx, dy);
     }
 
-    private void renderBody(CLUIContext ctx, int x, int currentY, int w, int rowStep)
+    private void renderBody(UIContext ctx, int x, int currentY, int w, int rowStep)
     {
         if (!this.light.isSpot)
         {
@@ -192,7 +192,7 @@ public class SpotDetailsInspectorSection
         int startX = x + 10 + iconW + 4;
         int colW = (w - 20 - iconW - 8) / 3;
 
-        ctx.batcher.icon(CalLightsIcons.REFRESH, x + 10, currentY, 0xFFFFFFFF);
+        ctx.batcher.icon(Icons.REFRESH, x + 10, currentY, 0xFFFFFFFF);
         this.trackRX.resize(startX, currentY, colW, InspectorUiHelper.ELEMENT_H);
         this.trackRX.setValue(this.light.rx);
         this.trackRX.render(ctx);
@@ -224,7 +224,7 @@ public class SpotDetailsInspectorSection
 
         String dirText = String.format(
             Locale.ROOT,
-            CALKeys.PROP_DIRECTION.get(),
+            UIKeys.PROP_DIRECTION.get(),
             fmt(this.light.dx),
             fmt(this.light.dy),
             fmt(this.light.dz)
@@ -233,7 +233,7 @@ public class SpotDetailsInspectorSection
         ctx.batcher.text(dirText, x + 10, drawY + 4, 0xFF888888);
         drawY += rowStep;
 
-        InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, CALKeys.PROP_AIM_LOOK.get());
+        InspectorUiHelper.drawCenteredButton(ctx, x, drawY, w, UIKeys.PROP_AIM_LOOK.get());
     }
 
     private void syncDirectionFromEuler()
@@ -251,7 +251,7 @@ public class SpotDetailsInspectorSection
             return;
         }
 
-        CALUndoManager.pushState();
+        UndoManager.pushState();
         Vec3d look = mc.player.getRotationVector();
 
         this.light.dx = (float) look.x;

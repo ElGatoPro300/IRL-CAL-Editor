@@ -1,20 +1,20 @@
 package elgatopro300.irlcal.ui.panels;
 
 import elgatopro300.irlcal.gizmo.LightGizmo;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
-import elgatopro300.irlcal.manager.CALUndoManager;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightDtoMapper;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightInstanceDto;
 import elgatopro300.irlcal.manager.LightManager;
+import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CLUIElement;
-import elgatopro300.irlcal.ui.CalSettings;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.ui.EditorSettings;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIElement;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.panels.editor.EditorSettingsPopup;
 import elgatopro300.irlcal.ui.panels.editor.EditorStatusBar;
 import elgatopro300.irlcal.ui.panels.editor.EditorTopMenuBar;
@@ -30,7 +30,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Root orchestrator panel for the CAL Light Editor.
  * Coordinates layout animations, selection synchronization, and input routing across dedicated panel collaborators.
  */
-public class CALEditorPanel extends CLUIElement
+public class UIEditorPanel extends UIElement
 {
     private final EditorSessionState session;
     private final EditorTopMenuBar topMenuBar = new EditorTopMenuBar();
@@ -39,7 +39,7 @@ public class CALEditorPanel extends CLUIElement
     private final EditorSettingsPopup settingsPopup = new EditorSettingsPopup();
     private final ViewportContextMenu contextMenu;
     private final EditorStatusBar statusBar = new EditorStatusBar();
-    private final CALShaderPatcherPanel patcherPanel;
+    private final UIShaderPatcherPanel patcherPanel;
 
     public boolean closing;
     public boolean showSettingsPopup;
@@ -57,24 +57,24 @@ public class CALEditorPanel extends CLUIElement
     private float currentLeftPanelW = -1F;
     private float patcherPopupScale;
 
-    private CLUIElement activeSettingsPanel;
+    private UIElement activeSettingsPanel;
     private AnimationEditorPanel timelinePanel;
     private LightInstance lastSelected;
 
-    public CALEditorPanel()
+    public UIEditorPanel()
     {
         this(new EditorSessionState());
     }
 
-    public CALEditorPanel(EditorSessionState session)
+    public UIEditorPanel(EditorSessionState session)
     {
         this.session = session;
         this.session.loadDockLayout();
         this.outlinerPanel = new LightOutlinerPanel(this::rebuildSettings);
         this.contextMenu = new ViewportContextMenu(this::rebuildSettings);
-        this.patcherPanel = new CALShaderPatcherPanel(() -> this.showPatcherPopup = false);
+        this.patcherPanel = new UIShaderPatcherPanel(() -> this.showPatcherPopup = false);
 
-        CALUndoManager.setRestoreListener(() ->
+        UndoManager.setRestoreListener(() ->
         {
             this.rebuildSettings();
             this.resize(this.x, this.y, this.w, this.h);
@@ -85,7 +85,7 @@ public class CALEditorPanel extends CLUIElement
 
     public void rebuildSettings()
     {
-        CLUITrackpad.activeEditingTrackpad = null;
+        UITrackpad.activeEditingTrackpad = null;
 
         LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 
@@ -112,7 +112,7 @@ public class CALEditorPanel extends CLUIElement
     }
 
     @Override
-    public void render(CLUIContext ctx)
+    public void render(UIContext ctx)
     {
         LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 
@@ -150,14 +150,14 @@ public class CALEditorPanel extends CLUIElement
 
         if (animLeftW > 0)
         {
-            ctx.batcher.box(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, CALTheme.surfaceBase());
-            ctx.batcher.outline(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, CALTheme.OUTLINE_SUBTLE, 1);
+            ctx.batcher.box(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, UITheme.surfaceBase());
+            ctx.batcher.outline(0, topY + EditorTopMenuBar.TOP_MENU_H, animLeftW, botY, UITheme.OUTLINE_SUBTLE, 1);
         }
 
         if (animRightW > 0)
         {
-            ctx.batcher.box(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, CALTheme.surfaceBase());
-            ctx.batcher.outline(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, CALTheme.OUTLINE_SUBTLE, 1);
+            ctx.batcher.box(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, UITheme.surfaceBase());
+            ctx.batcher.outline(this.w - animRightW, topY + EditorTopMenuBar.TOP_MENU_H, this.w, botY, UITheme.OUTLINE_SUBTLE, 1);
         }
 
         this.topMenuBar.renderTopAndToolbar(ctx, this.session, this.w, this.h, topY, animLeftW, animRightW, contentH);
@@ -289,9 +289,9 @@ public class CALEditorPanel extends CLUIElement
             return true;
         }
 
-        if (CLUITrackpad.activeEditingTrackpad != null && !CLUITrackpad.activeEditingTrackpad.isHovered(mx, my))
+        if (UITrackpad.activeEditingTrackpad != null && !UITrackpad.activeEditingTrackpad.isHovered(mx, my))
         {
-            CLUITrackpad.activeEditingTrackpad.commitEdit();
+            UITrackpad.activeEditingTrackpad.commitEdit();
         }
 
         int leftPanelW = this.effectiveLeftW();
@@ -502,13 +502,13 @@ public class CALEditorPanel extends CLUIElement
 
         if (ctrl && keyCode == CalInputKeys.KEY_Z)
         {
-            CALUndoManager.undo();
+            UndoManager.undo();
             return true;
         }
 
         if (ctrl && keyCode == CalInputKeys.KEY_Y)
         {
-            CALUndoManager.redo();
+            UndoManager.redo();
             return true;
         }
 
@@ -568,9 +568,9 @@ public class CALEditorPanel extends CLUIElement
 
         if (this.settingsPopup.isVisible())
         {
-            if (CLUITrackpad.activeEditingTrackpad != null)
+            if (UITrackpad.activeEditingTrackpad != null)
             {
-                CLUITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers);
+                UITrackpad.activeEditingTrackpad.handleCharTyped(chr, modifiers);
             }
 
             return true;
@@ -601,7 +601,7 @@ public class CALEditorPanel extends CLUIElement
             return false;
         }
 
-        if (!CalSettings.INSTANCE.simplifyAnimations)
+        if (!EditorSettings.INSTANCE.simplifyAnimations)
         {
             return this.currentLeftPanelW <= 1F
                 && this.currentRightPanelW <= 1F
@@ -646,7 +646,7 @@ public class CALEditorPanel extends CLUIElement
         if (this.currentTopMenuY < -900F) this.currentTopMenuY = -EditorTopMenuBar.TOP_MENU_H;
         if (this.currentStatusBarY < -900F) this.currentStatusBarY = this.h;
 
-        if (CalSettings.INSTANCE.simplifyAnimations)
+        if (EditorSettings.INSTANCE.simplifyAnimations)
         {
             this.patcherPopupScale = targetPatcherScale;
             this.currentLeftPanelW = targetLeftW;
@@ -689,7 +689,7 @@ public class CALEditorPanel extends CLUIElement
         this.rebuildSettings();
     }
 
-    private void renderRightInspector(CLUIContext ctx, int panelX, int animRightW, int topY, int headerOffset)
+    private void renderRightInspector(UIContext ctx, int panelX, int animRightW, int topY, int headerOffset)
     {
         if (animRightW <= 0)
         {
@@ -707,27 +707,27 @@ public class CALEditorPanel extends CLUIElement
             int cx = panelX + animRightW / 2;
             int cy = panelTop + Math.max(40, panelH / 2);
 
-            if (CalLightsIcons.PROPERTIES != null)
+            if (Icons.PROPERTIES != null)
             {
                 ctx.batcher.icon(
-                    CalLightsIcons.PROPERTIES,
-                    cx - CalLightsIcons.PROPERTIES.w / 2,
+                    Icons.PROPERTIES,
+                    cx - Icons.PROPERTIES.w / 2,
                     cy - 26,
-                    CALTheme.withAlpha(CALTheme.TEXT_ACTIVE, 0.22F)
+                    UITheme.withAlpha(UITheme.TEXT_ACTIVE, 0.22F)
                 );
             }
 
-            String line1 = CALKeys.NO_LIGHT_SELECTED.get();
-            String line2 = CALKeys.CLICK_ANY_LIGHT.get();
-            String line3 = CALKeys.CLICK_IN_VIEWPORT.get();
+            String line1 = UIKeys.NO_LIGHT_SELECTED.get();
+            String line2 = UIKeys.CLICK_ANY_LIGHT.get();
+            String line3 = UIKeys.CLICK_IN_VIEWPORT.get();
 
-            ctx.batcher.text(line1, cx - CalPlatform.textWidth(line1) / 2, cy - 4, CALTheme.TEXT_SECONDARY);
-            ctx.batcher.text(line2, cx - CalPlatform.textWidth(line2) / 2, cy + 10, CALTheme.TEXT_MUTED);
-            ctx.batcher.text(line3, cx - CalPlatform.textWidth(line3) / 2, cy + 22, CALTheme.TEXT_MUTED);
+            ctx.batcher.text(line1, cx - CalPlatform.textWidth(line1) / 2, cy - 4, UITheme.TEXT_SECONDARY);
+            ctx.batcher.text(line2, cx - CalPlatform.textWidth(line2) / 2, cy + 10, UITheme.TEXT_MUTED);
+            ctx.batcher.text(line3, cx - CalPlatform.textWidth(line3) / 2, cy + 22, UITheme.TEXT_MUTED);
         }
     }
 
-    private void renderPatcherPopup(CLUIContext ctx)
+    private void renderPatcherPopup(UIContext ctx)
     {
         if (this.patcherPopupScale <= 0.01F)
         {
@@ -809,7 +809,7 @@ public class CALEditorPanel extends CLUIElement
 
         if (ctrl && keyCode == CalInputKeys.KEY_V && this.session.copiedLight != null)
         {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             int newId = ThreadLocalRandom.current().nextInt(100000, 999999);
             String copiedName = (this.session.copiedLight.name == null ? "" : this.session.copiedLight.name) + " (Copy)";
             LightInstance newLight = LightDtoMapper.duplicateIntoManager(
@@ -827,13 +827,13 @@ public class CALEditorPanel extends CLUIElement
             return true;
         }
 
-        if (keyCode == CalInputKeys.KEY_DELETE && !this.outlinerPanel.isSearchFocused() && CLUITrackpad.activeEditingTrackpad == null)
+        if (keyCode == CalInputKeys.KEY_DELETE && !this.outlinerPanel.isSearchFocused() && UITrackpad.activeEditingTrackpad == null)
         {
             LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 
             if (selected != null)
             {
-                CALUndoManager.pushState();
+                UndoManager.pushState();
 
                 if (selected.isSpot)
                 {
@@ -857,20 +857,20 @@ public class CALEditorPanel extends CLUIElement
     {
         float target = this.session.showLeftSidebar ? this.session.leftSidebarW : 0F;
 
-        return (int) (CalSettings.INSTANCE.simplifyAnimations ? target : (this.currentLeftPanelW < 0F ? target : this.currentLeftPanelW));
+        return (int) (EditorSettings.INSTANCE.simplifyAnimations ? target : (this.currentLeftPanelW < 0F ? target : this.currentLeftPanelW));
     }
 
     private int effectiveRightW()
     {
         float target = this.session.showRightSidebar ? this.session.rightSidebarW : 0F;
 
-        return (int) (CalSettings.INSTANCE.simplifyAnimations ? target : (this.currentRightPanelW < 0F ? target : this.currentRightPanelW));
+        return (int) (EditorSettings.INSTANCE.simplifyAnimations ? target : (this.currentRightPanelW < 0F ? target : this.currentRightPanelW));
     }
 
     private int effectiveTimelineH(int baseHeight)
     {
         float target = (this.session.showTimeline && LightGizmo.INSTANCE.getSelectedLight() != null) ? baseHeight : 0F;
 
-        return (int) (CalSettings.INSTANCE.simplifyAnimations ? target : (this.currentTimelineH < 0F ? target : this.currentTimelineH));
+        return (int) (EditorSettings.INSTANCE.simplifyAnimations ? target : (this.currentTimelineH < 0F ? target : this.currentTimelineH));
     }
 }

@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.ui;
 
-public class CALKeys {
+public class UIKeys {
     public static final IKey TITLE = IKey.lang("cal.ui.title");
     public static final IKey FILES = IKey.lang("cal.ui.files");
     public static final IKey WINDOWS = IKey.lang("cal.ui.windows");

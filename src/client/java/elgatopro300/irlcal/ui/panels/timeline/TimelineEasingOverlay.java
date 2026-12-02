@@ -3,11 +3,11 @@ package elgatopro300.irlcal.ui.panels.timeline;
 import elgatopro300.irlcal.animation.LightAnimationTrack;
 import elgatopro300.irlcal.animation.LightInterpolation;
 import elgatopro300.irlcal.animation.LightKeyframe;
-import elgatopro300.irlcal.graphics.CLBatcher;
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.manager.CALUndoManager;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
+import elgatopro300.irlcal.graphics.Batcher2D;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.manager.UndoManager;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UITheme;
 
 /**
  * Floating upward easing selector grid and live curve preview card for animation keyframes.
@@ -35,7 +35,7 @@ public class TimelineEasingOverlay
         this.visible = !this.visible;
     }
 
-    public void render(CLUIContext ctx, LightKeyframe selectedKf, int xC3, int y, int c3W)
+    public void render(UIContext ctx, LightKeyframe selectedKf, int xC3, int y, int c3W)
     {
         if (!this.visible || selectedKf == null)
         {
@@ -50,8 +50,8 @@ public class TimelineEasingOverlay
         int gridStartY = dropY + 28;
 
         ctx.batcher.box(dropX + 2, dropY + 2, dropX + dropW + 2, dropY + DROP_H + 2, 0x66000000);
-        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + DROP_H, CALTheme.SURFACE_BASE);
-        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + DROP_H, CALTheme.OUTLINE_RAISED, 1);
+        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + DROP_H, UITheme.SURFACE_BASE);
+        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + DROP_H, UITheme.OUTLINE_RAISED, 1);
 
         int hoveredCellIdx = -1;
 
@@ -70,7 +70,7 @@ public class TimelineEasingOverlay
         LightInterpolation activeInterp = selectedKf.interp == null ? LightInterpolation.LINEAR : selectedKf.interp;
         LightInterpolation displayInterp = hoveredCellIdx != -1 ? allInterps[hoveredCellIdx] : activeInterp;
 
-        ctx.batcher.text(displayInterp.name(), dropX + 10, dropY + 8, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(displayInterp.name(), dropX + 10, dropY + 8, UITheme.TEXT_PRIMARY);
 
         for (int i = 0; i < allInterps.length; i++)
         {
@@ -79,7 +79,7 @@ public class TimelineEasingOverlay
             LightInterpolation interp = allInterps[i];
             boolean isCurrent = activeInterp == interp;
             boolean isHovered = hoveredCellIdx == i;
-            int color = isCurrent ? CALTheme.TEXT_ACTIVE : (isHovered ? CALTheme.ACCENT_PRIMARY : CALTheme.TEXT_SECONDARY);
+            int color = isCurrent ? UITheme.TEXT_ACTIVE : (isHovered ? UITheme.ACCENT_PRIMARY : UITheme.TEXT_SECONDARY);
 
             this.drawMiniCurve(ctx.batcher, cellX, cellY, CELL_SIZE, interp, color, isCurrent);
         }
@@ -110,7 +110,7 @@ public class TimelineEasingOverlay
 
                 if (mx >= cellX && mx < cellX + CELL_SIZE && my >= cellY && my < cellY + CELL_SIZE)
                 {
-                    CALUndoManager.pushState();
+                    UndoManager.pushState();
                     selectedKf.interp = allInterps[i];
                     this.visible = false;
 
@@ -130,12 +130,12 @@ public class TimelineEasingOverlay
         return true;
     }
 
-    private void drawMiniCurve(CLBatcher batcher, int cx, int cy, int size, LightInterpolation interp, int color, boolean isSelected)
+    private void drawMiniCurve(Batcher2D batcher, int cx, int cy, int size, LightInterpolation interp, int color, boolean isSelected)
     {
-        batcher.box(cx, cy, cx + size, cy + size, isSelected ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_RECESSED);
-        batcher.outline(cx, cy, cx + size, cy + size, isSelected ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL, 1);
+        batcher.box(cx, cy, cx + size, cy + size, isSelected ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_RECESSED);
+        batcher.outline(cx, cy, cx + size, cy + size, isSelected ? UITheme.ACCENT_PRIMARY : UITheme.OUTLINE_CONTROL, 1);
 
-        CLIcon icon = TimelineTrackCatalog.getInterpIcon(interp);
+        Icon icon = TimelineTrackCatalog.getInterpIcon(interp);
 
         if (icon != null)
         {
@@ -143,12 +143,12 @@ public class TimelineEasingOverlay
         }
     }
 
-    private void drawCurvePreview(CLBatcher batcher, int px, int py, int pw, int ph, LightInterpolation interp)
+    private void drawCurvePreview(Batcher2D batcher, int px, int py, int pw, int ph, LightInterpolation interp)
     {
-        batcher.box(px, py, px + pw, py + ph, CALTheme.SURFACE_RECESSED);
-        batcher.outline(px, py, px + pw, py + ph, CALTheme.OUTLINE_RAISED, 1);
-        batcher.box(px + pw / 2, py, px + pw / 2 + 1, py + ph, CALTheme.OUTLINE_SUBTLE);
-        batcher.box(px, py + ph / 2, px + pw, py + ph / 2 + 1, CALTheme.OUTLINE_SUBTLE);
+        batcher.box(px, py, px + pw, py + ph, UITheme.SURFACE_RECESSED);
+        batcher.outline(px, py, px + pw, py + ph, UITheme.OUTLINE_RAISED, 1);
+        batcher.box(px + pw / 2, py, px + pw / 2 + 1, py + ph, UITheme.OUTLINE_SUBTLE);
+        batcher.box(px, py + ph / 2, px + pw, py + ph / 2 + 1, UITheme.OUTLINE_SUBTLE);
 
         int prevX = -1;
         int prevY = -1;
@@ -164,7 +164,7 @@ public class TimelineEasingOverlay
 
             if (prevX != -1)
             {
-                batcher.box(prevX, Math.min(prevY, ptY), ptX + 1, Math.max(prevY, ptY) + 1, CALTheme.ACCENT_PRIMARY);
+                batcher.box(prevX, Math.min(prevY, ptY), ptX + 1, Math.max(prevY, ptY) + 1, UITheme.ACCENT_PRIMARY);
             }
 
             prevX = ptX;

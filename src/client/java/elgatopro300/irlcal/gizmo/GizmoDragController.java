@@ -1,7 +1,7 @@
 package elgatopro300.irlcal.gizmo;
 
-import elgatopro300.irlcal.manager.CALUndoManager;
 import elgatopro300.irlcal.manager.LightInstance;
+import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.math.GizmoRayMath;
 import elgatopro300.irlcal.math.LightOrientationMath;
@@ -50,7 +50,7 @@ public final class GizmoDragController
 
         if (!state.dragging)
         {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             snapshotStartValues(state, selected);
         }
 

@@ -3,10 +3,10 @@ package elgatopro300.irlcal.ui.panels.editor;
 import elgatopro300.irlcal.light.LightConfig;
 import elgatopro300.irlcal.light.auto.AutoLightManager;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,123 +31,123 @@ public class SettingsEngineTabs
     public SettingsEngineTabs()
     {
         this.shadowTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.SHADOW_BLOCK_RADIUS, LightConfig.shadowBlockRadius, 4F, 96F, val -> LightConfig.shadowBlockRadius = Math.round(val)).setArrowStep(1F),
+            new UITrackpad(UIKeys.SHADOW_BLOCK_RADIUS, LightConfig.shadowBlockRadius, 4F, 96F, val -> LightConfig.shadowBlockRadius = Math.round(val)).setArrowStep(1F),
             () -> LightConfig.shadowBlockRadius
         ));
         this.shadowTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.SHADOW_SOFTNESS, LightConfig.shadowSoftness, 0F, 0.8F, val -> LightConfig.shadowSoftness = val).setArrowStep(0.01F),
+            new UITrackpad(UIKeys.SHADOW_SOFTNESS, LightConfig.shadowSoftness, 0F, 0.8F, val -> LightConfig.shadowSoftness = val).setArrowStep(0.01F),
             () -> LightConfig.shadowSoftness
         ));
         this.shadowTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.MAX_SHADER_LIGHTS, LightConfig.maxShaderLights, 0F, 2048F, val -> LightConfig.maxShaderLights = Math.round(val)).setArrowStep(8F),
+            new UITrackpad(UIKeys.MAX_SHADER_LIGHTS, LightConfig.maxShaderLights, 0F, 2048F, val -> LightConfig.maxShaderLights = Math.round(val)).setArrowStep(8F),
             () -> LightConfig.maxShaderLights
         ));
 
         this.surfaceTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.SURFACE_INTENSITY, LightConfig.surfaceIntensity, 0F, 4F, val -> LightConfig.surfaceIntensity = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.SURFACE_INTENSITY, LightConfig.surfaceIntensity, 0F, 4F, val -> LightConfig.surfaceIntensity = val).setArrowStep(0.05F),
             () -> LightConfig.surfaceIntensity
         ));
         this.surfaceTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.SURFACE_SPECULAR_INTENSITY, LightConfig.surfaceSpecularIntensity, 0F, 4F, val -> LightConfig.surfaceSpecularIntensity = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.SURFACE_SPECULAR_INTENSITY, LightConfig.surfaceSpecularIntensity, 0F, 4F, val -> LightConfig.surfaceSpecularIntensity = val).setArrowStep(0.05F),
             () -> LightConfig.surfaceSpecularIntensity
         ));
         this.surfaceTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.SURFACE_TOON_BANDS, LightConfig.toonBands, 2F, 8F, val -> LightConfig.toonBands = Math.round(val)).setArrowStep(1F),
+            new UITrackpad(UIKeys.SURFACE_TOON_BANDS, LightConfig.toonBands, 2F, 8F, val -> LightConfig.toonBands = Math.round(val)).setArrowStep(1F),
             () -> LightConfig.toonBands
         ));
         this.surfaceTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.SURFACE_TOON_SMOOTH, LightConfig.toonSmooth, 0F, 0.5F, val -> LightConfig.toonSmooth = val).setArrowStep(0.02F),
+            new UITrackpad(UIKeys.SURFACE_TOON_SMOOTH, LightConfig.toonSmooth, 0F, 0.5F, val -> LightConfig.toonSmooth = val).setArrowStep(0.02F),
             () -> LightConfig.toonSmooth
         ));
 
         this.volumetricLeftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_INTENSITY, LightConfig.vlIntensity, 0F, 5F, val -> LightConfig.vlIntensity = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.VL_INTENSITY, LightConfig.vlIntensity, 0F, 5F, val -> LightConfig.vlIntensity = val).setArrowStep(0.05F),
             () -> LightConfig.vlIntensity
         ));
         this.volumetricLeftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_STEPS, LightConfig.vlSteps, 1F, 96F, val -> LightConfig.vlSteps = Math.round(val)).setArrowStep(1F),
+            new UITrackpad(UIKeys.VL_STEPS, LightConfig.vlSteps, 1F, 96F, val -> LightConfig.vlSteps = Math.round(val)).setArrowStep(1F),
             () -> LightConfig.vlSteps
         ));
         this.volumetricLeftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_MAX_DIST, LightConfig.vlMaxDist, 10F, 300F, val -> LightConfig.vlMaxDist = val).setArrowStep(5F),
+            new UITrackpad(UIKeys.VL_MAX_DIST, LightConfig.vlMaxDist, 10F, 300F, val -> LightConfig.vlMaxDist = val).setArrowStep(5F),
             () -> LightConfig.vlMaxDist
         ));
         this.volumetricLeftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_TIP_BOOST, LightConfig.vlTipBoost, 0F, 10F, val -> LightConfig.vlTipBoost = val).setArrowStep(0.1F),
+            new UITrackpad(UIKeys.VL_TIP_BOOST, LightConfig.vlTipBoost, 0F, 10F, val -> LightConfig.vlTipBoost = val).setArrowStep(0.1F),
             () -> LightConfig.vlTipBoost
         ));
         this.volumetricLeftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_TIP_RADIUS, LightConfig.vlTipRadius, 0F, 10F, val -> LightConfig.vlTipRadius = val).setArrowStep(0.1F),
+            new UITrackpad(UIKeys.VL_TIP_RADIUS, LightConfig.vlTipRadius, 0F, 10F, val -> LightConfig.vlTipRadius = val).setArrowStep(0.1F),
             () -> LightConfig.vlTipRadius
         ));
 
         this.volumetricRightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_NOISE_AMOUNT, LightConfig.vlNoiseAmount, 0F, 1F, val -> LightConfig.vlNoiseAmount = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.VL_NOISE_AMOUNT, LightConfig.vlNoiseAmount, 0F, 1F, val -> LightConfig.vlNoiseAmount = val).setArrowStep(0.05F),
             () -> LightConfig.vlNoiseAmount
         ));
         this.volumetricRightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_NOISE_SCALE, LightConfig.vlNoiseScale, 0.1F, 10F, val -> LightConfig.vlNoiseScale = val).setArrowStep(0.1F),
+            new UITrackpad(UIKeys.VL_NOISE_SCALE, LightConfig.vlNoiseScale, 0.1F, 10F, val -> LightConfig.vlNoiseScale = val).setArrowStep(0.1F),
             () -> LightConfig.vlNoiseScale
         ));
         this.volumetricRightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_NOISE_SPEED, LightConfig.vlNoiseSpeed, 0F, 5F, val -> LightConfig.vlNoiseSpeed = val).setArrowStep(0.25F),
+            new UITrackpad(UIKeys.VL_NOISE_SPEED, LightConfig.vlNoiseSpeed, 0F, 5F, val -> LightConfig.vlNoiseSpeed = val).setArrowStep(0.25F),
             () -> LightConfig.vlNoiseSpeed
         ));
         this.volumetricRightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.VL_NOISE_MORPH, LightConfig.vlNoiseMorph, 0F, 3F, val -> LightConfig.vlNoiseMorph = val).setArrowStep(0.25F),
+            new UITrackpad(UIKeys.VL_NOISE_MORPH, LightConfig.vlNoiseMorph, 0F, 3F, val -> LightConfig.vlNoiseMorph = val).setArrowStep(0.25F),
             () -> LightConfig.vlNoiseMorph
         ));
 
         this.outlineTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.OUTLINE_STRENGTH, LightConfig.outlineStrength, 0F, 3F, val -> LightConfig.outlineStrength = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.OUTLINE_STRENGTH, LightConfig.outlineStrength, 0F, 3F, val -> LightConfig.outlineStrength = val).setArrowStep(0.05F),
             () -> LightConfig.outlineStrength
         ));
         this.outlineTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.OUTLINE_PIXEL_SIZE, LightConfig.outlinePixelSize, 1F, 6F, val -> LightConfig.outlinePixelSize = Math.round(val)).setArrowStep(1F),
+            new UITrackpad(UIKeys.OUTLINE_PIXEL_SIZE, LightConfig.outlinePixelSize, 1F, 6F, val -> LightConfig.outlinePixelSize = Math.round(val)).setArrowStep(1F),
             () -> LightConfig.outlinePixelSize
         ));
         this.outlineTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.OUTLINE_FRESNEL_POWER, LightConfig.outlineFresnelPower, 0.1F, 10F, val -> LightConfig.outlineFresnelPower = val).setArrowStep(0.1F),
+            new UITrackpad(UIKeys.OUTLINE_FRESNEL_POWER, LightConfig.outlineFresnelPower, 0.1F, 10F, val -> LightConfig.outlineFresnelPower = val).setArrowStep(0.1F),
             () -> LightConfig.outlineFresnelPower
         ));
         this.outlineTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.OUTLINE_BACK, LightConfig.outlineBack, 0F, 2F, val -> LightConfig.outlineBack = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.OUTLINE_BACK, LightConfig.outlineBack, 0F, 2F, val -> LightConfig.outlineBack = val).setArrowStep(0.05F),
             () -> LightConfig.outlineBack
         ));
         this.outlineTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.OUTLINE_FRONT_STRENGTH, LightConfig.outlineFrontStrength, 0F, 1.5F, val -> LightConfig.outlineFrontStrength = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.OUTLINE_FRONT_STRENGTH, LightConfig.outlineFrontStrength, 0F, 1.5F, val -> LightConfig.outlineFrontStrength = val).setArrowStep(0.05F),
             () -> LightConfig.outlineFrontStrength
         ));
         this.outlineTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.OUTLINE_GLOW_STRENGTH, LightConfig.outlineGlowStrength, 0F, 1F, val -> LightConfig.outlineGlowStrength = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.OUTLINE_GLOW_STRENGTH, LightConfig.outlineGlowStrength, 0F, 1F, val -> LightConfig.outlineGlowStrength = val).setArrowStep(0.05F),
             () -> LightConfig.outlineGlowStrength
         ));
 
         this.autoLightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.AUTO_LIGHT_INTENSITY, LightConfig.autoLightIntensity, 0F, 5F, val -> LightConfig.autoLightIntensity = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.AUTO_LIGHT_INTENSITY, LightConfig.autoLightIntensity, 0F, 5F, val -> LightConfig.autoLightIntensity = val).setArrowStep(0.05F),
             () -> LightConfig.autoLightIntensity
         ));
         this.autoLightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.AUTO_LIGHT_REACH, LightConfig.autoLightReach, 0.25F, 3F, val -> LightConfig.autoLightReach = val).setArrowStep(0.05F),
+            new UITrackpad(UIKeys.AUTO_LIGHT_REACH, LightConfig.autoLightReach, 0.25F, 3F, val -> LightConfig.autoLightReach = val).setArrowStep(0.05F),
             () -> LightConfig.autoLightReach
         ));
         this.autoLightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.AUTO_LIGHT_RADIUS, LightConfig.autoLightRadius, 8F, 96F, val -> LightConfig.autoLightRadius = Math.round(val)).setArrowStep(1F),
+            new UITrackpad(UIKeys.AUTO_LIGHT_RADIUS, LightConfig.autoLightRadius, 8F, 96F, val -> LightConfig.autoLightRadius = Math.round(val)).setArrowStep(1F),
             () -> LightConfig.autoLightRadius
         ));
         this.autoLightTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.AUTO_LIGHT_MAX, LightConfig.autoLightMax, 0F, 2000F, val -> LightConfig.autoLightMax = Math.round(val)).setArrowStep(10F),
+            new UITrackpad(UIKeys.AUTO_LIGHT_MAX, LightConfig.autoLightMax, 0F, 2000F, val -> LightConfig.autoLightMax = Math.round(val)).setArrowStep(10F),
             () -> LightConfig.autoLightMax
         ));
     }
 
-    public static void drawCheckbox(CLUIContext ctx, int x, int y, int hitW, String label, boolean checked)
+    public static void drawCheckbox(UIContext ctx, int x, int y, int hitW, String label, boolean checked)
     {
         int toggleW = 18;
         int toggleH = 10;
         boolean hover = isCheckboxHit(ctx.mouseX, ctx.mouseY, x, y, hitW);
 
-        CALTheme.drawToggleControl(
+        UITheme.drawToggleControl(
             ctx,
             x,
             y + 1,
@@ -155,9 +155,9 @@ public class SettingsEngineTabs
             toggleH,
             checked ? 1F : 0F,
             hover ? 1F : 0F,
-            CALTheme.ACCENT_PRIMARY
+            UITheme.ACCENT_PRIMARY
         );
-        ctx.batcher.text(label, x + toggleW + 6, y + 2, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(label, x + toggleW + 6, y + 2, hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
     }
 
     public static boolean isCheckboxHit(int mx, int my, int x, int y, int hitW)
@@ -165,7 +165,7 @@ public class SettingsEngineTabs
         return mx >= x && mx < x + hitW && my >= y && my < y + 12;
     }
 
-    public static void drawSegmentedBar(CLUIContext ctx, int x, int y, int totalW, int h, String[] labels, int activeIdx)
+    public static void drawSegmentedBar(UIContext ctx, int x, int y, int totalW, int h, String[] labels, int activeIdx)
     {
         int gap = 3;
         int segW = (totalW - gap * (labels.length - 1)) / labels.length;
@@ -176,7 +176,7 @@ public class SettingsEngineTabs
             boolean hover = ctx.mouseX >= btnX && ctx.mouseX < btnX + segW && ctx.mouseY >= y && ctx.mouseY < y + h;
             boolean isCurrent = activeIdx == i;
 
-            CALTheme.drawSurfaceButton(ctx, btnX, y, segW, h, CALTheme.ACCENT_PRIMARY, isCurrent, hover);
+            UITheme.drawSurfaceButton(ctx, btnX, y, segW, h, UITheme.ACCENT_PRIMARY, isCurrent, hover);
 
             int textW = CalPlatform.textWidth(labels[i]);
 
@@ -184,7 +184,7 @@ public class SettingsEngineTabs
                 labels[i],
                 btnX + (segW - textW) / 2,
                 y + (h - 8) / 2,
-                (isCurrent || hover) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY
+                (isCurrent || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY
             );
         }
     }
@@ -213,7 +213,7 @@ public class SettingsEngineTabs
         return false;
     }
 
-    public void renderTab(CLUIContext ctx, int category, int contentX, int startY)
+    public void renderTab(UIContext ctx, int category, int contentX, int startY)
     {
         switch (category)
         {
@@ -265,42 +265,42 @@ public class SettingsEngineTabs
         return false;
     }
 
-    private void renderShadowsTab(CLUIContext ctx, int contentX, int startY)
+    private void renderShadowsTab(UIContext ctx, int contentX, int startY)
     {
         int curY = startY;
 
-        ctx.batcher.text(CALKeys.SHADOW_QUALITY.get(), contentX, curY, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.SHADOW_QUALITY.get(), contentX, curY, UITheme.TEXT_PRIMARY);
         curY += 12;
         drawSegmentedBar(ctx, contentX, curY, COL_W, 14, new String[] { "LOW", "MED", "HIGH", "ULTRA" }, LightConfig.shadowQuality);
         curY += 20;
 
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SHADOWS_LIVE.get(), LightConfig.shadowsLive);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SHADOWS_LIVE.get(), LightConfig.shadowsLive);
         curY += ITEM_SPACING;
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SHADOW_CACHE.get(), LightConfig.shadowCache);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SHADOW_CACHE.get(), LightConfig.shadowCache);
         curY += ITEM_SPACING;
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SHADOW_BLOCKS.get(), LightConfig.shadowBlocks);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SHADOW_BLOCKS.get(), LightConfig.shadowBlocks);
         curY += ITEM_SPACING;
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SHADOW_PARTIAL_TILE.get(), LightConfig.shadowPartialTile);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SHADOW_PARTIAL_TILE.get(), LightConfig.shadowPartialTile);
         curY += ITEM_SPACING;
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.HOLD_BAKE.get(), LightConfig.holdBake);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.HOLD_BAKE.get(), LightConfig.holdBake);
 
         this.renderTrackpadColumn(ctx, this.shadowTracks, contentX + 215, startY);
     }
 
-    private void renderSurfaceTab(CLUIContext ctx, int contentX, int startY)
+    private void renderSurfaceTab(UIContext ctx, int contentX, int startY)
     {
         int curY = startY;
 
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SURFACE_DIFFUSE.get(), LightConfig.surfaceDiffuse);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SURFACE_DIFFUSE.get(), LightConfig.surfaceDiffuse);
         curY += ITEM_SPACING;
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SURFACE_SPECULAR.get(), LightConfig.surfaceSpecular);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SURFACE_SPECULAR.get(), LightConfig.surfaceSpecular);
         curY += ITEM_SPACING;
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.SURFACE_TOON.get(), LightConfig.toon);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.SURFACE_TOON.get(), LightConfig.toon);
 
         this.renderTrackpadColumn(ctx, this.surfaceTracks, contentX + 215, startY);
     }
 
-    private void renderVolumetricsTab(CLUIContext ctx, int contentX, int startY)
+    private void renderVolumetricsTab(UIContext ctx, int contentX, int startY)
     {
         this.renderTrackpadColumn(ctx, this.volumetricLeftTracks, contentX, startY);
 
@@ -310,50 +310,50 @@ public class SettingsEngineTabs
 
         int togglesY = startY + this.volumetricRightTracks.size() * ITEM_SPACING;
 
-        drawCheckbox(ctx, rightColX, togglesY, 90, CALKeys.VL_SHADOWS_TOGGLE.get(), LightConfig.vlShadows);
-        drawCheckbox(ctx, rightColX + 100, togglesY, 90, CALKeys.VL_NOISE_TOGGLE.get(), LightConfig.vlNoise);
+        drawCheckbox(ctx, rightColX, togglesY, 90, UIKeys.VL_SHADOWS_TOGGLE.get(), LightConfig.vlShadows);
+        drawCheckbox(ctx, rightColX + 100, togglesY, 90, UIKeys.VL_NOISE_TOGGLE.get(), LightConfig.vlNoise);
         togglesY += 15;
-        drawCheckbox(ctx, rightColX, togglesY, 90, CALKeys.VL_BLUE_NOISE.get(), LightConfig.vlBlueNoise);
-        drawCheckbox(ctx, rightColX + 100, togglesY, 90, CALKeys.VL_DITHER_TEMPORAL.get(), LightConfig.vlDitherTemporal);
+        drawCheckbox(ctx, rightColX, togglesY, 90, UIKeys.VL_BLUE_NOISE.get(), LightConfig.vlBlueNoise);
+        drawCheckbox(ctx, rightColX + 100, togglesY, 90, UIKeys.VL_DITHER_TEMPORAL.get(), LightConfig.vlDitherTemporal);
         togglesY += 15;
-        drawCheckbox(ctx, rightColX, togglesY, 90, CALKeys.VL_CLUSTER_CULL.get(), LightConfig.vlClusterCull);
-        drawCheckbox(ctx, rightColX + 100, togglesY, 90, CALKeys.VL_HIZ_CULL.get(), LightConfig.vlShadowHiz);
+        drawCheckbox(ctx, rightColX, togglesY, 90, UIKeys.VL_CLUSTER_CULL.get(), LightConfig.vlClusterCull);
+        drawCheckbox(ctx, rightColX + 100, togglesY, 90, UIKeys.VL_HIZ_CULL.get(), LightConfig.vlShadowHiz);
     }
 
-    private void renderOutlineTab(CLUIContext ctx, int contentX, int startY)
+    private void renderOutlineTab(UIContext ctx, int contentX, int startY)
     {
         int curY = startY;
 
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.OUTLINE_ENABLED.get(), LightConfig.outline);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.OUTLINE_ENABLED.get(), LightConfig.outline);
         curY += ITEM_SPACING;
 
-        ctx.batcher.text(CALKeys.OUTLINE_TARGET.get(), contentX, curY, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.OUTLINE_TARGET.get(), contentX, curY, UITheme.TEXT_PRIMARY);
         curY += 12;
 
-        String[] tLabels = { CALKeys.TARGET_ALL.get(), CALKeys.TARGET_ENTITIES.get(), CALKeys.TARGET_BLOCKS.get() };
+        String[] tLabels = { UIKeys.TARGET_ALL.get(), UIKeys.TARGET_ENTITIES.get(), UIKeys.TARGET_BLOCKS.get() };
 
         drawSegmentedBar(ctx, contentX, curY, COL_W, 14, tLabels, LightConfig.outlineTarget);
         curY += 20;
 
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.OUTLINE_FRONT_TOGGLE.get(), LightConfig.outlineFront);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.OUTLINE_FRONT_TOGGLE.get(), LightConfig.outlineFront);
         curY += ITEM_SPACING;
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.OUTLINE_GLOW_TOGGLE.get(), LightConfig.outlineGlow);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.OUTLINE_GLOW_TOGGLE.get(), LightConfig.outlineGlow);
 
         this.renderTrackpadColumn(ctx, this.outlineTracks, contentX + 215, startY);
     }
 
-    private void renderAutoLightsTab(CLUIContext ctx, int contentX, int startY)
+    private void renderAutoLightsTab(UIContext ctx, int contentX, int startY)
     {
         int curY = startY;
 
-        drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.AUTO_LIGHTS.get(), LightConfig.autoLights);
+        drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.AUTO_LIGHTS.get(), LightConfig.autoLights);
         curY += ITEM_SPACING;
 
         if (LightConfig.autoLights)
         {
-            drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.AUTO_LIGHT_CULLING.get(), LightConfig.autoLightCulling);
+            drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.AUTO_LIGHT_CULLING.get(), LightConfig.autoLightCulling);
             curY += ITEM_SPACING;
-            drawCheckbox(ctx, contentX, curY, COL_W, CALKeys.AUTO_LIGHT_SHADOWS.get(), LightConfig.autoLightShadows);
+            drawCheckbox(ctx, contentX, curY, COL_W, UIKeys.AUTO_LIGHT_SHADOWS.get(), LightConfig.autoLightShadows);
         }
 
         int rightColX = contentX + 215;
@@ -368,7 +368,7 @@ public class SettingsEngineTabs
             curY = startY;
         }
 
-        ctx.batcher.text(CALKeys.AUTO_LIGHT_ACTIVE.get(AutoLightManager.activeCount()), rightColX, curY, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.AUTO_LIGHT_ACTIVE.get(AutoLightManager.activeCount()), rightColX, curY, UITheme.TEXT_MUTED);
     }
 
     private boolean handleShadowsClick(int mx, int my, int btn, int startY, int contentX)
@@ -473,7 +473,7 @@ public class SettingsEngineTabs
         return this.clickTrackpadList(this.autoLightTracks, mx, my, btn);
     }
 
-    private void renderTrackpadColumn(CLUIContext ctx, List<TrackpadBinding> bindings, int x, int startY)
+    private void renderTrackpadColumn(UIContext ctx, List<TrackpadBinding> bindings, int x, int startY)
     {
         int curY = startY;
 
@@ -519,7 +519,7 @@ public class SettingsEngineTabs
         };
     }
 
-    private record TrackpadBinding(CLUITrackpad trackpad, DoubleSupplier getter)
+    private record TrackpadBinding(UITrackpad trackpad, DoubleSupplier getter)
     {
     }
 }

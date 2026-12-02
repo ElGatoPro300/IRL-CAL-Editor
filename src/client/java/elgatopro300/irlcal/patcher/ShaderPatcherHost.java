@@ -14,7 +14,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
 
-public final class CALPatcherHost implements PatcherHost {
+public final class ShaderPatcherHost implements PatcherHost {
     private static final Logger LOG = LoggerFactory.getLogger("IRL CAL Patcher");
 
     private static final List<String> BUNDLED = List.of(
@@ -69,6 +69,6 @@ public final class CALPatcherHost implements PatcherHost {
 
     @Override
     public InputStream openBundledPatch(String name) {
-        return CALPatcherHost.class.getResourceAsStream("/assets/cal/assets/patches/" + name);
+        return ShaderPatcherHost.class.getResourceAsStream("/assets/cal/assets/patches/" + name);
     }
 }

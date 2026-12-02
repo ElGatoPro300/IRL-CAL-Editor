@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.gizmo;
 
-import elgatopro300.irlcal.graphics.CalGlDraw;
+import elgatopro300.irlcal.graphics.GlDraw;
 import elgatopro300.irlcal.math.GizmoGeometryMath;
 
 import org.joml.Matrix3f;
@@ -25,8 +25,8 @@ public class GizmoRingsPass
     private final ArcSlot[] arcSlots = { new ArcSlot(), new ArcSlot(), new ArcSlot() };
     private final Vector2f arcScratch = new Vector2f();
 
-    private CalGlDraw.Mesh ringMesh;
-    private CalGlDraw.Mesh sphereMesh;
+    private GlDraw.Mesh ringMesh;
+    private GlDraw.Mesh sphereMesh;
 
     private float lastSphereScale = -1F;
     private float lastViewRadius = -1F;
@@ -88,7 +88,7 @@ public class GizmoRingsPass
                 slot.mesh.close();
             }
 
-            CalGlDraw.ColorBuffer builder = CalGlDraw.beginColor();
+            GlDraw.ColorBuffer builder = GlDraw.beginColor();
             float taper = this.arcScratch.y < 360F ? RING_TAPER_DEGREES : 0F;
 
             IDENTITY.clear();
@@ -145,7 +145,7 @@ public class GizmoRingsPass
             }
 
             float radius = GizmoConstants.RING_RADIUS_BASE * axesScale;
-            CalGlDraw.ColorBuffer builder = CalGlDraw.beginColor();
+            GlDraw.ColorBuffer builder = GlDraw.beginColor();
 
             IDENTITY.clear();
             this.primitives.sphere(builder, IDENTITY, radius, 24, 24, 1F, 1F, 1F, 1F);
@@ -168,7 +168,7 @@ public class GizmoRingsPass
             this.ringMesh.close();
         }
 
-        CalGlDraw.ColorBuffer builder = CalGlDraw.beginColor();
+        GlDraw.ColorBuffer builder = GlDraw.beginColor();
 
         IDENTITY.clear();
         this.primitives.arc3D(builder, IDENTITY, GizmoAxis.Y, radius, thickness, 1F, 1F, 1F, 1F, 0F, 360F, 64, 10, 0F);
@@ -192,7 +192,7 @@ public class GizmoRingsPass
 
     private static class ArcSlot
     {
-        CalGlDraw.Mesh mesh;
+        GlDraw.Mesh mesh;
         float radius = -1F;
         float thickness;
         float start;

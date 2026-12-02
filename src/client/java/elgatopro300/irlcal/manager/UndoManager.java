@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Pure snapshot-based undo/redo history manager for persistent lights.
  */
-public class CALUndoManager
+public class UndoManager
 {
     private static final Gson GSON = new Gson();
     private static final Type STATE_TYPE = new TypeToken<CALUndoState>() {}.getType();

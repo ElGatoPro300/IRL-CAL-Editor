@@ -3,8 +3,8 @@ package elgatopro300.irlcal.ui;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
-import elgatopro300.irlcal.ui.panels.CALEditorPanel;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.UIEditorPanel;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import net.minecraft.client.MinecraftClient;
@@ -13,7 +13,7 @@ import net.minecraft.util.math.Vec3d;
 /**
  * Full-screen editor host handling camera flight, input routing, and 3D gizmo overlay rendering.
  */
-public class CALEditorScreen extends CLUIScreen
+public class EditorScreen extends UIScreen
 {
     private final EditorSessionState sessionState;
 
@@ -21,22 +21,22 @@ public class CALEditorScreen extends CLUIScreen
     private double lastMouseX;
     private double lastMouseY;
 
-    public CALEditorScreen()
+    public EditorScreen()
     {
         this(new EditorSessionState());
     }
 
-    public CALEditorScreen(EditorSessionState sessionState)
+    public EditorScreen(EditorSessionState sessionState)
     {
-        super(new CALEditorPanel(sessionState));
+        super(new UIEditorPanel(sessionState));
         this.sessionState = sessionState;
     }
 
     @Override
     protected void onScreenDisplayed()
     {
-        CalSettings.INSTANCE.load();
-        this.sessionBackup = CalPlatform.enterEditorSession(CalSettings.INSTANCE.guiScale);
+        EditorSettings.INSTANCE.load();
+        this.sessionBackup = CalPlatform.enterEditorSession(EditorSettings.INSTANCE.guiScale);
     }
 
     @Override
@@ -46,8 +46,8 @@ public class CALEditorScreen extends CLUIScreen
 
         if (this.sessionBackup != null)
         {
-            CalSettings.INSTANCE.guiScale = CalPlatform.leaveEditorSession(this.sessionBackup);
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.guiScale = CalPlatform.leaveEditorSession(this.sessionBackup);
+            EditorSettings.INSTANCE.save();
             this.sessionBackup = null;
         }
     }
@@ -55,7 +55,7 @@ public class CALEditorScreen extends CLUIScreen
     @Override
     protected void onScreenCloseRequest()
     {
-        if (this.root instanceof CALEditorPanel panel)
+        if (this.root instanceof UIEditorPanel panel)
         {
             if (!panel.closing)
             {
@@ -82,11 +82,11 @@ public class CALEditorScreen extends CLUIScreen
             return true;
         }
 
-        if (this.root instanceof CALEditorPanel panel
+        if (this.root instanceof UIEditorPanel panel
             && !panel.showSettingsPopup
             && !panel.showPatcherPopup
             && !panel.searchFocused
-            && CLUITrackpad.activeEditingTrackpad == null
+            && UITrackpad.activeEditingTrackpad == null
             && LightGizmo.INSTANCE.onKeyPressed(keyCode, modifiers, this.lastMouseX, this.lastMouseY))
         {
             return true;
@@ -208,14 +208,14 @@ public class CALEditorScreen extends CLUIScreen
         this.updateCameraFlight();
 
         /*
-         * Draw the 3D gizmo/billboards directly via CalGlDraw in the GUI phase
+         * Draw the 3D gizmo/billboards directly via GlDraw in the GUI phase
          * (over the composited world, under the UI panels) so they survive Iris shader pipelines.
          */
         LightGizmo.INSTANCE.renderOverlay();
 
         super.onScreenRender(ctx, mouseX, mouseY, delta);
 
-        if (this.root instanceof CALEditorPanel panel && panel.closing && panel.isFullyClosed())
+        if (this.root instanceof UIEditorPanel panel && panel.closing && panel.isFullyClosed())
         {
             this.closeNativeScreen();
         }
@@ -245,7 +245,7 @@ public class CALEditorScreen extends CLUIScreen
         boolean settingsOpen = false;
         boolean searchFocused = false;
 
-        if (this.root instanceof CALEditorPanel panel)
+        if (this.root instanceof UIEditorPanel panel)
         {
             settingsOpen = panel.showSettingsPopup;
             searchFocused = panel.searchFocused;

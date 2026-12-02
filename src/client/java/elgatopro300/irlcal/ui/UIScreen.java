@@ -1,23 +1,23 @@
 package elgatopro300.irlcal.ui;
 
-import elgatopro300.irlcal.graphics.CLBatcher;
+import elgatopro300.irlcal.graphics.Batcher2D;
 import elgatopro300.irlcal.platform.CalScreenBase;
 
 /**
  * Version-independent base screen delegating native events through {@link CalScreenBase}.
  */
-public class CLUIScreen extends CalScreenBase
+public class UIScreen extends CalScreenBase
 {
-    protected final CLUIElement root;
+    protected final UIElement root;
     private long tickCount = 0L;
 
-    public CLUIScreen(CLUIElement root)
+    public UIScreen(UIElement root)
     {
         super();
         this.root = root;
     }
 
-    public CLUIElement getRoot()
+    public UIElement getRoot()
     {
         return this.root;
     }
@@ -43,8 +43,8 @@ public class CLUIScreen extends CalScreenBase
     @Override
     protected void onScreenRender(Object ctx, int mouseX, int mouseY, float delta)
     {
-        CLUIContext uiCtx = new CLUIContext();
-        uiCtx.batcher = new CLBatcher(ctx);
+        UIContext uiCtx = new UIContext();
+        uiCtx.batcher = new Batcher2D(ctx);
         uiCtx.mouseX = mouseX;
         uiCtx.mouseY = mouseY;
         uiCtx.screenW = this.width;

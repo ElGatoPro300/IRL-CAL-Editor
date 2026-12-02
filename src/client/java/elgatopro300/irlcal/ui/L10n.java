@@ -39,7 +39,7 @@ public class L10n
 
     public static String resolveLanguage()
     {
-        String configured = CalSettings.INSTANCE.language;
+        String configured = EditorSettings.INSTANCE.language;
 
         if (configured != null && !configured.isEmpty())
         {

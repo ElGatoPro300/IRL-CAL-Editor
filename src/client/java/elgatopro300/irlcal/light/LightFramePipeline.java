@@ -15,12 +15,12 @@ import org.joml.Matrix4f;
  * Shared frame pipeline orchestrator invoked by version-specific {@code GameRendererLightMixin}
  * and {@code CapturedRenderingStateClusterMixin} across all supported Minecraft versions.
  */
-public final class CalFramePipeline
+public final class LightFramePipeline
 {
     private static final boolean BBS_LOADED = FabricLoader.getInstance().isModLoaded("bbs");
     private static boolean irisCapturedThisFrame;
 
-    private CalFramePipeline()
+    private LightFramePipeline()
     {}
 
     /** Collects scene lights, runs shadow bakes, and profiles the bake pass. */

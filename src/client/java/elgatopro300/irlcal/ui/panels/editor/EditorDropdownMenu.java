@@ -1,10 +1,10 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UITheme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +28,7 @@ public class EditorDropdownMenu
         return this;
     }
 
-    public EditorDropdownMenu action(CLIcon icon, String label, String shortcut, boolean danger, Runnable onClick)
+    public EditorDropdownMenu action(Icon icon, String label, String shortcut, boolean danger, Runnable onClick)
     {
         this.entries.add(new Entry(false, icon, label, shortcut, false, false, danger, onClick));
         return this;
@@ -90,7 +90,7 @@ public class EditorDropdownMenu
         return h;
     }
 
-    public void render(CLUIContext ctx, int x, int y)
+    public void render(UIContext ctx, int x, int y)
     {
         if (this.entries.isEmpty())
         {
@@ -100,7 +100,7 @@ public class EditorDropdownMenu
         int w = this.computeWidth();
         int h = this.computeHeight();
 
-        CALTheme.drawContextMenuPanel(ctx, x, y, w, h);
+        UITheme.drawContextMenuPanel(ctx, x, y, w, h);
 
         int curY = y + 2;
 
@@ -108,7 +108,7 @@ public class EditorDropdownMenu
         {
             if (entry.separator)
             {
-                CALTheme.drawDividerH(ctx, x + 6, curY + 2, w - 12);
+                UITheme.drawDividerH(ctx, x + 6, curY + 2, w - 12);
                 curY += SEP_H;
                 continue;
             }
@@ -118,36 +118,36 @@ public class EditorDropdownMenu
 
             if (hover)
             {
-                int barCol = entry.danger ? CALTheme.ACCENT_RED : CALTheme.primaryColor();
+                int barCol = entry.danger ? UITheme.ACCENT_RED : UITheme.primaryColor();
 
-                ctx.batcher.box(x + 2, curY, x + w - 2, curY + ITEM_H, CALTheme.surfaceLight());
+                ctx.batcher.box(x + 2, curY, x + w - 2, curY + ITEM_H, UITheme.surfaceLight());
                 ctx.batcher.gradientH(
                     x + 2,
                     curY,
                     x + w - 2,
                     curY + ITEM_H,
-                    CALTheme.withAlpha(barCol, 0.22F),
-                    CALTheme.withAlpha(barCol, 0.04F)
+                    UITheme.withAlpha(barCol, 0.22F),
+                    UITheme.withAlpha(barCol, 0.04F)
                 );
                 ctx.batcher.box(x + 2, curY + 1, x + 4, curY + ITEM_H - 1, barCol);
             }
 
-            CLIcon drawIcon = entry.toggle
-                ? (entry.checked ? CalLightsIcons.CHECKMARK : null)
+            Icon drawIcon = entry.toggle
+                ? (entry.checked ? Icons.CHECKMARK : null)
                 : entry.icon;
 
             if (drawIcon != null)
             {
                 int iconTint = entry.danger
-                    ? (hover ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY)
-                    : (entry.toggle && entry.checked ? CALTheme.primaryColor() : (hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY));
+                    ? (hover ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY)
+                    : (entry.toggle && entry.checked ? UITheme.primaryColor() : (hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY));
 
                 ctx.batcher.icon(drawIcon, x + PAD_X, curY + (ITEM_H - drawIcon.h) / 2, iconTint);
             }
 
             int textColor = entry.danger
-                ? (hover ? CALTheme.ACCENT_RED : CALTheme.TEXT_PRIMARY)
-                : (hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+                ? (hover ? UITheme.ACCENT_RED : UITheme.TEXT_PRIMARY)
+                : (hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
 
             ctx.batcher.text(entry.label, x + 26, curY + 5, textColor);
 
@@ -155,7 +155,7 @@ public class EditorDropdownMenu
             {
                 int sw = CalPlatform.textWidth(entry.shortcut);
 
-                ctx.batcher.text(entry.shortcut, x + w - sw - 8, curY + 5, CALTheme.TEXT_MUTED);
+                ctx.batcher.text(entry.shortcut, x + w - sw - 8, curY + 5, UITheme.TEXT_MUTED);
             }
 
             curY += ITEM_H;
@@ -201,7 +201,7 @@ public class EditorDropdownMenu
 
     private record Entry(
         boolean separator,
-        CLIcon icon,
+        Icon icon,
         String label,
         String shortcut,
         boolean toggle,

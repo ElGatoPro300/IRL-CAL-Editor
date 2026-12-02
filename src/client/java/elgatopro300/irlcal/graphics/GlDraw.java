@@ -16,7 +16,7 @@ import java.util.Arrays;
  * Version-independent OpenGL 3.3 Core renderer for 3D gizmo passes and wire light guides.
  * Isolates all 3D editor geometry from Minecraft's shifting BufferBuilder/ShaderProgram APIs.
  */
-public final class CalGlDraw
+public final class GlDraw
 {
     private static final String COLOR_VERT = """
         #version 330 core
@@ -81,7 +81,7 @@ public final class CalGlDraw
     private static int streamVbo;
     private static final float[] MVP_BUF = new float[16];
 
-    private CalGlDraw()
+    private GlDraw()
     {}
 
     /** Starts an expandable immediate buffer for position+color vertices. */
@@ -132,7 +132,7 @@ public final class CalGlDraw
         {
             String log = GL20.glGetProgramInfoLog(prog);
             GL20.glDeleteProgram(prog);
-            throw new IllegalStateException("CalGlDraw shader link failed: " + log);
+            throw new IllegalStateException("GlDraw shader link failed: " + log);
         }
 
         return prog;
@@ -149,7 +149,7 @@ public final class CalGlDraw
         {
             String log = GL20.glGetShaderInfoLog(shader);
             GL20.glDeleteShader(shader);
-            throw new IllegalStateException("CalGlDraw shader compile failed: " + log);
+            throw new IllegalStateException("GlDraw shader compile failed: " + log);
         }
 
         return shader;

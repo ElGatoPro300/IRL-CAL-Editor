@@ -1,9 +1,9 @@
 package elgatopro300.irlcal.ui.panels.timeline;
 
 import elgatopro300.irlcal.animation.LightInterpolation;
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
-import elgatopro300.irlcal.ui.CALKeys;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
+import elgatopro300.irlcal.ui.UIKeys;
 
 /**
  * Icon, color, label, and scalar range metadata for animation tracks and easing curves.
@@ -14,71 +14,71 @@ public final class TimelineTrackCatalog
     {
     }
 
-    public static CLIcon getInterpIcon(LightInterpolation interp)
+    public static Icon getInterpIcon(LightInterpolation interp)
     {
         if (interp == null)
         {
-            return CalLightsIcons.INTERP_LINEAR;
+            return Icons.INTERP_LINEAR;
         }
 
         return switch (interp)
         {
-            case STEP -> CalLightsIcons.INTERP_STEP;
-            case LINEAR -> CalLightsIcons.INTERP_LINEAR;
-            case CONSTANT -> CalLightsIcons.INTERP_CONST;
-            case SINE_IN -> CalLightsIcons.INTERP_SINE_IN;
-            case SINE_OUT -> CalLightsIcons.INTERP_SINE_OUT;
-            case SINE_INOUT -> CalLightsIcons.INTERP_SINE_INOUT;
-            case CIRCLE_IN -> CalLightsIcons.INTERP_CIRCLE_IN;
-            case CIRCLE_OUT -> CalLightsIcons.INTERP_CIRCLE_OUT;
-            case CIRCLE_INOUT -> CalLightsIcons.INTERP_CIRCLE_INOUT;
-            case QUAD_IN -> CalLightsIcons.INTERP_QUAD_IN;
-            case QUAD_OUT -> CalLightsIcons.INTERP_QUAD_OUT;
-            case QUAD_INOUT -> CalLightsIcons.INTERP_QUAD_INOUT;
-            case CUBIC_IN -> CalLightsIcons.INTERP_CUBIC_IN;
-            case CUBIC_OUT -> CalLightsIcons.INTERP_CUBIC_OUT;
-            case CUBIC_INOUT -> CalLightsIcons.INTERP_CUBIC_INOUT;
-            case QUART_IN -> CalLightsIcons.INTERP_QUART_IN;
-            case QUART_OUT -> CalLightsIcons.INTERP_QUART_OUT;
-            case QUART_INOUT -> CalLightsIcons.INTERP_QUART_INOUT;
-            case QUINT_IN -> CalLightsIcons.INTERP_QUINT_IN;
-            case QUINT_OUT -> CalLightsIcons.INTERP_QUINT_OUT;
-            case QUINT_INOUT -> CalLightsIcons.INTERP_QUINT_INOUT;
-            case EXP_IN -> CalLightsIcons.INTERP_EXP_IN;
-            case EXP_OUT -> CalLightsIcons.INTERP_EXP_OUT;
-            case EXP_INOUT -> CalLightsIcons.INTERP_EXP_INOUT;
-            case BACK_IN -> CalLightsIcons.INTERP_BACK_IN;
-            case BACK_OUT -> CalLightsIcons.INTERP_BACK_OUT;
-            case BACK_INOUT -> CalLightsIcons.INTERP_BACK_INOUT;
-            case ELASTIC_IN -> CalLightsIcons.INTERP_ELASTIC_IN;
-            case ELASTIC_OUT -> CalLightsIcons.INTERP_ELASTIC_OUT;
-            case ELASTIC_INOUT -> CalLightsIcons.INTERP_ELASTIC_INOUT;
-            case BOUNCE_IN -> CalLightsIcons.INTERP_BOUNCE_IN;
-            case BOUNCE_OUT -> CalLightsIcons.INTERP_BOUNCE_OUT;
-            case BOUNCE_INOUT -> CalLightsIcons.INTERP_BOUNCE_INOUT;
+            case STEP -> Icons.INTERP_STEP;
+            case LINEAR -> Icons.INTERP_LINEAR;
+            case CONSTANT -> Icons.INTERP_CONST;
+            case SINE_IN -> Icons.INTERP_SINE_IN;
+            case SINE_OUT -> Icons.INTERP_SINE_OUT;
+            case SINE_INOUT -> Icons.INTERP_SINE_INOUT;
+            case CIRCLE_IN -> Icons.INTERP_CIRCLE_IN;
+            case CIRCLE_OUT -> Icons.INTERP_CIRCLE_OUT;
+            case CIRCLE_INOUT -> Icons.INTERP_CIRCLE_INOUT;
+            case QUAD_IN -> Icons.INTERP_QUAD_IN;
+            case QUAD_OUT -> Icons.INTERP_QUAD_OUT;
+            case QUAD_INOUT -> Icons.INTERP_QUAD_INOUT;
+            case CUBIC_IN -> Icons.INTERP_CUBIC_IN;
+            case CUBIC_OUT -> Icons.INTERP_CUBIC_OUT;
+            case CUBIC_INOUT -> Icons.INTERP_CUBIC_INOUT;
+            case QUART_IN -> Icons.INTERP_QUART_IN;
+            case QUART_OUT -> Icons.INTERP_QUART_OUT;
+            case QUART_INOUT -> Icons.INTERP_QUART_INOUT;
+            case QUINT_IN -> Icons.INTERP_QUINT_IN;
+            case QUINT_OUT -> Icons.INTERP_QUINT_OUT;
+            case QUINT_INOUT -> Icons.INTERP_QUINT_INOUT;
+            case EXP_IN -> Icons.INTERP_EXP_IN;
+            case EXP_OUT -> Icons.INTERP_EXP_OUT;
+            case EXP_INOUT -> Icons.INTERP_EXP_INOUT;
+            case BACK_IN -> Icons.INTERP_BACK_IN;
+            case BACK_OUT -> Icons.INTERP_BACK_OUT;
+            case BACK_INOUT -> Icons.INTERP_BACK_INOUT;
+            case ELASTIC_IN -> Icons.INTERP_ELASTIC_IN;
+            case ELASTIC_OUT -> Icons.INTERP_ELASTIC_OUT;
+            case ELASTIC_INOUT -> Icons.INTERP_ELASTIC_INOUT;
+            case BOUNCE_IN -> Icons.INTERP_BOUNCE_IN;
+            case BOUNCE_OUT -> Icons.INTERP_BOUNCE_OUT;
+            case BOUNCE_INOUT -> Icons.INTERP_BOUNCE_INOUT;
         };
     }
 
-    public static CLIcon getTrackIcon(String property)
+    public static Icon getTrackIcon(String property)
     {
         if (property == null)
         {
-            return CalLightsIcons.HELP;
+            return Icons.HELP;
         }
 
         return switch (property)
         {
-            case "transform" -> CalLightsIcons.MOVE_TO;
-            case "rotation" -> CalLightsIcons.ORBIT;
-            case "color" -> CalLightsIcons.COLOR;
-            case "intensity" -> CalLightsIcons.LIGHT;
-            case "radius" -> CalLightsIcons.SPHERE;
-            case "angle", "soft" -> CalLightsIcons.ARC;
-            case "distance" -> CalLightsIcons.LINE;
+            case "transform" -> Icons.MOVE_TO;
+            case "rotation" -> Icons.ORBIT;
+            case "color" -> Icons.COLOR;
+            case "intensity" -> Icons.LIGHT;
+            case "radius" -> Icons.SPHERE;
+            case "angle", "soft" -> Icons.ARC;
+            case "distance" -> Icons.LINE;
             case "fogEnabled", "beamStrength", "vlDensity", "anisotropy", "shadowEnabled", "bulbSize",
                  "profVlIntensity", "profVlMaxDist", "profVlTipBoost", "profVlTipRadius",
-                 "profOutStrength", "profOutFresnel", "profOutBack", "profOutFront", "profOutGlow" -> CalLightsIcons.FADING;
-            default -> CalLightsIcons.HELP;
+                 "profOutStrength", "profOutFresnel", "profOutBack", "profOutFront", "profOutGlow" -> Icons.FADING;
+            default -> Icons.HELP;
         };
     }
 
@@ -91,29 +91,29 @@ public final class TimelineTrackCatalog
 
         return switch (property)
         {
-            case "transform" -> CALKeys.TRANSFORM.get();
-            case "rotation" -> CALKeys.DIRECTION.get();
-            case "color" -> CALKeys.COLOR.get();
-            case "intensity" -> CALKeys.PROP_INTENSITY_LABEL.get();
-            case "radius" -> CALKeys.PROP_RADIUS_LABEL.get();
-            case "angle" -> CALKeys.PROP_OUTER_ANGLE_LABEL.get();
-            case "soft" -> CALKeys.PROP_SOFT.get();
-            case "distance" -> CALKeys.PROP_DISTANCE_LABEL.get();
-            case "shadowEnabled" -> CALKeys.PANEL_SHADOW_ENABLED.get();
-            case "bulbSize" -> CALKeys.PROP_SHADOW_SOFTNESS_LABEL.get();
-            case "fogEnabled" -> CALKeys.PANEL_FOG_ENABLED.get();
-            case "vlDensity" -> CALKeys.PROP_FOG_DENSITY_LABEL.get();
-            case "beamStrength" -> CALKeys.PROP_FOG_DISPERSION_LABEL.get();
-            case "anisotropy" -> CALKeys.PROP_FOG_ANISOTROPY_LABEL.get();
-            case "profVlIntensity" -> CALKeys.VL_INTENSITY.get();
-            case "profVlMaxDist" -> CALKeys.VL_MAX_DIST.get();
-            case "profVlTipBoost" -> CALKeys.VL_TIP_BOOST.get();
-            case "profVlTipRadius" -> CALKeys.VL_TIP_RADIUS.get();
-            case "profOutStrength" -> CALKeys.OUTLINE_STRENGTH.get();
-            case "profOutFresnel" -> CALKeys.OUTLINE_FRESNEL_POWER.get();
-            case "profOutBack" -> CALKeys.OUTLINE_BACK.get();
-            case "profOutFront" -> CALKeys.OUTLINE_FRONT_STRENGTH.get();
-            case "profOutGlow" -> CALKeys.OUTLINE_GLOW_STRENGTH.get();
+            case "transform" -> UIKeys.TRANSFORM.get();
+            case "rotation" -> UIKeys.DIRECTION.get();
+            case "color" -> UIKeys.COLOR.get();
+            case "intensity" -> UIKeys.PROP_INTENSITY_LABEL.get();
+            case "radius" -> UIKeys.PROP_RADIUS_LABEL.get();
+            case "angle" -> UIKeys.PROP_OUTER_ANGLE_LABEL.get();
+            case "soft" -> UIKeys.PROP_SOFT.get();
+            case "distance" -> UIKeys.PROP_DISTANCE_LABEL.get();
+            case "shadowEnabled" -> UIKeys.PANEL_SHADOW_ENABLED.get();
+            case "bulbSize" -> UIKeys.PROP_SHADOW_SOFTNESS_LABEL.get();
+            case "fogEnabled" -> UIKeys.PANEL_FOG_ENABLED.get();
+            case "vlDensity" -> UIKeys.PROP_FOG_DENSITY_LABEL.get();
+            case "beamStrength" -> UIKeys.PROP_FOG_DISPERSION_LABEL.get();
+            case "anisotropy" -> UIKeys.PROP_FOG_ANISOTROPY_LABEL.get();
+            case "profVlIntensity" -> UIKeys.VL_INTENSITY.get();
+            case "profVlMaxDist" -> UIKeys.VL_MAX_DIST.get();
+            case "profVlTipBoost" -> UIKeys.VL_TIP_BOOST.get();
+            case "profVlTipRadius" -> UIKeys.VL_TIP_RADIUS.get();
+            case "profOutStrength" -> UIKeys.OUTLINE_STRENGTH.get();
+            case "profOutFresnel" -> UIKeys.OUTLINE_FRESNEL_POWER.get();
+            case "profOutBack" -> UIKeys.OUTLINE_BACK.get();
+            case "profOutFront" -> UIKeys.OUTLINE_FRONT_STRENGTH.get();
+            case "profOutGlow" -> UIKeys.OUTLINE_GLOW_STRENGTH.get();
             default -> property;
         };
     }

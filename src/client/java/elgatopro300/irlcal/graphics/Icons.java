@@ -8,301 +8,301 @@ import java.util.Map;
  * Icon registry matching BBS CML 3.0's {@code icons.png} + {@code icons_extra.png}
  * atlases alongside CAL light &amp; flare textures.
  */
-public class CalLightsIcons
+public class Icons
 {
-    public static final Map<String, CLIcon> ALL_ICONS = new HashMap<>();
-    public static final CLIcon NONE = new CLIcon(null, "none", 0, 0);
+    public static final Map<String, Icon> ALL_ICONS = new HashMap<>();
+    public static final Icon NONE = new Icon(null, "none", 0, 0);
 
-    public static CLTexture ICONS_TEXTURE;
-    public static CLTexture ICONS_EXTRA_TEXTURE;
-    public static CLTexture FLARE_TEXTURE;
-    public static CLTexture FLARE_GLOW_TEXTURE;
-    public static CLTexture FLARE_RAY_TEXTURE;
-    public static CLTexture POINT_LIGHT_STATIC_TEXTURE;
-    public static CLTexture POINT_LIGHT_TINT_TEXTURE;
-    public static CLTexture SPOT_LIGHT_STATIC_TEXTURE;
-    public static CLTexture SPOT_LIGHT_TINT_TEXTURE;
+    public static Texture ICONS_TEXTURE;
+    public static Texture ICONS_EXTRA_TEXTURE;
+    public static Texture FLARE_TEXTURE;
+    public static Texture FLARE_GLOW_TEXTURE;
+    public static Texture FLARE_RAY_TEXTURE;
+    public static Texture POINT_LIGHT_STATIC_TEXTURE;
+    public static Texture POINT_LIGHT_TINT_TEXTURE;
+    public static Texture SPOT_LIGHT_STATIC_TEXTURE;
+    public static Texture SPOT_LIGHT_TINT_TEXTURE;
 
     /* CAL custom light & gizmo icons */
-    public static CLIcon POINT_LIGHT;
-    public static CLIcon SPOT_LIGHT;
-    public static CLIcon GIZMO;
+    public static Icon POINT_LIGHT;
+    public static Icon SPOT_LIGHT;
+    public static Icon GIZMO;
 
     /* Row y=0 */
-    public static CLIcon GEAR;
-    public static CLIcon MORE;
-    public static CLIcon SAVED;
-    public static CLIcon SAVE;
-    public static CLIcon ADD;
-    public static CLIcon DUPE;
-    public static CLIcon REMOVE;
-    public static CLIcon POSE;
-    public static CLIcon FILTER;
-    public static CLIcon MOVE_UP;
-    public static CLIcon MOVE_DOWN;
-    public static CLIcon LOCKED;
-    public static CLIcon UNLOCKED;
-    public static CLIcon COPY;
-    public static CLIcon PASTE;
-    public static CLIcon CUT;
-    public static CLIcon REFRESH;
+    public static Icon GEAR;
+    public static Icon MORE;
+    public static Icon SAVED;
+    public static Icon SAVE;
+    public static Icon ADD;
+    public static Icon DUPE;
+    public static Icon REMOVE;
+    public static Icon POSE;
+    public static Icon FILTER;
+    public static Icon MOVE_UP;
+    public static Icon MOVE_DOWN;
+    public static Icon LOCKED;
+    public static Icon UNLOCKED;
+    public static Icon COPY;
+    public static Icon PASTE;
+    public static Icon CUT;
+    public static Icon REFRESH;
 
     /* Row y=16 */
-    public static CLIcon DOWNLOAD;
-    public static CLIcon UPLOAD;
-    public static CLIcon SERVER;
-    public static CLIcon FOLDER;
-    public static CLIcon IMAGE;
-    public static CLIcon EDIT;
-    public static CLIcon MATERIAL;
-    public static CLIcon CLOSE;
-    public static CLIcon LIMB;
-    public static CLIcon CODE;
-    public static CLIcon MOVE_LEFT;
-    public static CLIcon MOVE_RIGHT;
-    public static CLIcon HELP;
-    public static CLIcon LEFT_HANDLE;
-    public static CLIcon MAIN_HANDLE;
-    public static CLIcon RIGHT_HANDLE;
-    public static CLIcon REVERSE;
-    public static CLIcon BLOCK;
+    public static Icon DOWNLOAD;
+    public static Icon UPLOAD;
+    public static Icon SERVER;
+    public static Icon FOLDER;
+    public static Icon IMAGE;
+    public static Icon EDIT;
+    public static Icon MATERIAL;
+    public static Icon CLOSE;
+    public static Icon LIMB;
+    public static Icon CODE;
+    public static Icon MOVE_LEFT;
+    public static Icon MOVE_RIGHT;
+    public static Icon HELP;
+    public static Icon LEFT_HANDLE;
+    public static Icon MAIN_HANDLE;
+    public static Icon RIGHT_HANDLE;
+    public static Icon REVERSE;
+    public static Icon BLOCK;
 
     /* Row y=32 */
-    public static CLIcon FAVORITE;
-    public static CLIcon VISIBLE;
-    public static CLIcon INVISIBLE;
-    public static CLIcon PLAY;
-    public static CLIcon PAUSE;
-    public static CLIcon MAXIMIZE;
-    public static CLIcon MINIMIZE;
-    public static CLIcon STOP;
-    public static CLIcon FULLSCREEN;
-    public static CLIcon ALL_DIRECTIONS;
-    public static CLIcon SPHERE;
-    public static CLIcon SHIFT_TO;
-    public static CLIcon SHIFT_FORWARD;
-    public static CLIcon SHIFT_BACKWARD;
-    public static CLIcon MOVE_TO;
-    public static CLIcon GRAPH;
+    public static Icon FAVORITE;
+    public static Icon VISIBLE;
+    public static Icon INVISIBLE;
+    public static Icon PLAY;
+    public static Icon PAUSE;
+    public static Icon MAXIMIZE;
+    public static Icon MINIMIZE;
+    public static Icon STOP;
+    public static Icon FULLSCREEN;
+    public static Icon ALL_DIRECTIONS;
+    public static Icon SPHERE;
+    public static Icon SHIFT_TO;
+    public static Icon SHIFT_FORWARD;
+    public static Icon SHIFT_BACKWARD;
+    public static Icon MOVE_TO;
+    public static Icon GRAPH;
 
     /* Row y=48 */
-    public static CLIcon WRENCH;
-    public static CLIcon EXCLAMATION;
-    public static CLIcon LEFTLOAD;
-    public static CLIcon RIGHTLOAD;
-    public static CLIcon BUBBLE;
-    public static CLIcon FILE;
-    public static CLIcon PROCESSOR;
-    public static CLIcon MAZE;
-    public static CLIcon BOOKMARK;
-    public static CLIcon SOUND;
-    public static CLIcon SEARCH;
-    public static CLIcon CYLINDER;
-    public static CLIcon LINE;
-    public static CLIcon REDO;
-    public static CLIcon UNDO;
-    public static CLIcon CONSOLE;
+    public static Icon WRENCH;
+    public static Icon EXCLAMATION;
+    public static Icon LEFTLOAD;
+    public static Icon RIGHTLOAD;
+    public static Icon BUBBLE;
+    public static Icon FILE;
+    public static Icon PROCESSOR;
+    public static Icon MAZE;
+    public static Icon BOOKMARK;
+    public static Icon SOUND;
+    public static Icon SEARCH;
+    public static Icon CYLINDER;
+    public static Icon LINE;
+    public static Icon REDO;
+    public static Icon UNDO;
+    public static Icon CONSOLE;
 
     /* Row y=64 */
-    public static CLIcon IN;
-    public static CLIcon OUT;
-    public static CLIcon PROPERTIES;
-    public static CLIcon FONT;
-    public static CLIcon FRUSTUM;
-    public static CLIcon FRAME_NEXT;
-    public static CLIcon FRAME_PREV;
-    public static CLIcon FORWARD;
-    public static CLIcon BACKWARD;
-    public static CLIcon PLANE;
-    public static CLIcon HELICOPTER;
-    public static CLIcon ORBIT;
-    public static CLIcon CURVES;
-    public static CLIcon ENVELOPE;
-    public static CLIcon PLAYER;
-    public static CLIcon TRASH;
+    public static Icon IN;
+    public static Icon OUT;
+    public static Icon PROPERTIES;
+    public static Icon FONT;
+    public static Icon FRUSTUM;
+    public static Icon FRAME_NEXT;
+    public static Icon FRAME_PREV;
+    public static Icon FORWARD;
+    public static Icon BACKWARD;
+    public static Icon PLANE;
+    public static Icon HELICOPTER;
+    public static Icon ORBIT;
+    public static Icon CURVES;
+    public static Icon ENVELOPE;
+    public static Icon PLAYER;
+    public static Icon TRASH;
 
     /* Row y=80 */
-    public static CLIcon YOUTUBE;
-    public static CLIcon TWITTER;
-    public static CLIcon CHICKEN;
-    public static CLIcon SPRAY;
-    public static CLIcon BUCKET;
-    public static CLIcon TREE;
-    public static CLIcon CROPS;
-    public static CLIcon SLAB;
-    public static CLIcon STAIR;
-    public static CLIcon GLOBE;
-    public static CLIcon BULLET;
-    public static CLIcon PARTICLE;
-    public static CLIcon SCENE;
-    public static CLIcon EDITOR;
-    public static CLIcon LOOKING;
-    public static CLIcon EXTERNAL;
+    public static Icon YOUTUBE;
+    public static Icon TWITTER;
+    public static Icon CHICKEN;
+    public static Icon SPRAY;
+    public static Icon BUCKET;
+    public static Icon TREE;
+    public static Icon CROPS;
+    public static Icon SLAB;
+    public static Icon STAIR;
+    public static Icon GLOBE;
+    public static Icon BULLET;
+    public static Icon PARTICLE;
+    public static Icon SCENE;
+    public static Icon EDITOR;
+    public static Icon LOOKING;
+    public static Icon EXTERNAL;
 
     /* Row y=96 */
-    public static CLIcon FILM;
-    public static CLIcon OUTLINE;
-    public static CLIcon BRICKS;
-    public static CLIcon CONVERT;
-    public static CLIcon JOYSTICK;
-    public static CLIcon CUP;
-    public static CLIcon CHECKMARK;
-    public static CLIcon STRUCTURE;
-    public static CLIcon ARC;
-    public static CLIcon LIST;
-    public static CLIcon SETTINGS;
-    public static CLIcon GALLERY;
-    public static CLIcon EXCHANGE;
-    public static CLIcon ARROW_UP;
-    public static CLIcon ARROW_DOWN;
-    public static CLIcon ARROW_RIGHT;
+    public static Icon FILM;
+    public static Icon OUTLINE;
+    public static Icon BRICKS;
+    public static Icon CONVERT;
+    public static Icon JOYSTICK;
+    public static Icon CUP;
+    public static Icon CHECKMARK;
+    public static Icon STRUCTURE;
+    public static Icon ARC;
+    public static Icon LIST;
+    public static Icon SETTINGS;
+    public static Icon GALLERY;
+    public static Icon EXCHANGE;
+    public static Icon ARROW_UP;
+    public static Icon ARROW_DOWN;
+    public static Icon ARROW_RIGHT;
 
     /* Row y=112 */
-    public static CLIcon ARROW_LEFT;
-    public static CLIcon HEART;
-    public static CLIcon SHARD;
-    public static CLIcon POINTER;
-    public static CLIcon SNOWFLAKE;
-    public static CLIcon OUTLINE_SPHERE;
-    public static CLIcon CAMERA;
-    public static CLIcon FADING;
-    public static CLIcon TIME;
-    public static CLIcon LIGHT;
-    public static CLIcon KEY_CAP;
-    public static CLIcon LEFT_STICK;
-    public static CLIcon RIGHT_STICK;
-    public static CLIcon TRIGGER;
-    public static CLIcon KEY;
-    public static CLIcon VOICE;
+    public static Icon ARROW_LEFT;
+    public static Icon HEART;
+    public static Icon SHARD;
+    public static Icon POINTER;
+    public static Icon SNOWFLAKE;
+    public static Icon OUTLINE_SPHERE;
+    public static Icon CAMERA;
+    public static Icon FADING;
+    public static Icon TIME;
+    public static Icon LIGHT;
+    public static Icon KEY_CAP;
+    public static Icon LEFT_STICK;
+    public static Icon RIGHT_STICK;
+    public static Icon TRIGGER;
+    public static Icon KEY;
+    public static Icon VOICE;
 
     /* Row y=128 */
-    public static CLIcon TWITCH;
-    public static CLIcon BILIBILI;
-    public static CLIcon TIKTOK;
-    public static CLIcon LINK;
-    public static CLIcon USER;
-    public static CLIcon MORPH;
-    public static CLIcon SCALE;
-    public static CLIcon X;
-    public static CLIcon Y;
-    public static CLIcon Z;
-    public static CLIcon VIDEO_CAMERA;
-    public static CLIcon COLOR;
-    public static CLIcon CLIP_HANLDE_LEFT;
-    public static CLIcon CLIP_HANLDE_RIGHT;
-    public static CLIcon ACTION;
-    public static CLIcon DROP;
-    public static CLIcon ONION_SKIN;
+    public static Icon TWITCH;
+    public static Icon BILIBILI;
+    public static Icon TIKTOK;
+    public static Icon LINK;
+    public static Icon USER;
+    public static Icon MORPH;
+    public static Icon SCALE;
+    public static Icon X;
+    public static Icon Y;
+    public static Icon Z;
+    public static Icon VIDEO_CAMERA;
+    public static Icon COLOR;
+    public static Icon CLIP_HANLDE_LEFT;
+    public static Icon CLIP_HANLDE_RIGHT;
+    public static Icon ACTION;
+    public static Icon DROP;
+    public static Icon ONION_SKIN;
 
     /* Row y=144 */
-    public static CLIcon SUN;
-    public static CLIcon STOPWATCH;
-    public static CLIcon HEART_ALT;
-    public static CLIcon SKULL;
-    public static CLIcon SHAPES;
-    public static CLIcon SQUARE;
-    public static CLIcon TRIANGLE;
-    public static CLIcon DIAMOND;
-    public static CLIcon CIRCLE;
-    public static CLIcon TRI_STAR;
-    public static CLIcon FOUR_STAR;
-    public static CLIcon FIVE_STAR;
-    public static CLIcon SIX_STAR;
-    public static CLIcon LIKE;
-    public static CLIcon DISLIKE;
-    public static CLIcon LAYOUT;
+    public static Icon SUN;
+    public static Icon STOPWATCH;
+    public static Icon HEART_ALT;
+    public static Icon SKULL;
+    public static Icon SHAPES;
+    public static Icon SQUARE;
+    public static Icon TRIANGLE;
+    public static Icon DIAMOND;
+    public static Icon CIRCLE;
+    public static Icon TRI_STAR;
+    public static Icon FOUR_STAR;
+    public static Icon FIVE_STAR;
+    public static Icon SIX_STAR;
+    public static Icon LIKE;
+    public static Icon DISLIKE;
+    public static Icon LAYOUT;
 
     /* Row y=160 */
-    public static CLIcon HORIZONTAL;
-    public static CLIcon VERTICAL;
-    public static CLIcon IK;
-    public static CLIcon PHYSICS;
-    public static CLIcon EYEDROPPER;
-    public static CLIcon MODEL_EDITOR;
-    public static CLIcon GEOMETRY_EDITOR;
-    public static CLIcon WARNING;
-    public static CLIcon HORIZONTAL_ARROW;
-    public static CLIcon VERTICAL_ARROW;
-    public static CLIcon INVENTORY;
-    public static CLIcon SPACE_GLOBAL;
-    public static CLIcon SPACE_LOCAL;
-    public static CLIcon SPACE_VIEW;
-    public static CLIcon SPACE_PARENT;
-    public static CLIcon BRUSH;
-    public static CLIcon ERASER;
+    public static Icon HORIZONTAL;
+    public static Icon VERTICAL;
+    public static Icon IK;
+    public static Icon PHYSICS;
+    public static Icon EYEDROPPER;
+    public static Icon MODEL_EDITOR;
+    public static Icon GEOMETRY_EDITOR;
+    public static Icon WARNING;
+    public static Icon HORIZONTAL_ARROW;
+    public static Icon VERTICAL_ARROW;
+    public static Icon INVENTORY;
+    public static Icon SPACE_GLOBAL;
+    public static Icon SPACE_LOCAL;
+    public static Icon SPACE_VIEW;
+    public static Icon SPACE_PARENT;
+    public static Icon BRUSH;
+    public static Icon ERASER;
 
     /* Row y=176 */
-    public static CLIcon DROPPER;
-    public static CLIcon DEGRADED;
-    public static CLIcon HELMET;
-    public static CLIcon CHESTPLATE;
-    public static CLIcon LEGINGS;
-    public static CLIcon BOOTS;
-    public static CLIcon NEWSPAPER;
-    public static CLIcon PICKAXE;
-    public static CLIcon SWORD;
-    public static CLIcon DISCORD;
-    public static CLIcon IMAGEN;
-    public static CLIcon MOON;
+    public static Icon DROPPER;
+    public static Icon DEGRADED;
+    public static Icon HELMET;
+    public static Icon CHESTPLATE;
+    public static Icon LEGINGS;
+    public static Icon BOOTS;
+    public static Icon NEWSPAPER;
+    public static Icon PICKAXE;
+    public static Icon SWORD;
+    public static Icon DISCORD;
+    public static Icon IMAGEN;
+    public static Icon MOON;
 
     /* Easing & interpolation rows y=208, 224, 240 */
-    public static CLIcon INTERP_LINEAR;
-    public static CLIcon INTERP_CONST;
-    public static CLIcon INTERP_STEP;
-    public static CLIcon INTERP_QUAD_INOUT;
-    public static CLIcon INTERP_CUBIC_INOUT;
-    public static CLIcon INTERP_QUART_INOUT;
-    public static CLIcon INTERP_QUINT_INOUT;
-    public static CLIcon INTERP_EXP_INOUT;
-    public static CLIcon INTERP_BACK_INOUT;
-    public static CLIcon INTERP_ELASTIC_INOUT;
-    public static CLIcon INTERP_BOUNCE_INOUT;
-    public static CLIcon INTERP_SINE_INOUT;
-    public static CLIcon INTERP_CIRCLE_INOUT;
-    public static CLIcon INTERP_BEZIER;
-    public static CLIcon INTERP_AKIMA;
-    public static CLIcon INTERP_MAKIMA;
+    public static Icon INTERP_LINEAR;
+    public static Icon INTERP_CONST;
+    public static Icon INTERP_STEP;
+    public static Icon INTERP_QUAD_INOUT;
+    public static Icon INTERP_CUBIC_INOUT;
+    public static Icon INTERP_QUART_INOUT;
+    public static Icon INTERP_QUINT_INOUT;
+    public static Icon INTERP_EXP_INOUT;
+    public static Icon INTERP_BACK_INOUT;
+    public static Icon INTERP_ELASTIC_INOUT;
+    public static Icon INTERP_BOUNCE_INOUT;
+    public static Icon INTERP_SINE_INOUT;
+    public static Icon INTERP_CIRCLE_INOUT;
+    public static Icon INTERP_BEZIER;
+    public static Icon INTERP_AKIMA;
+    public static Icon INTERP_MAKIMA;
 
-    public static CLIcon INTERP_CUBIC;
-    public static CLIcon INTERP_HERMITE;
-    public static CLIcon INTERP_TCB;
-    public static CLIcon INTERP_QUAD_OUT;
-    public static CLIcon INTERP_CUBIC_OUT;
-    public static CLIcon INTERP_QUART_OUT;
-    public static CLIcon INTERP_QUINT_OUT;
-    public static CLIcon INTERP_EXP_OUT;
-    public static CLIcon INTERP_BACK_OUT;
-    public static CLIcon INTERP_ELASTIC_OUT;
-    public static CLIcon INTERP_BOUNCE_OUT;
-    public static CLIcon INTERP_SINE_OUT;
-    public static CLIcon INTERP_CIRCLE_OUT;
-    public static CLIcon INTERP_BSPLINE;
-    public static CLIcon INTERP_MONOTONE;
+    public static Icon INTERP_CUBIC;
+    public static Icon INTERP_HERMITE;
+    public static Icon INTERP_TCB;
+    public static Icon INTERP_QUAD_OUT;
+    public static Icon INTERP_CUBIC_OUT;
+    public static Icon INTERP_QUART_OUT;
+    public static Icon INTERP_QUINT_OUT;
+    public static Icon INTERP_EXP_OUT;
+    public static Icon INTERP_BACK_OUT;
+    public static Icon INTERP_ELASTIC_OUT;
+    public static Icon INTERP_BOUNCE_OUT;
+    public static Icon INTERP_SINE_OUT;
+    public static Icon INTERP_CIRCLE_OUT;
+    public static Icon INTERP_BSPLINE;
+    public static Icon INTERP_MONOTONE;
 
-    public static CLIcon INTERP_NURBS;
-    public static CLIcon INTERP_SMOOTHSTEP;
-    public static CLIcon INTERP_SMOOTHERSTEP;
-    public static CLIcon INTERP_QUAD_IN;
-    public static CLIcon INTERP_CUBIC_IN;
-    public static CLIcon INTERP_QUART_IN;
-    public static CLIcon INTERP_QUINT_IN;
-    public static CLIcon INTERP_EXP_IN;
-    public static CLIcon INTERP_BACK_IN;
-    public static CLIcon INTERP_ELASTIC_IN;
-    public static CLIcon INTERP_BOUNCE_IN;
-    public static CLIcon INTERP_SINE_IN;
-    public static CLIcon INTERP_CIRCLE_IN;
+    public static Icon INTERP_NURBS;
+    public static Icon INTERP_SMOOTHSTEP;
+    public static Icon INTERP_SMOOTHERSTEP;
+    public static Icon INTERP_QUAD_IN;
+    public static Icon INTERP_CUBIC_IN;
+    public static Icon INTERP_QUART_IN;
+    public static Icon INTERP_QUINT_IN;
+    public static Icon INTERP_EXP_IN;
+    public static Icon INTERP_BACK_IN;
+    public static Icon INTERP_ELASTIC_IN;
+    public static Icon INTERP_BOUNCE_IN;
+    public static Icon INTERP_SINE_IN;
+    public static Icon INTERP_CIRCLE_IN;
 
     /* Extra 64x64 atlas (icons_extra.png) */
-    public static CLIcon CHECKBOARD;
-    public static CLIcon DISABLED;
-    public static CLIcon CURSOR;
-    public static CLIcon KEY_CAP_LEFT;
-    public static CLIcon KEY_CAP_REPEATABLE;
-    public static CLIcon KEY_CAP_RIGHT;
-    public static CLIcon MOUSE_LMB;
-    public static CLIcon MOUSE_RMB;
-    public static CLIcon MOUSE_BODY;
+    public static Icon CHECKBOARD;
+    public static Icon DISABLED;
+    public static Icon CURSOR;
+    public static Icon KEY_CAP_LEFT;
+    public static Icon KEY_CAP_REPEATABLE;
+    public static Icon KEY_CAP_RIGHT;
+    public static Icon MOUSE_LMB;
+    public static Icon MOUSE_RMB;
+    public static Icon MOUSE_BODY;
 
     public static void init()
     {
@@ -328,13 +328,13 @@ public class CalLightsIcons
         SPOT_LIGHT_TINT_TEXTURE = loadTexture("spot_texture_tint.png", true, true);
     }
 
-    private static CLTexture loadTexture(String fileName, boolean nearest, boolean required)
+    private static Texture loadTexture(String fileName, boolean nearest, boolean required)
     {
-        InputStream stream = CalLightsIcons.class.getResourceAsStream("/assets/cal/assets/textures/" + fileName);
+        InputStream stream = Icons.class.getResourceAsStream("/assets/cal/assets/textures/" + fileName);
 
         if (stream == null)
         {
-            stream = CalLightsIcons.class.getResourceAsStream("/assets/cal/textures/" + fileName);
+            stream = Icons.class.getResourceAsStream("/assets/cal/textures/" + fileName);
         }
 
         if (stream == null)
@@ -347,14 +347,14 @@ public class CalLightsIcons
             return null;
         }
 
-        return new CLTexture(stream, nearest);
+        return new Texture(stream, nearest);
     }
 
     private static void initCustomIcons()
     {
-        POINT_LIGHT = register("point_light", new CLIcon(POINT_LIGHT_STATIC_TEXTURE, POINT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
-        SPOT_LIGHT = register("spot_light", new CLIcon(SPOT_LIGHT_STATIC_TEXTURE, SPOT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
-        GIZMO = register("gizmo", new CLIcon(ICONS_TEXTURE, "gizmo", 0, 32));
+        POINT_LIGHT = register("point_light", new Icon(POINT_LIGHT_STATIC_TEXTURE, POINT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
+        SPOT_LIGHT = register("spot_light", new Icon(SPOT_LIGHT_STATIC_TEXTURE, SPOT_LIGHT_TINT_TEXTURE, 0, 0, 16, 16));
+        GIZMO = register("gizmo", new Icon(ICONS_TEXTURE, "gizmo", 0, 32));
     }
 
     private static void initPrimaryIcons()
@@ -624,31 +624,31 @@ public class CalLightsIcons
         DISABLED = regExtra("disabled", 16, 0, 16, 16);
         CURSOR = regExtra("cursor", 32, 0, 16, 16);
 
-        KEY_CAP_LEFT = new CLIcon(ICONS_EXTRA_TEXTURE, "key_cap", 0, 20, 4, 20);
-        KEY_CAP_REPEATABLE = new CLIcon(ICONS_EXTRA_TEXTURE, "key_cap_repeatable", 4, 20, 12, 20);
-        KEY_CAP_RIGHT = new CLIcon(ICONS_EXTRA_TEXTURE, "key_cap", 16, 20, 4, 20);
+        KEY_CAP_LEFT = new Icon(ICONS_EXTRA_TEXTURE, "key_cap", 0, 20, 4, 20);
+        KEY_CAP_REPEATABLE = new Icon(ICONS_EXTRA_TEXTURE, "key_cap_repeatable", 4, 20, 12, 20);
+        KEY_CAP_RIGHT = new Icon(ICONS_EXTRA_TEXTURE, "key_cap", 16, 20, 4, 20);
 
-        MOUSE_LMB = new CLIcon(ICONS_EXTRA_TEXTURE, "mouse_lmb", 25, 20, 6, 7);
-        MOUSE_RMB = new CLIcon(ICONS_EXTRA_TEXTURE, "mouse_rmb", 31, 20, 6, 7);
-        MOUSE_BODY = new CLIcon(ICONS_EXTRA_TEXTURE, "mouse_body", 24, 28, 14, 18);
+        MOUSE_LMB = new Icon(ICONS_EXTRA_TEXTURE, "mouse_lmb", 25, 20, 6, 7);
+        MOUSE_RMB = new Icon(ICONS_EXTRA_TEXTURE, "mouse_rmb", 31, 20, 6, 7);
+        MOUSE_BODY = new Icon(ICONS_EXTRA_TEXTURE, "mouse_body", 24, 28, 14, 18);
     }
 
-    private static CLIcon reg(String id, int x, int y)
+    private static Icon reg(String id, int x, int y)
     {
-        return register(id, new CLIcon(ICONS_TEXTURE, id, x, y, 16, 16));
+        return register(id, new Icon(ICONS_TEXTURE, id, x, y, 16, 16));
     }
 
-    private static CLIcon reg(String id, int x, int y, int w, int h)
+    private static Icon reg(String id, int x, int y, int w, int h)
     {
-        return register(id, new CLIcon(ICONS_TEXTURE, id, x, y, w, h));
+        return register(id, new Icon(ICONS_TEXTURE, id, x, y, w, h));
     }
 
-    private static CLIcon regExtra(String id, int x, int y, int w, int h)
+    private static Icon regExtra(String id, int x, int y, int w, int h)
     {
-        return register(id, new CLIcon(ICONS_EXTRA_TEXTURE, id, x, y, w, h));
+        return register(id, new Icon(ICONS_EXTRA_TEXTURE, id, x, y, w, h));
     }
 
-    private static CLIcon register(String id, CLIcon icon)
+    private static Icon register(String id, Icon icon)
     {
         ALL_ICONS.put(id, icon);
         return icon;

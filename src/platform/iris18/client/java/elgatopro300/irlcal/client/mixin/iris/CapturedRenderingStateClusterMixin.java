@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.client.mixin.iris;
 
-import elgatopro300.irlcal.light.CalFramePipeline;
+import elgatopro300.irlcal.light.LightFramePipeline;
 
 import net.irisshaders.iris.uniforms.CapturedRenderingState;
 
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.joml.Matrix4f;
 
 /**
- * Forwards Iris 1.8+ gbuffer view and projection matrices to {@link CalFramePipeline}.
+ * Forwards Iris 1.8+ gbuffer view and projection matrices to {@link LightFramePipeline}.
  */
 @Mixin(value = CapturedRenderingState.class, remap = false)
 public class CapturedRenderingStateClusterMixin
@@ -22,7 +22,7 @@ public class CapturedRenderingStateClusterMixin
     {
         CapturedRenderingState state = CapturedRenderingState.INSTANCE;
 
-        CalFramePipeline.captureMatrices(
+        LightFramePipeline.captureMatrices(
             new Matrix4f(state.getGbufferModelView()),
             new Matrix4f(state.getGbufferProjection())
         );

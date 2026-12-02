@@ -3,10 +3,10 @@ package elgatopro300.irlcal.light;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.gizmo.LightGizmoState;
-import elgatopro300.irlcal.graphics.CalGlDraw;
+import elgatopro300.irlcal.graphics.GlDraw;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightManager;
-import elgatopro300.irlcal.ui.CALEditorScreen;
+import elgatopro300.irlcal.ui.EditorScreen;
 
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.Vec3d;
@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL11;
 
 /**
  * Renders wireframe range spheres and spotlight cones when {@link LightConfig#showGuides}
- * is enabled and the full editor screen is not open. Uses version-independent {@link CalGlDraw}.
+ * is enabled and the full editor screen is not open. Uses version-independent {@link GlDraw}.
  */
 public final class LightGuideRenderer
 {
@@ -29,7 +29,7 @@ public final class LightGuideRenderer
     private LightGuideRenderer()
     {}
 
-    /** Kept for client init symmetry; rendering is driven cleanly from {@link CalFramePipeline}. */
+    /** Kept for client init symmetry; rendering is driven cleanly from {@link LightFramePipeline}. */
     public static void register()
     {}
 
@@ -41,7 +41,7 @@ public final class LightGuideRenderer
             return;
         }
 
-        if (RenderApi.screen() instanceof CALEditorScreen)
+        if (RenderApi.screen() instanceof EditorScreen)
         {
             return;
         }
@@ -74,7 +74,7 @@ public final class LightGuideRenderer
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glLineWidth(2F);
 
-            CalGlDraw.ColorBuffer buf = CalGlDraw.beginColor();
+            GlDraw.ColorBuffer buf = GlDraw.beginColor();
 
             for (LightInstance l : LightManager.INSTANCE.getPointLights())
             {
@@ -113,14 +113,14 @@ public final class LightGuideRenderer
         }
     }
 
-    private static void drawPoint(CalGlDraw.ColorBuffer buf, Matrix4f m, float x, float y, float z, float r, float g, float b)
+    private static void drawPoint(GlDraw.ColorBuffer buf, Matrix4f m, float x, float y, float z, float r, float g, float b)
     {
         line(buf, m, x - POINT_CROSS, y, z, x + POINT_CROSS, y, z, r, g, b);
         line(buf, m, x, y - POINT_CROSS, z, x, y + POINT_CROSS, z, r, g, b);
         line(buf, m, x, y, z - POINT_CROSS, x, y, z + POINT_CROSS, r, g, b);
     }
 
-    private static void drawSpot(CalGlDraw.ColorBuffer buf, Matrix4f m, float x, float y, float z, LightInstance l, float r, float g, float b)
+    private static void drawSpot(GlDraw.ColorBuffer buf, Matrix4f m, float x, float y, float z, LightInstance l, float r, float g, float b)
     {
         float dx = l.dx, dy = l.dy, dz = l.dz;
         float dlen = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -196,7 +196,7 @@ public final class LightGuideRenderer
         }
     }
 
-    private static void line(CalGlDraw.ColorBuffer buf, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float r, float g, float b)
+    private static void line(GlDraw.ColorBuffer buf, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float r, float g, float b)
     {
         buf.vertex(m, x1, y1, z1, r, g, b, 1F);
         buf.vertex(m, x2, y2, z2, r, g, b, 1F);

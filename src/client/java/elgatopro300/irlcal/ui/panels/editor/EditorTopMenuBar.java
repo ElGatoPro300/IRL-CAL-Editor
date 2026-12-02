@@ -3,17 +3,17 @@ package elgatopro300.irlcal.ui.panels.editor;
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.GizmoSpace;
 import elgatopro300.irlcal.gizmo.LightGizmo;
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
-import elgatopro300.irlcal.manager.CALUndoManager;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.LightSaveManager;
+import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.dock.CalDockLayout;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.dock.DockLayout;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import net.minecraft.util.math.Vec3d;
@@ -46,7 +46,7 @@ public class EditorTopMenuBar
     }
 
     public void renderTopAndToolbar(
-        CLUIContext ctx,
+        UIContext ctx,
         EditorSessionState session,
         int width,
         int height,
@@ -65,7 +65,7 @@ public class EditorTopMenuBar
     }
 
     public void renderDropdowns(
-        CLUIContext ctx,
+        UIContext ctx,
         EditorSessionState session,
         Runnable onOpenSettings,
         Runnable onOpenKeybinds,
@@ -89,7 +89,7 @@ public class EditorTopMenuBar
         }
         else if (this.hoveredTooltip != null)
         {
-            CALTheme.drawTooltip(ctx, this.hoveredTooltip, this.lastScreenW, this.lastScreenH);
+            UITheme.drawTooltip(ctx, this.hoveredTooltip, this.lastScreenW, this.lastScreenH);
         }
     }
 
@@ -214,37 +214,37 @@ public class EditorTopMenuBar
             case 1 ->
             {
                 this.dropdownMenu
-                    .action(CalLightsIcons.SAVE, CALKeys.SAVE.get(), "Ctrl+S", false, () ->
+                    .action(Icons.SAVE, UIKeys.SAVE.get(), "Ctrl+S", false, () ->
                     {
                         LightSaveManager.forceSaveCurrent();
-                        RenderApi.chat(CALKeys.SAVED_SUCCESS.get());
+                        RenderApi.chat(UIKeys.SAVED_SUCCESS.get());
                     })
-                    .action(CalLightsIcons.GEAR, CALKeys.SETTINGS.get(), "", false, onOpenSettings)
-                    .action(CalLightsIcons.WRENCH, CALKeys.PATCH_MENU.get(), "", false, onOpenPatcher)
+                    .action(Icons.GEAR, UIKeys.SETTINGS.get(), "", false, onOpenSettings)
+                    .action(Icons.WRENCH, UIKeys.PATCH_MENU.get(), "", false, onOpenPatcher)
                     .separator()
-                    .action(CalLightsIcons.CLOSE, CALKeys.EXIT.get(), "Esc", true, this::exitEditor);
+                    .action(Icons.CLOSE, UIKeys.EXIT.get(), "Esc", true, this::exitEditor);
             }
             case 2 ->
             {
                 this.dropdownMenu
-                    .action(CalLightsIcons.UNDO, CALKeys.KEY_UNDO.get(), "Ctrl+Z", false, () ->
+                    .action(Icons.UNDO, UIKeys.KEY_UNDO.get(), "Ctrl+Z", false, () ->
                     {
-                        CALUndoManager.undo();
+                        UndoManager.undo();
                         onSelectionChanged.run();
                     })
-                    .action(CalLightsIcons.REDO, CALKeys.KEY_REDO.get(), "Ctrl+Y", false, () ->
+                    .action(Icons.REDO, UIKeys.KEY_REDO.get(), "Ctrl+Y", false, () ->
                     {
-                        CALUndoManager.redo();
+                        UndoManager.redo();
                         onSelectionChanged.run();
                     })
                     .separator()
-                    .action(CalLightsIcons.TRASH, CALKeys.KEY_DELETE_KEYFRAME.get(), "Del", true, () ->
+                    .action(Icons.TRASH, UIKeys.KEY_DELETE_KEYFRAME.get(), "Del", true, () ->
                     {
                         LightInstance sel = LightGizmo.INSTANCE.getSelectedLight();
 
                         if (sel != null)
                         {
-                            CALUndoManager.pushState();
+                            UndoManager.pushState();
 
                             if (sel.isSpot)
                             {
@@ -263,44 +263,44 @@ public class EditorTopMenuBar
             case 3 ->
             {
                 this.dropdownMenu
-                    .action(CalLightsIcons.LIGHT, CALKeys.ADD_POINT_SHORT.get(), "", false, () -> this.createLight(false, onSelectionChanged))
-                    .action(CalLightsIcons.FRUSTUM, CALKeys.ADD_SPOT_SHORT.get(), "", false, () -> this.createLight(true, onSelectionChanged))
+                    .action(Icons.LIGHT, UIKeys.ADD_POINT_SHORT.get(), "", false, () -> this.createLight(false, onSelectionChanged))
+                    .action(Icons.FRUSTUM, UIKeys.ADD_SPOT_SHORT.get(), "", false, () -> this.createLight(true, onSelectionChanged))
                     .separator()
-                    .toggle(CALKeys.LIGHT_ICONS.get(), LightGizmo.INSTANCE.isRenderLightIcons(), "", () ->
+                    .toggle(UIKeys.LIGHT_ICONS.get(), LightGizmo.INSTANCE.isRenderLightIcons(), "", () ->
                         LightGizmo.INSTANCE.setRenderLightIcons(!LightGizmo.INSTANCE.isRenderLightIcons()))
-                    .toggle(CALKeys.GIZMO_SPACE_LOCAL.get(), LightGizmo.INSTANCE.getSpace() == GizmoSpace.LOCAL, "", () ->
+                    .toggle(UIKeys.GIZMO_SPACE_LOCAL.get(), LightGizmo.INSTANCE.getSpace() == GizmoSpace.LOCAL, "", () ->
                         LightGizmo.INSTANCE.toggleSpace());
             }
             case 4 ->
             {
                 this.dropdownMenu
-                    .toggle(CALKeys.SCHEME.get(), session.showLeftSidebar, "", () ->
+                    .toggle(UIKeys.SCHEME.get(), session.showLeftSidebar, "", () ->
                     {
                         session.showLeftSidebar = !session.showLeftSidebar;
                         onLayoutChanged.run();
                     })
-                    .toggle(CALKeys.INSPECTOR.get(), session.showRightSidebar, "", () ->
+                    .toggle(UIKeys.INSPECTOR.get(), session.showRightSidebar, "", () ->
                     {
                         session.showRightSidebar = !session.showRightSidebar;
                         onLayoutChanged.run();
                     })
-                    .toggle(CALKeys.TIMELINE.get(), session.showTimeline, "", () ->
+                    .toggle(UIKeys.TIMELINE.get(), session.showTimeline, "", () ->
                     {
                         session.showTimeline = !session.showTimeline;
                         onLayoutChanged.run();
                     })
                     .separator()
-                    .action(CalLightsIcons.LAYOUT, CALKeys.LAYOUT_DEFAULT.get(), "", false, () -> this.applyPreset(session, CalDockLayout.Preset.DEFAULT, onLayoutChanged))
-                    .action(CalLightsIcons.LAYOUT, CALKeys.LAYOUT_STUDIO.get(), "", false, () -> this.applyPreset(session, CalDockLayout.Preset.STUDIO, onLayoutChanged))
-                    .action(CalLightsIcons.FILM, CALKeys.LAYOUT_TIMELINE.get(), "", false, () -> this.applyPreset(session, CalDockLayout.Preset.TIMELINE, onLayoutChanged))
-                    .action(CalLightsIcons.MAXIMIZE, CALKeys.LAYOUT_MINIMAL.get(), "", false, () -> this.applyPreset(session, CalDockLayout.Preset.MINIMAL, onLayoutChanged))
+                    .action(Icons.LAYOUT, UIKeys.LAYOUT_DEFAULT.get(), "", false, () -> this.applyPreset(session, DockLayout.Preset.DEFAULT, onLayoutChanged))
+                    .action(Icons.LAYOUT, UIKeys.LAYOUT_STUDIO.get(), "", false, () -> this.applyPreset(session, DockLayout.Preset.STUDIO, onLayoutChanged))
+                    .action(Icons.FILM, UIKeys.LAYOUT_TIMELINE.get(), "", false, () -> this.applyPreset(session, DockLayout.Preset.TIMELINE, onLayoutChanged))
+                    .action(Icons.MAXIMIZE, UIKeys.LAYOUT_MINIMAL.get(), "", false, () -> this.applyPreset(session, DockLayout.Preset.MINIMAL, onLayoutChanged))
                     .separator()
-                    .toggle(CALKeys.LAYOUT_SWAP_SIDES.get(), session.swappedSides, "", () ->
+                    .toggle(UIKeys.LAYOUT_SWAP_SIDES.get(), session.swappedSides, "", () ->
                     {
                         session.swappedSides = !session.swappedSides;
                         onLayoutChanged.run();
                     })
-                    .action(CalLightsIcons.REFRESH, CALKeys.LAYOUT_RESET.get(), "", false, () ->
+                    .action(Icons.REFRESH, UIKeys.LAYOUT_RESET.get(), "", false, () ->
                     {
                         session.resetDockLayout();
                         onLayoutChanged.run();
@@ -309,13 +309,13 @@ public class EditorTopMenuBar
             case 5 ->
             {
                 this.dropdownMenu
-                    .action(CalLightsIcons.KEY_CAP, CALKeys.KEYBINDS.get(), "", false, onOpenKeybinds)
-                    .action(CalLightsIcons.GEAR, CALKeys.SETTINGS.get(), "", false, onOpenSettings);
+                    .action(Icons.KEY_CAP, UIKeys.KEYBINDS.get(), "", false, onOpenKeybinds)
+                    .action(Icons.GEAR, UIKeys.SETTINGS.get(), "", false, onOpenSettings);
             }
         }
     }
 
-    private void applyPreset(EditorSessionState session, CalDockLayout.Preset preset, Runnable onLayoutChanged)
+    private void applyPreset(EditorSessionState session, DockLayout.Preset preset, Runnable onLayoutChanged)
     {
         session.applyDockPreset(preset);
         onLayoutChanged.run();
@@ -323,7 +323,7 @@ public class EditorTopMenuBar
 
     private void createLight(boolean spot, Runnable onSelectionChanged)
     {
-        CALUndoManager.pushState();
+        UndoManager.pushState();
         Vec3d p = RenderApi.cameraPosition(RenderApi.camera());
         int id = ThreadLocalRandom.current().nextInt(100000, 999999);
         LightInstance light = spot
@@ -347,17 +347,17 @@ public class EditorTopMenuBar
         }
     }
 
-    private void renderTopMenu(CLUIContext ctx, int width, int topY)
+    private void renderTopMenu(UIContext ctx, int width, int topY)
     {
-        ctx.batcher.box(0, topY, width, topY + TOP_MENU_H, CALTheme.surfaceDarkest());
-        CALTheme.drawDividerH(ctx, 0, topY + TOP_MENU_H - 1, width);
+        ctx.batcher.box(0, topY, width, topY + TOP_MENU_H, UITheme.surfaceDarkest());
+        UITheme.drawDividerH(ctx, 0, topY + TOP_MENU_H - 1, width);
 
-        if (CalLightsIcons.LIGHT != null)
+        if (Icons.LIGHT != null)
         {
-            ctx.batcher.icon(CalLightsIcons.LIGHT, 6, topY + 1, CALTheme.primaryColor());
+            ctx.batcher.icon(Icons.LIGHT, 6, topY + 1, UITheme.primaryColor());
         }
 
-        ctx.batcher.text(CALKeys.TITLE.get(), 24, topY + 5, CALTheme.TEXT_ACTIVE);
+        ctx.batcher.text(UIKeys.TITLE.get(), 24, topY + 5, UITheme.TEXT_ACTIVE);
 
         for (int idx = 1; idx <= 5; idx++)
         {
@@ -365,7 +365,7 @@ public class EditorTopMenuBar
         }
     }
 
-    private void renderTopMenuItem(CLUIContext ctx, int itemX, int topY, String label, boolean active)
+    private void renderTopMenuItem(UIContext ctx, int itemX, int topY, String label, boolean active)
     {
         int itemW = this.menuItemWidth(label);
         boolean hover = ctx.mouseX >= itemX && ctx.mouseX < itemX + itemW
@@ -373,19 +373,19 @@ public class EditorTopMenuBar
 
         if (active || hover)
         {
-            ctx.batcher.box(itemX, topY + 1, itemX + itemW, topY + TOP_MENU_H - 1, active ? CALTheme.surfaceLight() : CALTheme.surfaceRaised());
+            ctx.batcher.box(itemX, topY + 1, itemX + itemW, topY + TOP_MENU_H - 1, active ? UITheme.surfaceLight() : UITheme.surfaceRaised());
         }
 
         if (active)
         {
-            ctx.batcher.box(itemX, topY + TOP_MENU_H - 2, itemX + itemW, topY + TOP_MENU_H, CALTheme.primaryColor());
+            ctx.batcher.box(itemX, topY + TOP_MENU_H - 2, itemX + itemW, topY + TOP_MENU_H, UITheme.primaryColor());
         }
 
-        ctx.batcher.text(label, itemX + 7, topY + 5, (active || hover) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
+        ctx.batcher.text(label, itemX + 7, topY + 5, (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
     }
 
     private void renderPanelTabs(
-        CLUIContext ctx,
+        UIContext ctx,
         EditorSessionState session,
         int width,
         int topY,
@@ -398,37 +398,37 @@ public class EditorTopMenuBar
         int centerRightX = width - animRightW;
         int centerW = Math.max(0, centerRightX - animLeftW);
 
-        ctx.batcher.box(animLeftW, tabY, centerRightX, tabY + TABS_H, CALTheme.surfaceDarkest());
-        CALTheme.drawDividerH(ctx, animLeftW, tabY + TABS_H - 1, centerW);
+        ctx.batcher.box(animLeftW, tabY, centerRightX, tabY + TABS_H, UITheme.surfaceDarkest());
+        UITheme.drawDividerH(ctx, animLeftW, tabY + TABS_H - 1, centerW);
 
         if (centerW > 110)
         {
-            String previewLabel = CALKeys.VIEWPORT.get();
+            String previewLabel = UIKeys.VIEWPORT.get();
             int previewTabW = Math.min(centerW - 76, Math.max(76, CalPlatform.textWidth(previewLabel) + 34));
 
             if (previewTabW > 40)
             {
-                CALTheme.drawDockTab(ctx, animLeftW, tabY, previewTabW, TABS_H, CalLightsIcons.VIDEO_CAMERA, previewLabel, true, false);
+                UITheme.drawDockTab(ctx, animLeftW, tabY, previewTabW, TABS_H, Icons.VIDEO_CAMERA, previewLabel, true, false);
             }
         }
 
         if (animLeftW > 0)
         {
-            CLIcon leftIcon = session.swappedSides ? CalLightsIcons.PROPERTIES : CalLightsIcons.LIST;
-            String leftTitle = session.swappedSides ? CALKeys.INSPECTOR.get() : CALKeys.SCHEME.get();
+            Icon leftIcon = session.swappedSides ? Icons.PROPERTIES : Icons.LIST;
+            String leftTitle = session.swappedSides ? UIKeys.INSPECTOR.get() : UIKeys.SCHEME.get();
 
-            CALTheme.drawTabHeader(ctx, 0, tabY, animLeftW, TABS_H, leftIcon, leftTitle, true);
+            UITheme.drawTabHeader(ctx, 0, tabY, animLeftW, TABS_H, leftIcon, leftTitle, true);
         }
 
         if (animRightW > 0)
         {
-            CLIcon rightIcon = session.swappedSides ? CalLightsIcons.LIST : CalLightsIcons.PROPERTIES;
-            String rightTitle = session.swappedSides ? CALKeys.SCHEME.get() : CALKeys.INSPECTOR.get();
+            Icon rightIcon = session.swappedSides ? Icons.LIST : Icons.PROPERTIES;
+            String rightTitle = session.swappedSides ? UIKeys.SCHEME.get() : UIKeys.INSPECTOR.get();
 
-            CALTheme.drawTabHeader(ctx, centerRightX, tabY, animRightW, TABS_H, rightIcon, rightTitle, true);
+            UITheme.drawTabHeader(ctx, centerRightX, tabY, animRightW, TABS_H, rightIcon, rightTitle, true);
         }
 
-        ctx.batcher.outline(animLeftW, tabY + TABS_H, centerRightX, contentH, CALTheme.OUTLINE_SUBTLE, 1);
+        ctx.batcher.outline(animLeftW, tabY + TABS_H, centerRightX, contentH, UITheme.OUTLINE_SUBTLE, 1);
 
         if (centerW >= 72)
         {
@@ -436,7 +436,7 @@ public class EditorTopMenuBar
         }
     }
 
-    private void renderCenterIconStrip(CLUIContext ctx, EditorSessionState session, int topY, int animLeftW, int centerRightX)
+    private void renderCenterIconStrip(UIContext ctx, EditorSessionState session, int topY, int animLeftW, int centerRightX)
     {
         int btnY = topY + TOP_MENU_H + 2;
         int stripX = this.toolbarStripX(animLeftW, centerRightX);
@@ -446,9 +446,9 @@ public class EditorTopMenuBar
             ctx,
             stripX,
             btnY,
-            renderIcons ? CalLightsIcons.VISIBLE : CalLightsIcons.INVISIBLE,
+            renderIcons ? Icons.VISIBLE : Icons.INVISIBLE,
             renderIcons,
-            CALKeys.LIGHT_ICONS.get()
+            UIKeys.LIGHT_ICONS.get()
         );
 
         int timelineX = stripX + ICON_BTN_W + ICON_BTN_GAP;
@@ -457,25 +457,25 @@ public class EditorTopMenuBar
             ctx,
             timelineX,
             btnY,
-            CalLightsIcons.FILM,
+            Icons.FILM,
             session.showTimeline,
-            CALKeys.TIMELINE.get()
+            UIKeys.TIMELINE.get()
         );
 
         int spaceX = timelineX + ICON_BTN_W + ICON_BTN_GAP;
         boolean isLocal = LightGizmo.INSTANCE.getSpace() == GizmoSpace.LOCAL;
-        CLIcon spaceIcon = isLocal ? CalLightsIcons.SPACE_LOCAL : CalLightsIcons.SPACE_GLOBAL;
-        String spaceTip = (isLocal ? CALKeys.GIZMO_SPACE_LOCAL : CALKeys.GIZMO_SPACE_GLOBAL).get();
+        Icon spaceIcon = isLocal ? Icons.SPACE_LOCAL : Icons.SPACE_GLOBAL;
+        String spaceTip = (isLocal ? UIKeys.GIZMO_SPACE_LOCAL : UIKeys.GIZMO_SPACE_GLOBAL).get();
 
         this.renderCenterIconButton(ctx, spaceX, btnY, spaceIcon, isLocal, spaceTip);
     }
 
-    private void renderCenterIconButton(CLUIContext ctx, int x, int y, CLIcon icon, boolean active, String tooltip)
+    private void renderCenterIconButton(UIContext ctx, int x, int y, Icon icon, boolean active, String tooltip)
     {
         boolean hover = ctx.mouseX >= x && ctx.mouseX < x + ICON_BTN_W && ctx.mouseY >= y && ctx.mouseY < y + ICON_BTN_H;
-        int tint = (active || hover) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY;
+        int tint = (active || hover) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY;
 
-        CALTheme.drawIconButton(ctx, x, y, ICON_BTN_W, ICON_BTN_H, icon, tint, active, hover);
+        UITheme.drawIconButton(ctx, x, y, ICON_BTN_W, ICON_BTN_H, icon, tint, active, hover);
 
         if (hover)
         {
@@ -487,17 +487,17 @@ public class EditorTopMenuBar
     {
         return switch (idx)
         {
-            case 1 -> CALKeys.FILES.get();
-            case 2 -> CALKeys.MENU_EDIT.get();
-            case 3 -> CALKeys.MENU_TOOLS.get();
-            case 4 -> CALKeys.WINDOWS.get();
-            default -> CALKeys.MENU_HELP.get();
+            case 1 -> UIKeys.FILES.get();
+            case 2 -> UIKeys.MENU_EDIT.get();
+            case 3 -> UIKeys.MENU_TOOLS.get();
+            case 4 -> UIKeys.WINDOWS.get();
+            default -> UIKeys.MENU_HELP.get();
         };
     }
 
     private int menuX(int idx)
     {
-        int x = 30 + CalPlatform.textWidth(CALKeys.TITLE.get()) + 10;
+        int x = 30 + CalPlatform.textWidth(UIKeys.TITLE.get()) + 10;
 
         for (int i = 1; i < idx; i++)
         {

@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.client.mixin;
 
-import elgatopro300.irlcal.light.CalFramePipeline;
+import elgatopro300.irlcal.light.LightFramePipeline;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -30,8 +30,8 @@ public abstract class GameRendererLightMixin
     @Inject(method = "renderWorld", at = @At("HEAD"))
     private void irlite$collectLights(RenderTickCounter tickCounter, CallbackInfo ci)
     {
-        CalFramePipeline.begin(tickCounter.getTickProgress(true));
-        CalFramePipeline.upload();
+        LightFramePipeline.begin(tickCounter.getTickProgress(true));
+        LightFramePipeline.upload();
     }
 
     @Inject(method = "renderWorld", at = @At("RETURN"))
@@ -43,7 +43,7 @@ public abstract class GameRendererLightMixin
             .rotateX((float) Math.toRadians(cam.getPitch()))
             .rotateY((float) Math.toRadians(cam.getYaw() + 180F));
         Matrix4f projection = this.getBasicProjectionMatrix(this.getFov(cam, tickProgress, true));
-        CalFramePipeline.captureFallback(modelView, projection);
+        LightFramePipeline.captureFallback(modelView, projection);
     }
 
     @Inject(
@@ -57,6 +57,6 @@ public abstract class GameRendererLightMixin
     )
     private void cal$flushLightGuides(RenderTickCounter tickCounter, boolean tick, CallbackInfo ci)
     {
-        CalFramePipeline.flushGuides();
+        LightFramePipeline.flushGuides();
     }
 }

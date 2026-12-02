@@ -8,9 +8,9 @@ import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.gizmo.LightGizmoState;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
 
 import java.util.Locale;
 
@@ -27,7 +27,7 @@ public final class GizmoGestureHud
     /**
      * Renders viewport gesture status cards (operation, axis target, space, live delta/numeric input).
      */
-    public static void render(CLUIContext ctx, int viewX, int viewY, int viewW, int viewH)
+    public static void render(UIContext ctx, int viewX, int viewY, int viewW, int viewH)
     {
         LightGizmoState state = LightGizmo.INSTANCE.getState();
 
@@ -46,7 +46,7 @@ public final class GizmoGestureHud
         String opLabel = resolveOpLabel(handle);
         String targetLabel = resolveTargetLabel(handle);
         int targetColor = resolveTargetColor(handle);
-        String spaceLabel = (state.space == GizmoSpace.LOCAL ? CALKeys.GIZMO_SPACE_LOCAL : CALKeys.GIZMO_SPACE_GLOBAL).get();
+        String spaceLabel = (state.space == GizmoSpace.LOCAL ? UIKeys.GIZMO_SPACE_LOCAL : UIKeys.GIZMO_SPACE_GLOBAL).get();
 
         int gap = 3;
         int opW = CalPlatform.textWidth(opLabel) + 8;
@@ -56,9 +56,9 @@ public final class GizmoGestureHud
         int cardX = viewX + (viewW - totalW) / 2;
         int cardY = viewY + viewH - 28;
 
-        drawCard(ctx, cardX, cardY, opW, opLabel, CALTheme.TEXT_ACTIVE, CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.85F));
-        drawCard(ctx, cardX + opW + gap, cardY, tgtW, targetLabel, targetColor, CALTheme.withAlpha(CALTheme.CONTROL_BAR, 0.88F));
-        drawCard(ctx, cardX + opW + gap + tgtW + gap, cardY, spW, spaceLabel, CALTheme.TEXT_SECONDARY, CALTheme.withAlpha(CALTheme.CONTROL_BAR, 0.88F));
+        drawCard(ctx, cardX, cardY, opW, opLabel, UITheme.TEXT_ACTIVE, UITheme.withAlpha(UITheme.ACCENT_PRIMARY, 0.85F));
+        drawCard(ctx, cardX + opW + gap, cardY, tgtW, targetLabel, targetColor, UITheme.withAlpha(UITheme.CONTROL_BAR, 0.88F));
+        drawCard(ctx, cardX + opW + gap + tgtW + gap, cardY, spW, spaceLabel, UITheme.TEXT_SECONDARY, UITheme.withAlpha(UITheme.CONTROL_BAR, 0.88F));
 
         String readout = buildCursorReadout(state, handle);
 
@@ -66,21 +66,21 @@ public final class GizmoGestureHud
         {
             int rw = CalPlatform.textWidth(readout) + 8;
 
-            drawCard(ctx, ctx.mouseX + 12, ctx.mouseY + 12, rw, readout, CALTheme.TEXT_ACTIVE, CALTheme.withAlpha(CALTheme.SURFACE_RECESSED, 0.90F));
+            drawCard(ctx, ctx.mouseX + 12, ctx.mouseY + 12, rw, readout, UITheme.TEXT_ACTIVE, UITheme.withAlpha(UITheme.SURFACE_RECESSED, 0.90F));
 
             if (state.isNumericActive())
             {
                 int nx = viewX + (viewW - rw) / 2;
 
-                drawCard(ctx, nx, cardY + 15, rw, readout, CALTheme.TEXT_ACTIVE, CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.85F));
+                drawCard(ctx, nx, cardY + 15, rw, readout, UITheme.TEXT_ACTIVE, UITheme.withAlpha(UITheme.ACCENT_PRIMARY, 0.85F));
             }
         }
     }
 
-    private static void drawCard(CLUIContext ctx, int x, int y, int w, String text, int textColor, int bg)
+    private static void drawCard(UIContext ctx, int x, int y, int w, String text, int textColor, int bg)
     {
         ctx.batcher.box(x, y, x + w, y + 13, bg);
-        ctx.batcher.outline(x, y, x + w, y + 13, CALTheme.OUTLINE_RAISED, 1);
+        ctx.batcher.outline(x, y, x + w, y + 13, UITheme.OUTLINE_RAISED, 1);
         ctx.batcher.text(text, x + 4, y + 3, textColor);
     }
 
@@ -88,25 +88,25 @@ public final class GizmoGestureHud
     {
         if (handle.op == GizmoHandle.Op.ROTATE || handle.op == GizmoHandle.Op.TRACKBALL || handle.op == GizmoHandle.Op.VIEW)
         {
-            return CALKeys.GIZMO_OP_ROTATE.get();
+            return UIKeys.GIZMO_OP_ROTATE.get();
         }
 
         if (handle.op == GizmoHandle.Op.SCALE || handle.op == GizmoHandle.Op.SCALE_ALL)
         {
-            return CALKeys.GIZMO_OP_SCALE.get();
+            return UIKeys.GIZMO_OP_SCALE.get();
         }
 
-        return CALKeys.GIZMO_OP_TRANSLATE.get();
+        return UIKeys.GIZMO_OP_TRANSLATE.get();
     }
 
     private static String resolveTargetLabel(GizmoHandle handle)
     {
         return switch (handle)
         {
-            case SCREEN -> CALKeys.GIZMO_TARGET_FREE.get();
-            case TRACKBALL -> CALKeys.GIZMO_TARGET_TRACKBALL.get();
-            case VIEW -> CALKeys.GIZMO_TARGET_VIEW.get();
-            case SCALE_ALL -> CALKeys.GIZMO_TARGET_ALL.get();
+            case SCREEN -> UIKeys.GIZMO_TARGET_FREE.get();
+            case TRACKBALL -> UIKeys.GIZMO_TARGET_TRACKBALL.get();
+            case VIEW -> UIKeys.GIZMO_TARGET_VIEW.get();
+            case SCALE_ALL -> UIKeys.GIZMO_TARGET_ALL.get();
             default -> handle.axis2 == null ? handle.axis.name() : handle.axis.name() + handle.axis2.name();
         };
     }

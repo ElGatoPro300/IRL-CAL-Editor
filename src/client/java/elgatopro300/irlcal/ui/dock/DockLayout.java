@@ -5,7 +5,7 @@ package elgatopro300.irlcal.ui.dock;
  * Manages sidebar visibility, coexistable Inspector + Timeline splits, side swapping,
  * and compact serialization without any Minecraft or OpenGL dependencies.
  */
-public final class CalDockLayout
+public final class DockLayout
 {
     public enum Preset
     {

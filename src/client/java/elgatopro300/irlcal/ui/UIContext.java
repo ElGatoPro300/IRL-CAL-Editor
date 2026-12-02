@@ -1,9 +1,9 @@
 package elgatopro300.irlcal.ui;
 
-import elgatopro300.irlcal.graphics.CLBatcher;
+import elgatopro300.irlcal.graphics.Batcher2D;
 
-public class CLUIContext {
-    public CLBatcher batcher;
+public class UIContext {
+    public Batcher2D batcher;
     public int mouseX;
     public int mouseY;
     public long tick;

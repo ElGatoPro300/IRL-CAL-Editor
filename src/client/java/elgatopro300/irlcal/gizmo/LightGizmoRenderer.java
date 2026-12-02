@@ -1,15 +1,15 @@
 package elgatopro300.irlcal.gizmo;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CLTexture;
-import elgatopro300.irlcal.graphics.CalGlDraw;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.GlDraw;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
+import elgatopro300.irlcal.graphics.Texture;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.math.GizmoGeometryMath;
-import elgatopro300.irlcal.ui.CALEditorScreen;
-import elgatopro300.irlcal.ui.CalSettings;
+import elgatopro300.irlcal.ui.EditorScreen;
+import elgatopro300.irlcal.ui.EditorSettings;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -27,7 +27,7 @@ import java.util.Collection;
 
 /**
  * Adapter-layer 3D overlay renderer for light billboards, range/cone indicators,
- * and the CML 3.0 depth-occluded gizmo pipeline. Uses version-independent {@link CalGlDraw}.
+ * and the CML 3.0 depth-occluded gizmo pipeline. Uses version-independent {@link GlDraw}.
  */
 public class LightGizmoRenderer
 {
@@ -46,13 +46,13 @@ public class LightGizmoRenderer
             return;
         }
 
-        if (!(RenderApi.screen() instanceof CALEditorScreen))
+        if (!(RenderApi.screen() instanceof EditorScreen))
         {
             return;
         }
 
-        state.mode = GizmoMode.fromOrdinal(CalSettings.INSTANCE.gizmoMode);
-        state.space = GizmoSpace.fromOrdinal(CalSettings.INSTANCE.gizmoSpace);
+        state.mode = GizmoMode.fromOrdinal(EditorSettings.INSTANCE.gizmoMode);
+        state.space = GizmoSpace.fromOrdinal(EditorSettings.INSTANCE.gizmoSpace);
 
         Camera camera = RenderApi.camera();
         Vec3d camPos = RenderApi.cameraPosition(camera);
@@ -103,7 +103,7 @@ public class LightGizmoRenderer
         boolean isSpot
     )
     {
-        CLIcon icon = isSpot ? CalLightsIcons.SPOT_LIGHT : CalLightsIcons.POINT_LIGHT;
+        Icon icon = isSpot ? Icons.SPOT_LIGHT : Icons.POINT_LIGHT;
 
         if (icon == null)
         {
@@ -152,7 +152,7 @@ public class LightGizmoRenderer
         Matrix4f mat,
         Matrix4f projection,
         float size,
-        CLTexture texture,
+        Texture texture,
         int texX,
         int texY,
         int texW,
@@ -160,7 +160,7 @@ public class LightGizmoRenderer
         int color
     )
     {
-        CalGlDraw.TexBuffer builder = CalGlDraw.beginTextured();
+        GlDraw.TexBuffer builder = GlDraw.beginTextured();
 
         float u1 = texX / (float) texture.width;
         float v1 = texY / (float) texture.height;
@@ -187,7 +187,7 @@ public class LightGizmoRenderer
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glDisable(GL11.GL_CULL_FACE);
 
-        CalGlDraw.ColorBuffer builder = CalGlDraw.beginColor();
+        GlDraw.ColorBuffer builder = GlDraw.beginColor();
         float r = light.r;
         float g = light.g;
         float b = light.b;
@@ -214,7 +214,7 @@ public class LightGizmoRenderer
     }
 
     private void drawPointIndicator(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4f matrix,
         float radius,
         float r,
@@ -256,7 +256,7 @@ public class LightGizmoRenderer
     }
 
     private void drawSpotIndicator(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4f matrix,
         LightInstance light,
         float r,
@@ -329,7 +329,7 @@ public class LightGizmoRenderer
     }
 
     private void drawSpotConeRing(
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4f matrix,
         float cx,
         float cy,
@@ -372,7 +372,7 @@ public class LightGizmoRenderer
 
     private void drawGizmo3D(LightGizmoState state, Matrix4fStack stack, Vec3d camPos, LightInstance light)
     {
-        GizmoSettingsSnapshot settings = CalSettings.INSTANCE.toGizmoSnapshot();
+        GizmoSettingsSnapshot settings = EditorSettings.INSTANCE.toGizmoSnapshot();
         Matrix3f basis = state.dragging ? state.dragStartBasis : GizmoGeometryMath.basisForLight(light, state.space);
 
         state.currentBasis.set(basis);

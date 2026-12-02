@@ -5,11 +5,11 @@ import elgatopro300.irlcal.platform.CalPlatform;
 /**
  * Platform-neutral 2D editor batcher delegating drawing primitives to {@link CalPlatform}.
  */
-public class CLBatcher
+public class Batcher2D
 {
     private final Object ctx;
 
-    public CLBatcher(Object ctx)
+    public Batcher2D(Object ctx)
     {
         this.ctx = ctx;
     }
@@ -57,7 +57,7 @@ public class CLBatcher
         this.box(x1 + border, y2 - border, x2 - border, y2, color);
     }
 
-    public void icon(CLIcon icon, float x, float y, int color)
+    public void icon(Icon icon, float x, float y, int color)
     {
         if (icon == null)
         {
@@ -74,7 +74,7 @@ public class CLBatcher
         }
     }
 
-    private void drawSingleLayer(CLTexture texture, int texX, int texY, int texW, int texH, float x, float y, int color)
+    private void drawSingleLayer(Texture texture, int texX, int texY, int texW, int texH, float x, float y, int color)
     {
         CalPlatform.texturedRect(
             this.ctx,

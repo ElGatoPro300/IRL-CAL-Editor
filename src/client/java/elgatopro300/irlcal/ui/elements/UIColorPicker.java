@@ -1,12 +1,12 @@
 package elgatopro300.irlcal.ui.elements;
 
-import elgatopro300.irlcal.manager.CALUndoManager;
+import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CLUIElement;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIElement;
+import elgatopro300.irlcal.ui.UITheme;
 
-public class CLUIColorPicker extends CLUIElement {
+public class UIColorPicker extends UIElement {
     private float r;
     private float g;
     private float b;
@@ -26,7 +26,7 @@ public class CLUIColorPicker extends CLUIElement {
     private String hexInput = "";
     private int cursorTick = 0;
 
-    public CLUIColorPicker(float ir, float ig, float ib, Runnable onChange) {
+    public UIColorPicker(float ir, float ig, float ib, Runnable onChange) {
         this.r = ir;
         this.g = ig;
         this.b = ib;
@@ -135,7 +135,7 @@ public class CLUIColorPicker extends CLUIElement {
     }
 
     @Override
-    public void render(CLUIContext ctx) {
+    public void render(UIContext ctx) {
         cursorTick++;
 
         int svSize = h - 20;
@@ -151,18 +151,18 @@ public class CLUIColorPicker extends CLUIElement {
 
         // 1. Color preview box
         ctx.batcher.box(x, y, x + previewW, y + previewH, colorInt);
-        ctx.batcher.outline(x, y, x + previewW, y + previewH, CALTheme.OUTLINE_RAISED, 1);
+        ctx.batcher.outline(x, y, x + previewW, y + previewH, UITheme.OUTLINE_RAISED, 1);
 
         // 2. Hex code box text
         int hexX = x + 18;
-        ctx.batcher.box(hexX, y, x + w, y + previewH, CALTheme.SURFACE_RECESSED);
-        ctx.batcher.outline(hexX, y, x + w, y + previewH, hexFocused ? CALTheme.ACCENT_PRIMARY : CALTheme.OUTLINE_CONTROL, 1);
+        ctx.batcher.box(hexX, y, x + w, y + previewH, UITheme.SURFACE_RECESSED);
+        ctx.batcher.outline(hexX, y, x + w, y + previewH, hexFocused ? UITheme.ACCENT_PRIMARY : UITheme.OUTLINE_CONTROL, 1);
 
         String displayText = hexFocused ? hexInput : getHexCode();
         if (hexFocused && (cursorTick / 10) % 2 == 0) {
             displayText += "|";
         }
-        ctx.batcher.text(displayText, hexX + 4, y + 3, hexFocused ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
+        ctx.batcher.text(displayText, hexX + 4, y + 3, hexFocused ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
 
         // 3. SV Plane Gradient rendering
         int svWidth = w - 22;
@@ -186,7 +186,7 @@ public class CLUIColorPicker extends CLUIElement {
             float sliceX2 = x + i + 1;
             ctx.batcher.gradientV(sliceX1, sy, sliceX2, sy + svHeight, topColorInt, bottomColorInt);
         }
-        ctx.batcher.outline(x, sy, x + svWidth, sy + svHeight, CALTheme.OUTLINE_CONTROL, 1);
+        ctx.batcher.outline(x, sy, x + svWidth, sy + svHeight, UITheme.OUTLINE_CONTROL, 1);
 
         // Drag SV selector marker (small white box with black shadow)
         float sx = x + sVal * svWidth;
@@ -211,7 +211,7 @@ public class CLUIColorPicker extends CLUIElement {
             float yBottom = sy + (i + 1) * (svHeight / 6.0f);
             ctx.batcher.gradientV(sliderX, yTop, sliderX + sliderW, yBottom, hueColors[i], hueColors[i + 1]);
         }
-        ctx.batcher.outline(sliderX, sy, sliderX + sliderW, sy + svHeight, CALTheme.OUTLINE_CONTROL, 1);
+        ctx.batcher.outline(sliderX, sy, sliderX + sliderW, sy + svHeight, UITheme.OUTLINE_CONTROL, 1);
 
         // Drag Hue vertical slider handles
         float hy = sy + (hVal / 360f) * svHeight;
@@ -227,7 +227,7 @@ public class CLUIColorPicker extends CLUIElement {
 
         // Click Hex text box
         if (mx >= x + 18 && mx < x + w && my >= y && my < y + 14) {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             hexFocused = true;
             hexInput = getHexCode();
             return true;
@@ -235,7 +235,7 @@ public class CLUIColorPicker extends CLUIElement {
 
         // Click SV Box
         if (mx >= x && mx < x + svWidth && my >= sy && my < sy + svHeight) {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             hexFocused = false;
             draggingSV = true;
             updateSVFromMouse(mx, my);
@@ -246,7 +246,7 @@ public class CLUIColorPicker extends CLUIElement {
         int sliderX = x + svWidth + 8;
         int sliderW = 14;
         if (mx >= sliderX && mx < sliderX + sliderW && my >= sy && my < sy + svHeight) {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             hexFocused = false;
             draggingHue = true;
             updateHueFromMouse(my);

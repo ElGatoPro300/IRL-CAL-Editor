@@ -14,8 +14,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.Locale;
 
-public class CalSettings {
-    public static final CalSettings INSTANCE = new CalSettings();
+public class EditorSettings {
+    public static final EditorSettings INSTANCE = new EditorSettings();
 
     public int guiScale = 2;
     public boolean englishSelected = true; // false = Español, true = English

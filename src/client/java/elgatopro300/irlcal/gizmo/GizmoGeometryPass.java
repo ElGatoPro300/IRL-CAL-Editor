@@ -1,6 +1,6 @@
 package elgatopro300.irlcal.gizmo;
 
-import elgatopro300.irlcal.graphics.CalGlDraw;
+import elgatopro300.irlcal.graphics.GlDraw;
 
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -100,7 +100,7 @@ final class GizmoGeometryPass
         stack.pushMatrix();
         stack.mul(new Matrix4f(basis));
 
-        CalGlDraw.ColorBuffer builder = CalGlDraw.beginColor();
+        GlDraw.ColorBuffer builder = GlDraw.beginColor();
 
         if (drawX)
         {
@@ -152,7 +152,7 @@ final class GizmoGeometryPass
             return;
         }
 
-        CalGlDraw.ColorBuffer builder = CalGlDraw.beginColor();
+        GlDraw.ColorBuffer builder = GlDraw.beginColor();
         float t = 0.006F * state.lastDistanceScale * 2F;
 
         primitives.fillBoxTo(
@@ -223,11 +223,11 @@ final class GizmoGeometryPass
             });
         }
 
-        CalGlDraw.ColorBuffer builder = null;
+        GlDraw.ColorBuffer builder = null;
 
         if (layout.showsBoxes())
         {
-            final CalGlDraw.ColorBuffer b = CalGlDraw.beginColor();
+            final GlDraw.ColorBuffer b = GlDraw.beginColor();
             builder = b;
 
             GizmoHandleLayout.collectHandles(layout, new GizmoHandleLayout.HandleSink()
@@ -272,7 +272,7 @@ final class GizmoGeometryPass
 
             if (builder == null)
             {
-                builder = CalGlDraw.beginColor();
+                builder = GlDraw.beginColor();
             }
 
             fillColoredBox(primitives, builder, stack, -centreHalf, -centreHalf, -centreHalf, centreHalf, centreHalf, centreHalf, GizmoConstants.COLOR_WHITE, 1F);
@@ -333,7 +333,7 @@ final class GizmoGeometryPass
 
     private static void fillColoredBox(
         GizmoMeshPrimitives primitives,
-        CalGlDraw.ColorBuffer builder,
+        GlDraw.ColorBuffer builder,
         Matrix4f mat,
         float x1,
         float y1,

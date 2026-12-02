@@ -1,20 +1,20 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.light.LightConfig;
 import elgatopro300.irlcal.light.SettingsPresets;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CalSettings;
+import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.IKey;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 import elgatopro300.irlcal.ui.input.KeyNameHelper;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
-import elgatopro300.irlcal.ui.theme.CALThemePalette;
+import elgatopro300.irlcal.ui.theme.UIThemePalette;
 
 /**
  * Modal Settings popup styled after BBS CML 3.0 {@code UISettingsOverlayPanel},
@@ -23,18 +23,18 @@ import elgatopro300.irlcal.ui.theme.CALThemePalette;
 public class EditorSettingsPopup
 {
     public static final IKey[] KEY_NAMES = {
-        CALKeys.KEY_PLAY_PAUSE,
-        CALKeys.KEY_ADD_KEYFRAME,
-        CALKeys.KEY_DELETE_KEYFRAME,
-        CALKeys.KEY_UNDO,
-        CALKeys.KEY_REDO,
-        CALKeys.KEY_SELECT_ALL,
-        CALKeys.KEY_COPY,
-        CALKeys.KEY_PASTE,
-        CALKeys.KEY_CUT,
-        CALKeys.KEY_TOGGLE_PANELS,
-        CALKeys.KEY_QUICK_LIGHT,
-        CALKeys.KEY_OPEN_CLOSE
+        UIKeys.KEY_PLAY_PAUSE,
+        UIKeys.KEY_ADD_KEYFRAME,
+        UIKeys.KEY_DELETE_KEYFRAME,
+        UIKeys.KEY_UNDO,
+        UIKeys.KEY_REDO,
+        UIKeys.KEY_SELECT_ALL,
+        UIKeys.KEY_COPY,
+        UIKeys.KEY_PASTE,
+        UIKeys.KEY_CUT,
+        UIKeys.KEY_TOGGLE_PANELS,
+        UIKeys.KEY_QUICK_LIGHT,
+        UIKeys.KEY_OPEN_CLOSE
     };
 
     private static final int MODAL_W = 600;
@@ -75,9 +75,9 @@ public class EditorSettingsPopup
     {
         return switch (idx)
         {
-            case 0 -> CalSettings.INSTANCE.keyPlayPause;
-            case 1 -> CalSettings.INSTANCE.keyAddKeyframe;
-            case 2 -> CalSettings.INSTANCE.keyDeleteKeyframe;
+            case 0 -> EditorSettings.INSTANCE.keyPlayPause;
+            case 1 -> EditorSettings.INSTANCE.keyAddKeyframe;
+            case 2 -> EditorSettings.INSTANCE.keyDeleteKeyframe;
             default -> 0;
         };
     }
@@ -86,12 +86,12 @@ public class EditorSettingsPopup
     {
         switch (idx)
         {
-            case 0 -> CalSettings.INSTANCE.keyPlayPause = keyCode;
-            case 1 -> CalSettings.INSTANCE.keyAddKeyframe = keyCode;
-            case 2 -> CalSettings.INSTANCE.keyDeleteKeyframe = keyCode;
+            case 0 -> EditorSettings.INSTANCE.keyPlayPause = keyCode;
+            case 1 -> EditorSettings.INSTANCE.keyAddKeyframe = keyCode;
+            case 2 -> EditorSettings.INSTANCE.keyDeleteKeyframe = keyCode;
         }
 
-        CalSettings.INSTANCE.save();
+        EditorSettings.INSTANCE.save();
     }
 
     public boolean isVisible()
@@ -137,11 +137,11 @@ public class EditorSettingsPopup
         return true;
     }
 
-    public void render(CLUIContext ctx, EditorSessionState session, int screenW, int screenH)
+    public void render(UIContext ctx, EditorSessionState session, int screenW, int screenH)
     {
         float targetScale = this.visible ? 1F : 0F;
 
-        this.popupScale = CALTheme.animateStep(this.popupScale, targetScale, 0.25F);
+        this.popupScale = UITheme.animateStep(this.popupScale, targetScale, 0.25F);
 
         if (this.popupScale <= 0.01F)
         {
@@ -271,8 +271,8 @@ public class EditorSettingsPopup
             int contentX = pX + SIDE_W + 12;
             float t = Math.max(0F, Math.min(1F, (float) (mx - contentX) / 160F));
 
-            CalSettings.INSTANCE.gizmoSize = t * 20F;
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.gizmoSize = t * 20F;
+            EditorSettings.INSTANCE.save();
             return true;
         }
 
@@ -303,7 +303,7 @@ public class EditorSettingsPopup
             return true;
         }
 
-        if (CLUITrackpad.activeEditingTrackpad != null && CLUITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, 0, 0))
+        if (UITrackpad.activeEditingTrackpad != null && UITrackpad.activeEditingTrackpad.handleKeyPressed(keyCode, 0, 0))
         {
             return true;
         }
@@ -317,64 +317,64 @@ public class EditorSettingsPopup
         return true;
     }
 
-    private void renderChrome(CLUIContext ctx, int pX, int pY)
+    private void renderChrome(UIContext ctx, int pX, int pY)
     {
-        CALTheme.drawDropShadow(ctx, pX, pY, MODAL_W, MODAL_H, 4);
-        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + MODAL_H, CALTheme.surfaceBase());
-        ctx.batcher.outline(pX, pY, pX + MODAL_W, pY + MODAL_H, CALTheme.outlineRaised(), 1);
+        UITheme.drawDropShadow(ctx, pX, pY, MODAL_W, MODAL_H, 4);
+        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + MODAL_H, UITheme.surfaceBase());
+        ctx.batcher.outline(pX, pY, pX + MODAL_W, pY + MODAL_H, UITheme.outlineRaised(), 1);
 
-        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + HEADER_H, CALTheme.surfaceRaised());
-        CALTheme.drawDividerH(ctx, pX, pY + HEADER_H - 1, MODAL_W);
+        ctx.batcher.box(pX, pY, pX + MODAL_W, pY + HEADER_H, UITheme.surfaceRaised());
+        UITheme.drawDividerH(ctx, pX, pY + HEADER_H - 1, MODAL_W);
 
-        if (CalLightsIcons.GEAR != null)
+        if (Icons.GEAR != null)
         {
-            ctx.batcher.icon(CalLightsIcons.GEAR, pX + 8, pY + 3, CALTheme.primaryColor());
+            ctx.batcher.icon(Icons.GEAR, pX + 8, pY + 3, UITheme.primaryColor());
         }
 
-        ctx.batcher.text(CALKeys.SETTINGS.get(), pX + 26, pY + 7, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.SETTINGS.get(), pX + 26, pY + 7, UITheme.TEXT_PRIMARY);
 
         boolean hoverX = ctx.mouseX >= pX + MODAL_W - 22 && ctx.mouseX < pX + MODAL_W - 4 && ctx.mouseY >= pY + 2 && ctx.mouseY < pY + HEADER_H - 2;
 
-        if (CalLightsIcons.CLOSE != null)
+        if (Icons.CLOSE != null)
         {
-            ctx.batcher.icon(CalLightsIcons.CLOSE, pX + MODAL_W - 20, pY + 3, hoverX ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
+            ctx.batcher.icon(Icons.CLOSE, pX + MODAL_W - 20, pY + 3, hoverX ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
         }
         else
         {
-            ctx.batcher.text("X", pX + MODAL_W - 16, pY + 7, hoverX ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
+            ctx.batcher.text("X", pX + MODAL_W - 16, pY + 7, hoverX ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
         }
 
-        ctx.batcher.box(pX + 1, pY + HEADER_H, pX + SIDE_W, pY + MODAL_H - 1, CALTheme.surfaceRecessed());
-        CALTheme.drawDividerV(ctx, pX + SIDE_W, pY + HEADER_H, MODAL_H - HEADER_H);
-        CALTheme.drawDividerH(ctx, pX + SIDE_W + 1, pY + MODAL_H - FOOTER_H, MODAL_W - SIDE_W - 2);
+        ctx.batcher.box(pX + 1, pY + HEADER_H, pX + SIDE_W, pY + MODAL_H - 1, UITheme.surfaceRecessed());
+        UITheme.drawDividerV(ctx, pX + SIDE_W, pY + HEADER_H, MODAL_H - HEADER_H);
+        UITheme.drawDividerH(ctx, pX + SIDE_W + 1, pY + MODAL_H - FOOTER_H, MODAL_W - SIDE_W - 2);
     }
 
-    private void renderSidebarCategories(CLUIContext ctx, int pX, int pY)
+    private void renderSidebarCategories(UIContext ctx, int pX, int pY)
     {
         int startY = pY + HEADER_H + 6;
         String[] categoryNames = {
-            CALKeys.GENERAL.get(),
-            CALKeys.INTERFACE.get(),
-            CALKeys.KEYBINDS.get(),
-            CALKeys.PRESETS.get(),
-            CALKeys.SHADOWS.get(),
-            CALKeys.VOLUMETRICS.get(),
-            CALKeys.OUTLINE.get(),
-            CALKeys.AUTO_LIGHTS.get(),
-            CALKeys.GIZMO_TAB.get(),
-            CALKeys.SURFACE_TAB.get()
+            UIKeys.GENERAL.get(),
+            UIKeys.INTERFACE.get(),
+            UIKeys.KEYBINDS.get(),
+            UIKeys.PRESETS.get(),
+            UIKeys.SHADOWS.get(),
+            UIKeys.VOLUMETRICS.get(),
+            UIKeys.OUTLINE.get(),
+            UIKeys.AUTO_LIGHTS.get(),
+            UIKeys.GIZMO_TAB.get(),
+            UIKeys.SURFACE_TAB.get()
         };
-        CLIcon[] categoryIcons = {
-            CalLightsIcons.GEAR,
-            CalLightsIcons.EDITOR,
-            CalLightsIcons.KEY_CAP,
-            CalLightsIcons.SAVED,
-            CalLightsIcons.FADING,
-            CalLightsIcons.PARTICLE,
-            CalLightsIcons.OUTLINE,
-            CalLightsIcons.LIGHT,
-            CalLightsIcons.ALL_DIRECTIONS,
-            CalLightsIcons.MATERIAL
+        Icon[] categoryIcons = {
+            Icons.GEAR,
+            Icons.EDITOR,
+            Icons.KEY_CAP,
+            Icons.SAVED,
+            Icons.FADING,
+            Icons.PARTICLE,
+            Icons.OUTLINE,
+            Icons.LIGHT,
+            Icons.ALL_DIRECTIONS,
+            Icons.MATERIAL
         };
 
         for (int i = 0; i < categoryNames.length; i++)
@@ -385,24 +385,24 @@ public class EditorSettingsPopup
 
             if (active)
             {
-                ctx.batcher.box(pX + 2, rowY, pX + SIDE_W - 1, rowY + 20, CALTheme.SURFACE_RAISED);
+                ctx.batcher.box(pX + 2, rowY, pX + SIDE_W - 1, rowY + 20, UITheme.SURFACE_RAISED);
                 ctx.batcher.gradientH(
                     pX + 2,
                     rowY,
                     pX + SIDE_W - 1,
                     rowY + 20,
-                    CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.24F),
-                    CALTheme.withAlpha(CALTheme.ACCENT_PRIMARY, 0.04F)
+                    UITheme.withAlpha(UITheme.ACCENT_PRIMARY, 0.24F),
+                    UITheme.withAlpha(UITheme.ACCENT_PRIMARY, 0.04F)
                 );
-                ctx.batcher.box(pX + 2, rowY + 1, pX + 4, rowY + 19, CALTheme.ACCENT_PRIMARY);
+                ctx.batcher.box(pX + 2, rowY + 1, pX + 4, rowY + 19, UITheme.ACCENT_PRIMARY);
             }
             else if (hover)
             {
-                ctx.batcher.box(pX + 2, rowY, pX + SIDE_W - 1, rowY + 20, CALTheme.SURFACE_DARK);
+                ctx.batcher.box(pX + 2, rowY, pX + SIDE_W - 1, rowY + 20, UITheme.SURFACE_DARK);
             }
 
-            int iconTint = active ? CALTheme.TEXT_ACTIVE : (hover ? CALTheme.TEXT_PRIMARY : CALTheme.TEXT_SECONDARY);
-            int textTint = active ? CALTheme.TEXT_ACTIVE : (hover ? CALTheme.TEXT_PRIMARY : CALTheme.TEXT_SECONDARY);
+            int iconTint = active ? UITheme.TEXT_ACTIVE : (hover ? UITheme.TEXT_PRIMARY : UITheme.TEXT_SECONDARY);
+            int textTint = active ? UITheme.TEXT_ACTIVE : (hover ? UITheme.TEXT_PRIMARY : UITheme.TEXT_SECONDARY);
 
             if (categoryIcons[i] != null)
             {
@@ -413,7 +413,7 @@ public class EditorSettingsPopup
         }
     }
 
-    private void renderCategoryContent(CLUIContext ctx, EditorSessionState session, int pY, int contentX)
+    private void renderCategoryContent(UIContext ctx, EditorSessionState session, int pY, int contentX)
     {
         int startY = pY + HEADER_H + 10;
 
@@ -428,22 +428,22 @@ public class EditorSettingsPopup
         }
     }
 
-    private void renderGeneralTab(CLUIContext ctx, int contentX, int pY)
+    private void renderGeneralTab(UIContext ctx, int contentX, int pY)
     {
-        ctx.batcher.text(CALKeys.LANGUAGE.get(), contentX, pY + HEADER_H + 10, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.text(CALKeys.LANGUAGE_SUB.get(), contentX, pY + HEADER_H + 22, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.LANGUAGE.get(), contentX, pY + HEADER_H + 10, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.LANGUAGE_SUB.get(), contentX, pY + HEADER_H + 22, UITheme.TEXT_MUTED);
 
         int btnY = pY + HEADER_H + 36;
         boolean hoverLang = ctx.mouseX >= contentX && ctx.mouseX < contentX + LANG_BTN_W && ctx.mouseY >= btnY && ctx.mouseY < btnY + 18;
 
-        CALTheme.drawSurfaceButton(ctx, contentX, btnY, LANG_BTN_W, 18, CALTheme.ACCENT_PRIMARY, this.showLanguageDropdown, hoverLang);
+        UITheme.drawSurfaceButton(ctx, contentX, btnY, LANG_BTN_W, 18, UITheme.ACCENT_PRIMARY, this.showLanguageDropdown, hoverLang);
 
-        if (CalLightsIcons.GLOBE != null)
+        if (Icons.GLOBE != null)
         {
-            ctx.batcher.icon(CalLightsIcons.GLOBE, contentX + 4, btnY + 1, CALTheme.TEXT_SECONDARY);
+            ctx.batcher.icon(Icons.GLOBE, contentX + 4, btnY + 1, UITheme.TEXT_SECONDARY);
         }
 
-        String currentCode = CalSettings.INSTANCE.language == null ? "" : CalSettings.INSTANCE.language;
+        String currentCode = EditorSettings.INSTANCE.language == null ? "" : EditorSettings.INSTANCE.language;
         String langLabel = LANG_LABELS[0];
 
         for (int i = 0; i < LANG_CODES.length; i++)
@@ -455,108 +455,108 @@ public class EditorSettingsPopup
             }
         }
 
-        ctx.batcher.text(langLabel, contentX + 24, btnY + 5, CALTheme.TEXT_ACTIVE);
+        ctx.batcher.text(langLabel, contentX + 24, btnY + 5, UITheme.TEXT_ACTIVE);
 
-        if (CalLightsIcons.VERTICAL_ARROW != null)
+        if (Icons.VERTICAL_ARROW != null)
         {
-            ctx.batcher.icon(CalLightsIcons.VERTICAL_ARROW, contentX + LANG_BTN_W - 18, btnY + 1, CALTheme.TEXT_SECONDARY);
+            ctx.batcher.icon(Icons.VERTICAL_ARROW, contentX + LANG_BTN_W - 18, btnY + 1, UITheme.TEXT_SECONDARY);
         }
     }
 
-    private void renderInterfaceTab(CLUIContext ctx, int contentX, int pY)
+    private void renderInterfaceTab(UIContext ctx, int contentX, int pY)
     {
-        ctx.batcher.text(CALKeys.GUI_SCALE.get(), contentX, pY + HEADER_H + 10, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.text(CALKeys.GUI_SCALE_SUB.get(), contentX, pY + HEADER_H + 22, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.GUI_SCALE.get(), contentX, pY + HEADER_H + 10, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.GUI_SCALE_SUB.get(), contentX, pY + HEADER_H + 22, UITheme.TEXT_MUTED);
 
         String[] scaleLabels = { "1", "2", "3", "4" };
-        int activeScale = Math.max(0, Math.min(3, CalSettings.INSTANCE.guiScale - 1));
+        int activeScale = Math.max(0, Math.min(3, EditorSettings.INSTANCE.guiScale - 1));
 
         SettingsEngineTabs.drawSegmentedBar(ctx, contentX, pY + HEADER_H + 34, 140, 18, scaleLabels, activeScale);
 
         int sliderSectionY = pY + HEADER_H + 60;
 
-        ctx.batcher.text(CALKeys.GIZMO_SIZE.get(), contentX, sliderSectionY, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.text(CALKeys.GIZMO_SIZE_SUB.get(CalSettings.INSTANCE.gizmoSize), contentX, sliderSectionY + 12, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.GIZMO_SIZE.get(), contentX, sliderSectionY, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.GIZMO_SIZE_SUB.get(EditorSettings.INSTANCE.gizmoSize), contentX, sliderSectionY + 12, UITheme.TEXT_MUTED);
 
         int sliderY = sliderSectionY + 28;
         int trackW = 160;
-        float sliderT = Math.max(0F, Math.min(1F, CalSettings.INSTANCE.gizmoSize / 20F));
+        float sliderT = Math.max(0F, Math.min(1F, EditorSettings.INSTANCE.gizmoSize / 20F));
         int handleX = contentX + (int) (sliderT * trackW);
 
-        ctx.batcher.box(contentX, sliderY, contentX + trackW, sliderY + 4, CALTheme.SURFACE_RECESSED);
-        ctx.batcher.box(contentX, sliderY, handleX, sliderY + 4, CALTheme.ACCENT_PRIMARY);
-        ctx.batcher.outline(contentX, sliderY, contentX + trackW, sliderY + 4, CALTheme.OUTLINE_CONTROL, 1);
-        ctx.batcher.box(handleX - 3, sliderY - 3, handleX + 3, sliderY + 7, CALTheme.TEXT_ACTIVE);
-        ctx.batcher.outline(handleX - 3, sliderY - 3, handleX + 3, sliderY + 7, CALTheme.ACCENT_PRIMARY, 1);
+        ctx.batcher.box(contentX, sliderY, contentX + trackW, sliderY + 4, UITheme.SURFACE_RECESSED);
+        ctx.batcher.box(contentX, sliderY, handleX, sliderY + 4, UITheme.ACCENT_PRIMARY);
+        ctx.batcher.outline(contentX, sliderY, contentX + trackW, sliderY + 4, UITheme.OUTLINE_CONTROL, 1);
+        ctx.batcher.box(handleX - 3, sliderY - 3, handleX + 3, sliderY + 7, UITheme.TEXT_ACTIVE);
+        ctx.batcher.outline(handleX - 3, sliderY - 3, handleX + 3, sliderY + 7, UITheme.ACCENT_PRIMARY, 1);
 
         int timeUnitY = pY + HEADER_H + 112;
 
-        ctx.batcher.text(CALKeys.TIME_UNIT.get(), contentX, timeUnitY, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.text(CALKeys.TIME_FORMAT_DESC.get(), contentX, timeUnitY + 12, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.TIME_UNIT.get(), contentX, timeUnitY, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.TIME_FORMAT_DESC.get(), contentX, timeUnitY + 12, UITheme.TEXT_MUTED);
         SettingsEngineTabs.drawSegmentedBar(
             ctx,
             contentX,
             timeUnitY + 28,
             156,
             18,
-            new String[] { CALKeys.TICKS.get(), CALKeys.SECONDS.get() },
-            CalSettings.INSTANCE.durationMode.equals("ticks") ? 0 : 1
+            new String[] { UIKeys.TICKS.get(), UIKeys.SECONDS.get() },
+            EditorSettings.INSTANCE.durationMode.equals("ticks") ? 0 : 1
         );
 
         int animSectionY = timeUnitY + 54;
 
-        ctx.batcher.text(CALKeys.SIMPLIFY_ANIMS.get(), contentX, animSectionY, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.text(CALKeys.SIMPLIFY_ANIMS_SUB.get(), contentX, animSectionY + 12, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.SIMPLIFY_ANIMS.get(), contentX, animSectionY, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.SIMPLIFY_ANIMS_SUB.get(), contentX, animSectionY + 12, UITheme.TEXT_MUTED);
         SettingsEngineTabs.drawSegmentedBar(
             ctx,
             contentX,
             animSectionY + 28,
             156,
             18,
-            new String[] { CALKeys.YES.get(), CALKeys.NO.get() },
-            CalSettings.INSTANCE.simplifyAnimations ? 0 : 1
+            new String[] { UIKeys.YES.get(), UIKeys.NO.get() },
+            EditorSettings.INSTANCE.simplifyAnimations ? 0 : 1
         );
 
         int col2X = contentX + 196;
         int themeY = pY + HEADER_H + 10;
 
-        ctx.batcher.text(CALKeys.THEME_ACCENT.get(), col2X, themeY, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.text(CALKeys.THEME_ACCENT_SUB.get(), col2X, themeY + 12, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.THEME_ACCENT.get(), col2X, themeY, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.THEME_ACCENT_SUB.get(), col2X, themeY + 12, UITheme.TEXT_MUTED);
 
         int swatchY = themeY + 28;
 
-        for (int i = 0; i < CALThemePalette.PRESET_PRIMARY.length; i++)
+        for (int i = 0; i < UIThemePalette.PRESET_PRIMARY.length; i++)
         {
             int sx = col2X + i * 28;
-            int pCol = CALThemePalette.opaque(CALThemePalette.PRESET_PRIMARY[i]);
-            int sCol = CALThemePalette.opaque(CALThemePalette.PRESET_SECONDARY[i]);
-            boolean activeSwatch = (CalSettings.INSTANCE.primaryColor & 0x00FFFFFF) == CALThemePalette.PRESET_PRIMARY[i];
+            int pCol = UIThemePalette.opaque(UIThemePalette.PRESET_PRIMARY[i]);
+            int sCol = UIThemePalette.opaque(UIThemePalette.PRESET_SECONDARY[i]);
+            boolean activeSwatch = (EditorSettings.INSTANCE.primaryColor & 0x00FFFFFF) == UIThemePalette.PRESET_PRIMARY[i];
             boolean hoverSwatch = ctx.mouseX >= sx && ctx.mouseX < sx + 22 && ctx.mouseY >= swatchY && ctx.mouseY < swatchY + 18;
 
             ctx.batcher.gradientH(sx, swatchY, sx + 22, swatchY + 18, pCol, sCol);
-            ctx.batcher.outline(sx, swatchY, sx + 22, swatchY + 18, activeSwatch ? CALTheme.TEXT_ACTIVE : (hoverSwatch ? CALTheme.TEXT_PRIMARY : CALTheme.outlineControl()), activeSwatch ? 2 : 1);
+            ctx.batcher.outline(sx, swatchY, sx + 22, swatchY + 18, activeSwatch ? UITheme.TEXT_ACTIVE : (hoverSwatch ? UITheme.TEXT_PRIMARY : UITheme.outlineControl()), activeSwatch ? 2 : 1);
         }
 
         int coloredY = themeY + 60;
 
-        ctx.batcher.text(CALKeys.THEME_COLORED_UI.get(), col2X, coloredY, CALTheme.TEXT_PRIMARY);
-        ctx.batcher.text(CALKeys.THEME_COLORED_UI_SUB.get(), col2X, coloredY + 12, CALTheme.TEXT_MUTED);
+        ctx.batcher.text(UIKeys.THEME_COLORED_UI.get(), col2X, coloredY, UITheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.THEME_COLORED_UI_SUB.get(), col2X, coloredY + 12, UITheme.TEXT_MUTED);
         SettingsEngineTabs.drawSegmentedBar(
             ctx,
             col2X,
             coloredY + 28,
             156,
             18,
-            new String[] { CALKeys.YES.get(), CALKeys.NO.get() },
-            CalSettings.INSTANCE.coloredUI ? 0 : 1
+            new String[] { UIKeys.YES.get(), UIKeys.NO.get() },
+            EditorSettings.INSTANCE.coloredUI ? 0 : 1
         );
 
         int debugY = coloredY + 60;
 
-        SettingsEngineTabs.drawCheckbox(ctx, col2X, debugY, 180, CALKeys.SHOW_DEBUG_COORDS.get(), CalSettings.INSTANCE.showDebugCoords);
+        SettingsEngineTabs.drawCheckbox(ctx, col2X, debugY, 180, UIKeys.SHOW_DEBUG_COORDS.get(), EditorSettings.INSTANCE.showDebugCoords);
     }
 
-    private void renderKeybindsTab(CLUIContext ctx, EditorSessionState session, int contentX, int keyListY)
+    private void renderKeybindsTab(UIContext ctx, EditorSessionState session, int contentX, int keyListY)
     {
         for (int i = 0; i < KEY_NAMES.length; i++)
         {
@@ -565,7 +565,7 @@ public class EditorSettingsPopup
             int rowX = contentX + col * 204;
             int rowY = keyListY + row * 22;
 
-            ctx.batcher.text(KEY_NAMES[i].get(), rowX, rowY + 4, CALTheme.TEXT_PRIMARY);
+            ctx.batcher.text(KEY_NAMES[i].get(), rowX, rowY + 4, UITheme.TEXT_PRIMARY);
 
             int btnX = rowX + 116;
             int btnW = 78;
@@ -576,48 +576,48 @@ public class EditorSettingsPopup
 
             if (isRebinding)
             {
-                CALTheme.drawSurfaceButton(ctx, btnX, rowY, btnW, btnH, CALTheme.ACCENT_RED, true, hoverBtn);
+                UITheme.drawSurfaceButton(ctx, btnX, rowY, btnW, btnH, UITheme.ACCENT_RED, true, hoverBtn);
             }
             else if (isRebindable)
             {
-                CALTheme.drawSurfaceButton(ctx, btnX, rowY, btnW, btnH, CALTheme.ACCENT_PRIMARY, false, hoverBtn);
+                UITheme.drawSurfaceButton(ctx, btnX, rowY, btnW, btnH, UITheme.ACCENT_PRIMARY, false, hoverBtn);
             }
             else
             {
-                ctx.batcher.box(btnX, rowY, btnX + btnW, rowY + btnH, CALTheme.SURFACE_RECESSED);
-                ctx.batcher.outline(btnX, rowY, btnX + btnW, rowY + btnH, CALTheme.OUTLINE_CONTROL, 1);
+                ctx.batcher.box(btnX, rowY, btnX + btnW, rowY + btnH, UITheme.SURFACE_RECESSED);
+                ctx.batcher.outline(btnX, rowY, btnX + btnW, rowY + btnH, UITheme.OUTLINE_CONTROL, 1);
             }
 
             String keyLabel = isRebinding ? "???" : (isRebindable ? KeyNameHelper.getKeyName(getSettingKey(i)) : this.getFixedShortcutLabel(i));
             int keyTextW = CalPlatform.textWidth(keyLabel);
 
-            ctx.batcher.text(keyLabel, btnX + (btnW - keyTextW) / 2, rowY + 4, isRebindable ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_MUTED);
+            ctx.batcher.text(keyLabel, btnX + (btnW - keyTextW) / 2, rowY + 4, isRebindable ? UITheme.TEXT_ACTIVE : UITheme.TEXT_MUTED);
         }
     }
 
-    private void renderPresetsTab(CLUIContext ctx, int contentX, int startY)
+    private void renderPresetsTab(UIContext ctx, int contentX, int startY)
     {
         int curY = startY;
         int fullW = 410;
 
-        ctx.batcher.text(CALKeys.PRESETS_QUALITY_TITLE.get(), contentX, curY, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.PRESETS_QUALITY_TITLE.get(), contentX, curY, UITheme.TEXT_PRIMARY);
         curY += 12;
         SettingsEngineTabs.drawSegmentedBar(ctx, contentX, curY, fullW, 18, SettingsPresets.QUALITY_LABELS, SettingsPresets.quality());
         curY += 32;
 
-        ctx.batcher.text(CALKeys.PRESETS_STYLE_TITLE.get(), contentX, curY, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.PRESETS_STYLE_TITLE.get(), contentX, curY, UITheme.TEXT_PRIMARY);
         curY += 12;
         SettingsEngineTabs.drawSegmentedBar(ctx, contentX, curY, fullW, 18, SettingsPresets.STYLE_LABELS, SettingsPresets.style());
         curY += 34;
 
-        ctx.batcher.text(CALKeys.PRESETS_DEV_TITLE.get(), contentX, curY, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.PRESETS_DEV_TITLE.get(), contentX, curY, UITheme.TEXT_PRIMARY);
         curY += 14;
-        SettingsEngineTabs.drawCheckbox(ctx, contentX, curY, 220, CALKeys.HOLD_BAKE.get(), LightConfig.holdBake);
+        SettingsEngineTabs.drawCheckbox(ctx, contentX, curY, 220, UIKeys.HOLD_BAKE.get(), LightConfig.holdBake);
         curY += 18;
-        SettingsEngineTabs.drawCheckbox(ctx, contentX, curY, 220, CALKeys.HOLD_BAKE_ON_JOIN.get(), LightConfig.holdBakeOnJoin);
+        SettingsEngineTabs.drawCheckbox(ctx, contentX, curY, 220, UIKeys.HOLD_BAKE_ON_JOIN.get(), LightConfig.holdBakeOnJoin);
     }
 
-    private void renderCloseFooterButton(CLUIContext ctx, int pX, int pY)
+    private void renderCloseFooterButton(UIContext ctx, int pX, int pY)
     {
         int btnW = 58;
         int btnH = 16;
@@ -625,24 +625,24 @@ public class EditorSettingsPopup
         int btnY = pY + MODAL_H - 22;
         boolean hoverClose = ctx.mouseX >= btnX && ctx.mouseX < btnX + btnW && ctx.mouseY >= btnY && ctx.mouseY < btnY + btnH;
 
-        CALTheme.drawSurfaceButton(ctx, btnX, btnY, btnW, btnH, CALTheme.ACCENT_PRIMARY, false, hoverClose);
+        UITheme.drawSurfaceButton(ctx, btnX, btnY, btnW, btnH, UITheme.ACCENT_PRIMARY, false, hoverClose);
 
-        String closeLabel = CALKeys.CLOSE.get();
+        String closeLabel = UIKeys.CLOSE.get();
         int closeW = CalPlatform.textWidth(closeLabel);
 
-        ctx.batcher.text(closeLabel, btnX + (btnW - closeW) / 2, btnY + 4, hoverClose ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(closeLabel, btnX + (btnW - closeW) / 2, btnY + 4, hoverClose ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
     }
 
-    private void renderLanguageDropdown(CLUIContext ctx, int dropX, int dropY)
+    private void renderLanguageDropdown(UIContext ctx, int dropX, int dropY)
     {
         int rows = (LANG_LABELS.length + LANG_COLS - 1) / LANG_COLS;
         int dropW = LANG_COL_W * LANG_COLS;
         int dropH = LANG_ITEM_H * rows;
-        String currentCode = CalSettings.INSTANCE.language == null ? "" : CalSettings.INSTANCE.language;
+        String currentCode = EditorSettings.INSTANCE.language == null ? "" : EditorSettings.INSTANCE.language;
 
         ctx.batcher.box(dropX + 2, dropY + 2, dropX + dropW + 2, dropY + dropH + 2, 0x66000000);
-        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + dropH, CALTheme.SURFACE_BASE);
-        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + dropH, CALTheme.OUTLINE_RAISED, 1);
+        ctx.batcher.box(dropX, dropY, dropX + dropW, dropY + dropH, UITheme.SURFACE_BASE);
+        ctx.batcher.outline(dropX, dropY, dropX + dropW, dropY + dropH, UITheme.OUTLINE_RAISED, 1);
 
         for (int i = 0; i < LANG_LABELS.length; i++)
         {
@@ -655,15 +655,15 @@ public class EditorSettingsPopup
 
             if (activeItem)
             {
-                ctx.batcher.box(itemX + 1, itemY + 1, itemX + LANG_COL_W - 1, itemY + LANG_ITEM_H - 1, CALTheme.SURFACE_LIGHT);
-                ctx.batcher.box(itemX + 1, itemY + 2, itemX + 3, itemY + LANG_ITEM_H - 2, CALTheme.ACCENT_PRIMARY);
+                ctx.batcher.box(itemX + 1, itemY + 1, itemX + LANG_COL_W - 1, itemY + LANG_ITEM_H - 1, UITheme.SURFACE_LIGHT);
+                ctx.batcher.box(itemX + 1, itemY + 2, itemX + 3, itemY + LANG_ITEM_H - 2, UITheme.ACCENT_PRIMARY);
             }
             else if (hoverItem)
             {
-                ctx.batcher.box(itemX + 1, itemY + 1, itemX + LANG_COL_W - 1, itemY + LANG_ITEM_H - 1, CALTheme.SURFACE_RAISED);
+                ctx.batcher.box(itemX + 1, itemY + 1, itemX + LANG_COL_W - 1, itemY + LANG_ITEM_H - 1, UITheme.SURFACE_RAISED);
             }
 
-            int fg = (activeItem || hoverItem) ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY;
+            int fg = (activeItem || hoverItem) ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY;
 
             ctx.batcher.text(LANG_LABELS[i], itemX + 7, itemY + 5, fg);
         }
@@ -687,9 +687,9 @@ public class EditorSettingsPopup
             {
                 String nextLang = LANG_CODES[clickedIdx];
 
-                CalSettings.INSTANCE.language = nextLang;
-                CalSettings.INSTANCE.englishSelected = nextLang.equals("en_us");
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.language = nextLang;
+                EditorSettings.INSTANCE.englishSelected = nextLang.equals("en_us");
+                EditorSettings.INSTANCE.save();
                 this.showLanguageDropdown = false;
                 return true;
             }
@@ -731,8 +731,8 @@ public class EditorSettingsPopup
         {
             int sc = i + 1;
 
-            CalSettings.INSTANCE.guiScale = sc;
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.guiScale = sc;
+            EditorSettings.INSTANCE.save();
             CalPlatform.applyGuiScale(sc);
         }))
         {
@@ -745,8 +745,8 @@ public class EditorSettingsPopup
         {
             float t = Math.max(0F, Math.min(1F, (float) (mx - contentX) / 160F));
 
-            CalSettings.INSTANCE.gizmoSize = t * 20F;
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.gizmoSize = t * 20F;
+            EditorSettings.INSTANCE.save();
             this.draggingGizmoSlider = true;
             return true;
         }
@@ -755,8 +755,8 @@ public class EditorSettingsPopup
 
         if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, timeBtnY, 156, 18, 2, i ->
         {
-            CalSettings.INSTANCE.durationMode = i == 0 ? "ticks" : "seconds";
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.durationMode = i == 0 ? "ticks" : "seconds";
+            EditorSettings.INSTANCE.save();
         }))
         {
             return true;
@@ -766,8 +766,8 @@ public class EditorSettingsPopup
 
         if (SettingsEngineTabs.handleSegmentedClick(mx, my, contentX, animBtnY, 156, 18, 2, i ->
         {
-            CalSettings.INSTANCE.simplifyAnimations = i == 0;
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.simplifyAnimations = i == 0;
+            EditorSettings.INSTANCE.save();
         }))
         {
             return true;
@@ -776,15 +776,15 @@ public class EditorSettingsPopup
         int col2X = contentX + 196;
         int swatchY = pY + HEADER_H + 10 + 28;
 
-        for (int i = 0; i < CALThemePalette.PRESET_PRIMARY.length; i++)
+        for (int i = 0; i < UIThemePalette.PRESET_PRIMARY.length; i++)
         {
             int sx = col2X + i * 28;
 
             if (mx >= sx && mx < sx + 22 && my >= swatchY && my < swatchY + 18)
             {
-                CalSettings.INSTANCE.primaryColor = CALThemePalette.PRESET_PRIMARY[i];
-                CalSettings.INSTANCE.secondaryColor = CALThemePalette.PRESET_SECONDARY[i];
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.primaryColor = UIThemePalette.PRESET_PRIMARY[i];
+                EditorSettings.INSTANCE.secondaryColor = UIThemePalette.PRESET_SECONDARY[i];
+                EditorSettings.INSTANCE.save();
                 return true;
             }
         }
@@ -793,8 +793,8 @@ public class EditorSettingsPopup
 
         if (SettingsEngineTabs.handleSegmentedClick(mx, my, col2X, coloredBtnY, 156, 18, 2, i ->
         {
-            CalSettings.INSTANCE.coloredUI = i == 0;
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.coloredUI = i == 0;
+            EditorSettings.INSTANCE.save();
         }))
         {
             return true;
@@ -804,8 +804,8 @@ public class EditorSettingsPopup
 
         if (mx >= col2X && mx < col2X + 180 && my >= debugY && my < debugY + 16)
         {
-            CalSettings.INSTANCE.showDebugCoords = !CalSettings.INSTANCE.showDebugCoords;
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.showDebugCoords = !EditorSettings.INSTANCE.showDebugCoords;
+            EditorSettings.INSTANCE.save();
             return true;
         }
 

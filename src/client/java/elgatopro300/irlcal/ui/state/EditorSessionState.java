@@ -1,15 +1,15 @@
 package elgatopro300.irlcal.ui.state;
 
 import elgatopro300.irlcal.manager.LightInstanceDto;
-import elgatopro300.irlcal.ui.CalSettings;
-import elgatopro300.irlcal.ui.dock.CalDockLayout;
+import elgatopro300.irlcal.ui.EditorSettings;
+import elgatopro300.irlcal.ui.dock.DockLayout;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Scoped mutable editor session state shared between editor screen, panel, and collaborators.
- * Replaces legacy static mutable fields on {@code CALEditorPanel}.
+ * Replaces legacy static mutable fields on {@code UIEditorPanel}.
  */
 public class EditorSessionState
 {
@@ -20,9 +20,9 @@ public class EditorSessionState
     public boolean showRightSidebar = true;
     public boolean showTimeline;
     public boolean swappedSides;
-    public int leftSidebarW = CalDockLayout.DEFAULT_LEFT_W;
-    public int rightSidebarW = CalDockLayout.DEFAULT_RIGHT_W;
-    public int timelineHeight = CalDockLayout.DEFAULT_TIMELINE_H;
+    public int leftSidebarW = DockLayout.DEFAULT_LEFT_W;
+    public int rightSidebarW = DockLayout.DEFAULT_RIGHT_W;
+    public int timelineHeight = DockLayout.DEFAULT_TIMELINE_H;
     public int activeRebindingKeyIndex = -1;
     public int cameraSpeedIndex = 20;
     public double lastScrollX;
@@ -30,9 +30,9 @@ public class EditorSessionState
 
     public void loadDockLayout()
     {
-        CalDockLayout layout = new CalDockLayout();
+        DockLayout layout = new DockLayout();
 
-        if (layout.deserialize(CalSettings.INSTANCE.dockLayoutJson))
+        if (layout.deserialize(EditorSettings.INSTANCE.dockLayoutJson))
         {
             this.syncFromLayout(layout);
         }
@@ -40,16 +40,16 @@ public class EditorSessionState
 
     public void saveDockLayout()
     {
-        CalDockLayout layout = this.toDockLayout();
+        DockLayout layout = this.toDockLayout();
 
         layout.clamp();
-        CalSettings.INSTANCE.dockLayoutJson = layout.serialize();
-        CalSettings.INSTANCE.save();
+        EditorSettings.INSTANCE.dockLayoutJson = layout.serialize();
+        EditorSettings.INSTANCE.save();
     }
 
-    public void applyDockPreset(CalDockLayout.Preset preset)
+    public void applyDockPreset(DockLayout.Preset preset)
     {
-        CalDockLayout layout = this.toDockLayout();
+        DockLayout layout = this.toDockLayout();
 
         layout.applyPreset(preset);
         this.syncFromLayout(layout);
@@ -58,16 +58,16 @@ public class EditorSessionState
 
     public void resetDockLayout()
     {
-        CalDockLayout layout = new CalDockLayout();
+        DockLayout layout = new DockLayout();
 
         layout.reset();
         this.syncFromLayout(layout);
         this.saveDockLayout();
     }
 
-    private CalDockLayout toDockLayout()
+    private DockLayout toDockLayout()
     {
-        CalDockLayout layout = new CalDockLayout();
+        DockLayout layout = new DockLayout();
 
         layout.showLeftSidebar = this.showLeftSidebar;
         layout.showRightSidebar = this.showRightSidebar;
@@ -79,7 +79,7 @@ public class EditorSessionState
         return layout;
     }
 
-    private void syncFromLayout(CalDockLayout layout)
+    private void syncFromLayout(DockLayout layout)
     {
         this.showLeftSidebar = layout.showLeftSidebar;
         this.showRightSidebar = layout.showRightSidebar;

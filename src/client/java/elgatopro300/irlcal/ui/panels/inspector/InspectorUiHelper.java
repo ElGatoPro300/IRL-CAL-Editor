@@ -1,10 +1,10 @@
 package elgatopro300.irlcal.ui.panels.inspector;
 
-import elgatopro300.irlcal.graphics.CLIcon;
+import elgatopro300.irlcal.graphics.Icon;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CalSettings;
+import elgatopro300.irlcal.ui.EditorSettings;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UITheme;
 
 /**
  * Shared drawing and layout helpers for collapsible Light Inspector sections.
@@ -21,7 +21,7 @@ public final class InspectorUiHelper
 
     public static float animateHeight(float current, float target)
     {
-        if (current < 0F || CalSettings.INSTANCE.simplifyAnimations)
+        if (current < 0F || EditorSettings.INSTANCE.simplifyAnimations)
         {
             return target;
         }
@@ -30,12 +30,12 @@ public final class InspectorUiHelper
     }
 
     public static void drawAccordionHeader(
-        CLUIContext ctx,
+        UIContext ctx,
         int x,
         int y,
         int w,
         boolean expanded,
-        CLIcon icon,
+        Icon icon,
         int iconColor,
         String title,
         int idleBg,
@@ -43,9 +43,9 @@ public final class InspectorUiHelper
     )
     {
         boolean hover = isHeaderHit(ctx.mouseX, ctx.mouseY, x, y, w);
-        int tint = iconColor == 0 ? CALTheme.TEXT_SECONDARY : iconColor;
+        int tint = iconColor == 0 ? UITheme.TEXT_SECONDARY : iconColor;
 
-        CALTheme.drawSectionHeader(
+        UITheme.drawSectionHeader(
             ctx,
             x + 6,
             y,
@@ -53,9 +53,9 @@ public final class InspectorUiHelper
             HEADER_H,
             expanded,
             icon,
-            hover ? CALTheme.TEXT_ACTIVE : tint,
+            hover ? UITheme.TEXT_ACTIVE : tint,
             title,
-            CALTheme.ACCENT_PRIMARY,
+            UITheme.ACCENT_PRIMARY,
             hover
         );
     }
@@ -65,17 +65,17 @@ public final class InspectorUiHelper
         return mx >= x + 6 && mx < x + w - 6 && my >= y && my < y + HEADER_H;
     }
 
-    public static void drawCenteredButton(CLUIContext ctx, int x, int y, int w, String label)
+    public static void drawCenteredButton(UIContext ctx, int x, int y, int w, String label)
     {
         boolean hover = isRowButtonHit(ctx.mouseX, ctx.mouseY, x, y, w);
         int bx = x + 10;
         int bw = w - 20;
 
-        CALTheme.drawSurfaceButton(ctx, bx, y, bw, ELEMENT_H, CALTheme.ACCENT_PRIMARY, false, hover);
+        UITheme.drawSurfaceButton(ctx, bx, y, bw, ELEMENT_H, UITheme.ACCENT_PRIMARY, false, hover);
 
         int textW = CalPlatform.textWidth(label);
 
-        ctx.batcher.text(label, bx + (bw - textW) / 2, y + 4, hover ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(label, bx + (bw - textW) / 2, y + 4, hover ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
     }
 
     public static boolean isRowButtonHit(int mx, int my, int x, int y, int w)

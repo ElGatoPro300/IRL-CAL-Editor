@@ -2,13 +2,13 @@ package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.bbs.platform.RenderApi;
 import elgatopro300.irlcal.gizmo.LightGizmo;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
-import elgatopro300.irlcal.manager.CALUndoManager;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightManager;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
+import elgatopro300.irlcal.manager.UndoManager;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -45,7 +45,7 @@ public class ViewportContextMenu
         return this.visible;
     }
 
-    public void render(CLUIContext ctx, int screenW, int screenH)
+    public void render(UIContext ctx, int screenW, int screenH)
     {
         if (!this.visible)
         {
@@ -57,48 +57,48 @@ public class ViewportContextMenu
         int popY = this.clampY(this.popupY, popH, screenH);
 
         ctx.batcher.box(popX + 2, popY + 2, popX + POPUP_WIDTH + 2, popY + popH + 2, 0x66000000);
-        ctx.batcher.box(popX, popY, popX + POPUP_WIDTH, popY + popH, CALTheme.SURFACE_BASE);
-        ctx.batcher.outline(popX, popY, popX + POPUP_WIDTH, popY + popH, CALTheme.OUTLINE_RAISED, 1);
+        ctx.batcher.box(popX, popY, popX + POPUP_WIDTH, popY + popH, UITheme.SURFACE_BASE);
+        ctx.batcher.outline(popX, popY, popX + POPUP_WIDTH, popY + popH, UITheme.OUTLINE_RAISED, 1);
 
         if (this.clickingLight)
         {
             boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + popH;
 
-            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover1 ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_BASE);
+            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover1 ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_BASE);
 
             if (hover1)
             {
-                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + popH - 2, CALTheme.ACCENT_RED);
+                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + popH - 2, UITheme.ACCENT_RED);
             }
 
-            ctx.batcher.icon(CalLightsIcons.TRASH, popX + 4, popY + 1, hover1 ? CALTheme.ACCENT_RED : CALTheme.TEXT_SECONDARY);
-            ctx.batcher.text(CALKeys.DELETE_LIGHT.get(), popX + 22, popY + 5, hover1 ? CALTheme.ACCENT_RED : CALTheme.TEXT_PRIMARY);
+            ctx.batcher.icon(Icons.TRASH, popX + 4, popY + 1, hover1 ? UITheme.ACCENT_RED : UITheme.TEXT_SECONDARY);
+            ctx.batcher.text(UIKeys.DELETE_LIGHT.get(), popX + 22, popY + 5, hover1 ? UITheme.ACCENT_RED : UITheme.TEXT_PRIMARY);
         }
         else
         {
             boolean hover1 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY && ctx.mouseY < popY + ITEM_HEIGHT;
 
-            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + ITEM_HEIGHT - 1, hover1 ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_BASE);
+            ctx.batcher.box(popX + 1, popY + 1, popX + POPUP_WIDTH - 1, popY + ITEM_HEIGHT - 1, hover1 ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_BASE);
 
             if (hover1)
             {
-                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + ITEM_HEIGHT - 2, CALTheme.ACCENT_PRIMARY);
+                ctx.batcher.box(popX + 1, popY + 2, popX + 3, popY + ITEM_HEIGHT - 2, UITheme.ACCENT_PRIMARY);
             }
 
-            ctx.batcher.icon(CalLightsIcons.POINT_LIGHT, popX + 4, popY + 1, hover1 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
-            ctx.batcher.text(CALKeys.ADD_POINT.get(), popX + 22, popY + 5, hover1 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+            ctx.batcher.icon(Icons.POINT_LIGHT, popX + 4, popY + 1, hover1 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
+            ctx.batcher.text(UIKeys.ADD_POINT.get(), popX + 22, popY + 5, hover1 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
 
             boolean hover2 = ctx.mouseX >= popX && ctx.mouseX < popX + POPUP_WIDTH && ctx.mouseY >= popY + ITEM_HEIGHT && ctx.mouseY < popY + popH;
 
-            ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover2 ? CALTheme.SURFACE_LIGHT : CALTheme.SURFACE_BASE);
+            ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 1, popX + POPUP_WIDTH - 1, popY + popH - 1, hover2 ? UITheme.SURFACE_LIGHT : UITheme.SURFACE_BASE);
 
             if (hover2)
             {
-                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 2, popX + 3, popY + popH - 2, CALTheme.ACCENT_PRIMARY);
+                ctx.batcher.box(popX + 1, popY + ITEM_HEIGHT + 2, popX + 3, popY + popH - 2, UITheme.ACCENT_PRIMARY);
             }
 
-            ctx.batcher.icon(CalLightsIcons.SPOT_LIGHT, popX + 4, popY + ITEM_HEIGHT + 1, hover2 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_SECONDARY);
-            ctx.batcher.text(CALKeys.ADD_SPOT.get(), popX + 22, popY + ITEM_HEIGHT + 5, hover2 ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+            ctx.batcher.icon(Icons.SPOT_LIGHT, popX + 4, popY + ITEM_HEIGHT + 1, hover2 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY);
+            ctx.batcher.text(UIKeys.ADD_SPOT.get(), popX + 22, popY + ITEM_HEIGHT + 5, hover2 ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
         }
     }
 
@@ -181,7 +181,7 @@ public class ViewportContextMenu
         {
             if (clickedIdx == 0)
             {
-                CALUndoManager.pushState();
+                UndoManager.pushState();
                 LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 
                 if (selected != null)
@@ -210,7 +210,7 @@ public class ViewportContextMenu
 
         if (clickedIdx == 0)
         {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             int id = ThreadLocalRandom.current().nextInt(100000, 999999);
             LightInstance light = LightManager.INSTANCE.updatePoint(
                 id,
@@ -230,7 +230,7 @@ public class ViewportContextMenu
         }
         else if (clickedIdx == 1)
         {
-            CALUndoManager.pushState();
+            UndoManager.pushState();
             int id = ThreadLocalRandom.current().nextInt(100000, 999999);
             LightInstance light = LightManager.INSTANCE.updateSpot(
                 id,

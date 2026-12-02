@@ -3,13 +3,13 @@ package elgatopro300.irlcal.ui.panels.editor;
 import elgatopro300.irlcal.gizmo.GizmoMode;
 import elgatopro300.irlcal.gizmo.GizmoSpace;
 import elgatopro300.irlcal.gizmo.LightGizmo;
-import elgatopro300.irlcal.graphics.CLIcon;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.Icon;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
 import elgatopro300.irlcal.ui.IKey;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
 
 /**
  * Floating vertical viewport toolbar for gizmo mode, space, grid snap, and gizmo settings
@@ -30,29 +30,29 @@ public class GizmoViewportToolbar
     };
 
     private static final IKey[] MODE_LABELS = {
-        CALKeys.GIZMO_MODE_MOVE,
-        CALKeys.GIZMO_MODE_SCALE,
-        CALKeys.GIZMO_MODE_ROTATE,
-        CALKeys.GIZMO_MODE_COMBINED,
-        CALKeys.GIZMO_MODE_TOP
+        UIKeys.GIZMO_MODE_MOVE,
+        UIKeys.GIZMO_MODE_SCALE,
+        UIKeys.GIZMO_MODE_ROTATE,
+        UIKeys.GIZMO_MODE_COMBINED,
+        UIKeys.GIZMO_MODE_TOP
     };
 
-    private static CLIcon iconForMode(GizmoMode mode)
+    private static Icon iconForMode(GizmoMode mode)
     {
         return switch (mode)
         {
-            case TRANSLATE -> CalLightsIcons.ALL_DIRECTIONS;
-            case SCALE -> CalLightsIcons.SCALE;
-            case ROTATE -> CalLightsIcons.ARC;
-            case COMBINED -> CalLightsIcons.SHAPES;
-            case TOP -> CalLightsIcons.SPHERE;
+            case TRANSLATE -> Icons.ALL_DIRECTIONS;
+            case SCALE -> Icons.SCALE;
+            case ROTATE -> Icons.ARC;
+            case COMBINED -> Icons.SHAPES;
+            case TOP -> Icons.SPHERE;
         };
     }
 
     /**
      * Renders the vertical 20px gizmo toolbar and active hover tooltip.
      */
-    public void render(CLUIContext ctx, int viewportX, int viewportY)
+    public void render(UIContext ctx, int viewportX, int viewportY)
     {
         int x = viewportX + MARGIN;
         int y = viewportY + MARGIN;
@@ -63,8 +63,8 @@ public class GizmoViewportToolbar
         String tooltip = null;
         int tooltipY = y;
 
-        ctx.batcher.box(x, y, x + BAR_W, y + totalH, CALTheme.withAlpha(CALTheme.SURFACE_DARK, 0.88F));
-        ctx.batcher.outline(x, y, x + BAR_W, y + totalH, CALTheme.OUTLINE_CONTROL, 1);
+        ctx.batcher.box(x, y, x + BAR_W, y + totalH, UITheme.withAlpha(UITheme.SURFACE_DARK, 0.88F));
+        ctx.batcher.outline(x, y, x + BAR_W, y + totalH, UITheme.OUTLINE_CONTROL, 1);
 
         for (int i = 0; i < MODES.length; i++)
         {
@@ -83,36 +83,36 @@ public class GizmoViewportToolbar
 
         int spaceY = y + MODES.length * BTN_H;
         boolean hoverSpace = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= spaceY && ctx.mouseY < spaceY + BTN_H;
-        CLIcon spaceIcon = currentSpace == GizmoSpace.LOCAL ? CalLightsIcons.SPACE_LOCAL : CalLightsIcons.SPACE_GLOBAL;
+        Icon spaceIcon = currentSpace == GizmoSpace.LOCAL ? Icons.SPACE_LOCAL : Icons.SPACE_GLOBAL;
 
-        CALTheme.drawDividerH(ctx, x + 2, spaceY, BAR_W - 4);
+        UITheme.drawDividerH(ctx, x + 2, spaceY, BAR_W - 4);
         this.drawButton(ctx, x, spaceY, spaceIcon, currentSpace == GizmoSpace.LOCAL, hoverSpace);
 
         if (hoverSpace)
         {
-            tooltip = (currentSpace == GizmoSpace.LOCAL ? CALKeys.GIZMO_SPACE_LOCAL : CALKeys.GIZMO_SPACE_GLOBAL).get();
+            tooltip = (currentSpace == GizmoSpace.LOCAL ? UIKeys.GIZMO_SPACE_LOCAL : UIKeys.GIZMO_SPACE_GLOBAL).get();
             tooltipY = spaceY;
         }
 
         int snapY = spaceY + BTN_H;
         boolean hoverSnap = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= snapY && ctx.mouseY < snapY + BTN_H;
 
-        this.drawButton(ctx, x, snapY, CalLightsIcons.CHECKMARK, snap, hoverSnap);
+        this.drawButton(ctx, x, snapY, Icons.CHECKMARK, snap, hoverSnap);
 
         if (hoverSnap)
         {
-            tooltip = CALKeys.GIZMO_SNAP.get();
+            tooltip = UIKeys.GIZMO_SNAP.get();
             tooltipY = snapY;
         }
 
         int gearY = snapY + BTN_H;
         boolean hoverGear = ctx.mouseX >= x && ctx.mouseX < x + BAR_W && ctx.mouseY >= gearY && ctx.mouseY < gearY + BTN_H;
 
-        this.drawButton(ctx, x, gearY, CalLightsIcons.GEAR, false, hoverGear);
+        this.drawButton(ctx, x, gearY, Icons.GEAR, false, hoverGear);
 
         if (hoverGear)
         {
-            tooltip = CALKeys.GIZMO_TAB.get();
+            tooltip = UIKeys.GIZMO_TAB.get();
             tooltipY = gearY;
         }
 
@@ -123,9 +123,9 @@ public class GizmoViewportToolbar
             int ty = tooltipY + 2;
 
             ctx.batcher.box(tx + 1, ty + 1, tx + tw + 11, ty + 17, 0x66000000);
-            ctx.batcher.box(tx, ty, tx + tw + 10, ty + 16, CALTheme.SURFACE_RECESSED);
-            ctx.batcher.outline(tx, ty, tx + tw + 10, ty + 16, CALTheme.OUTLINE_RAISED, 1);
-            ctx.batcher.text(tooltip, tx + 5, ty + 4, CALTheme.TEXT_PRIMARY);
+            ctx.batcher.box(tx, ty, tx + tw + 10, ty + 16, UITheme.SURFACE_RECESSED);
+            ctx.batcher.outline(tx, ty, tx + tw + 10, ty + 16, UITheme.OUTLINE_RAISED, 1);
+            ctx.batcher.text(tooltip, tx + 5, ty + 4, UITheme.TEXT_PRIMARY);
         }
     }
 
@@ -177,10 +177,10 @@ public class GizmoViewportToolbar
         return false;
     }
 
-    private void drawButton(CLUIContext ctx, int x, int y, CLIcon icon, boolean active, boolean hover)
+    private void drawButton(UIContext ctx, int x, int y, Icon icon, boolean active, boolean hover)
     {
-        int iconColor = active ? CALTheme.TEXT_ACTIVE : (hover ? CALTheme.TEXT_PRIMARY : CALTheme.withAlpha(CALTheme.TEXT_ACTIVE, 0.55F));
+        int iconColor = active ? UITheme.TEXT_ACTIVE : (hover ? UITheme.TEXT_PRIMARY : UITheme.withAlpha(UITheme.TEXT_ACTIVE, 0.55F));
 
-        CALTheme.drawIconButton(ctx, x + 1, y + 1, BAR_W - 2, BTN_H - 2, icon, iconColor, active, hover);
+        UITheme.drawIconButton(ctx, x + 1, y + 1, BAR_W - 2, BTN_H - 2, icon, iconColor, active, hover);
     }
 }

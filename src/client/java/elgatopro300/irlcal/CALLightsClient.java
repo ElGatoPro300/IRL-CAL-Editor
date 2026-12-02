@@ -9,7 +9,7 @@ import elgatopro300.irlcal.core.light.shadow.ShadowBakeProbe;
 import elgatopro300.irlcal.core.light.shadow.ShadowEngine;
 import elgatopro300.irlcal.core.patcher.Patcher;
 import elgatopro300.irlcal.gizmo.LightGizmo;
-import elgatopro300.irlcal.graphics.CalLightsIcons;
+import elgatopro300.irlcal.graphics.Icons;
 import elgatopro300.irlcal.light.LightConfig;
 import elgatopro300.irlcal.light.LightGuideRenderer;
 import elgatopro300.irlcal.light.auto.AutoLightManager;
@@ -17,10 +17,10 @@ import elgatopro300.irlcal.light.cookie.CookieArray;
 import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.LightSaveManager;
-import elgatopro300.irlcal.patcher.CALPatcherHost;
+import elgatopro300.irlcal.patcher.ShaderPatcherHost;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALEditorScreen;
+import elgatopro300.irlcal.ui.EditorScreen;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -57,7 +57,7 @@ public class CALLightsClient implements ClientModInitializer
 
         boolean bbsPresent = FabricLoader.getInstance().isModLoaded("bbs");
 
-        Patcher.install(new CALPatcherHost());
+        Patcher.install(new ShaderPatcherHost());
         IrlSamplers.register("irl_cookieArray", CookieArray::getGlTextureId, GL30.GL_TEXTURE_2D_ARRAY);
         RenderApi.registerProfilerHud();
         ShadowEngine.installBakeProbe(new ShadowBakeProbe()
@@ -109,7 +109,7 @@ public class CALLightsClient implements ClientModInitializer
         ClientLifecycleEvents.CLIENT_STARTED.register(client ->
         {
             LOGGER.info("Initializing IRL CAL Icons...");
-            CalLightsIcons.init();
+            Icons.init();
 
             LOGGER.info("Initializing IRL CAL 3D Gizmo...");
             LightGizmo.INSTANCE.init();
@@ -137,7 +137,7 @@ public class CALLightsClient implements ClientModInitializer
             {
                 if (client.player != null && RenderApi.screen() == null)
                 {
-                    CalPlatform.setScreen(new CALEditorScreen(this.sessionState));
+                    CalPlatform.setScreen(new EditorScreen(this.sessionState));
                 }
             }
 

@@ -1,11 +1,11 @@
 package elgatopro300.irlcal.ui.panels.editor;
 
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.CALKeys;
-import elgatopro300.irlcal.ui.CALTheme;
-import elgatopro300.irlcal.ui.CLUIContext;
-import elgatopro300.irlcal.ui.CalSettings;
-import elgatopro300.irlcal.ui.elements.CLUITrackpad;
+import elgatopro300.irlcal.ui.EditorSettings;
+import elgatopro300.irlcal.ui.UIContext;
+import elgatopro300.irlcal.ui.UIKeys;
+import elgatopro300.irlcal.ui.UITheme;
+import elgatopro300.irlcal.ui.elements.UITrackpad;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,67 +22,67 @@ public class SettingsGizmoTab
     public SettingsGizmoTab()
     {
         this.leftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.GIZMO_SIZE, CalSettings.INSTANCE.gizmoSize, 2F, 25F, val ->
+            new UITrackpad(UIKeys.GIZMO_SIZE, EditorSettings.INSTANCE.gizmoSize, 2F, 25F, val ->
             {
-                CalSettings.INSTANCE.gizmoSize = val;
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.gizmoSize = val;
+                EditorSettings.INSTANCE.save();
             }).setArrowStep(0.5F),
-            () -> CalSettings.INSTANCE.gizmoSize
+            () -> EditorSettings.INSTANCE.gizmoSize
         ));
         this.leftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.GIZMO_THICKNESS, CalSettings.INSTANCE.gizmoThickness, 0.3F, 3F, val ->
+            new UITrackpad(UIKeys.GIZMO_THICKNESS, EditorSettings.INSTANCE.gizmoThickness, 0.3F, 3F, val ->
             {
-                CalSettings.INSTANCE.gizmoThickness = val;
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.gizmoThickness = val;
+                EditorSettings.INSTANCE.save();
             }).setArrowStep(0.1F),
-            () -> CalSettings.INSTANCE.gizmoThickness
+            () -> EditorSettings.INSTANCE.gizmoThickness
         ));
         this.leftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.GIZMO_OPACITY, CalSettings.INSTANCE.gizmoOpacity, 0.1F, 1F, val ->
+            new UITrackpad(UIKeys.GIZMO_OPACITY, EditorSettings.INSTANCE.gizmoOpacity, 0.1F, 1F, val ->
             {
-                CalSettings.INSTANCE.gizmoOpacity = val;
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.gizmoOpacity = val;
+                EditorSettings.INSTANCE.save();
             }).setArrowStep(0.05F),
-            () -> CalSettings.INSTANCE.gizmoOpacity
+            () -> EditorSettings.INSTANCE.gizmoOpacity
         ));
         this.leftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.GIZMO_PLANE_SIZE, CalSettings.INSTANCE.gizmoPlaneSize, 0.25F, 3F, val ->
+            new UITrackpad(UIKeys.GIZMO_PLANE_SIZE, EditorSettings.INSTANCE.gizmoPlaneSize, 0.25F, 3F, val ->
             {
-                CalSettings.INSTANCE.gizmoPlaneSize = val;
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.gizmoPlaneSize = val;
+                EditorSettings.INSTANCE.save();
             }).setArrowStep(0.1F),
-            () -> CalSettings.INSTANCE.gizmoPlaneSize
+            () -> EditorSettings.INSTANCE.gizmoPlaneSize
         ));
         this.leftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.GIZMO_TRACKBALL_SCALE, CalSettings.INSTANCE.gizmoTrackballScale, 1F, 5F, val ->
+            new UITrackpad(UIKeys.GIZMO_TRACKBALL_SCALE, EditorSettings.INSTANCE.gizmoTrackballScale, 1F, 5F, val ->
             {
-                CalSettings.INSTANCE.gizmoTrackballScale = Math.round(val);
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.gizmoTrackballScale = Math.round(val);
+                EditorSettings.INSTANCE.save();
             }).setArrowStep(1F),
-            () -> CalSettings.INSTANCE.gizmoTrackballScale
+            () -> EditorSettings.INSTANCE.gizmoTrackballScale
         ));
         this.leftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.GIZMO_HITBOX, CalSettings.INSTANCE.gizmoHitbox, 0.5F, 2F, val ->
+            new UITrackpad(UIKeys.GIZMO_HITBOX, EditorSettings.INSTANCE.gizmoHitbox, 0.5F, 2F, val ->
             {
-                CalSettings.INSTANCE.gizmoHitbox = val;
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.gizmoHitbox = val;
+                EditorSettings.INSTANCE.save();
             }).setArrowStep(0.1F),
-            () -> CalSettings.INSTANCE.gizmoHitbox
+            () -> EditorSettings.INSTANCE.gizmoHitbox
         ));
         this.leftTracks.add(new TrackpadBinding(
-            new CLUITrackpad(CALKeys.GIZMO_GUIDE_OPACITY, CalSettings.INSTANCE.gizmoGuideOpacity, 0.05F, 1F, val ->
+            new UITrackpad(UIKeys.GIZMO_GUIDE_OPACITY, EditorSettings.INSTANCE.gizmoGuideOpacity, 0.05F, 1F, val ->
             {
-                CalSettings.INSTANCE.gizmoGuideOpacity = val;
-                CalSettings.INSTANCE.save();
+                EditorSettings.INSTANCE.gizmoGuideOpacity = val;
+                EditorSettings.INSTANCE.save();
             }).setArrowStep(0.05F),
-            () -> CalSettings.INSTANCE.gizmoGuideOpacity
+            () -> EditorSettings.INSTANCE.gizmoGuideOpacity
         ));
     }
 
     /**
      * Renders the two-column CML 3.0 gizmo configuration panel.
      */
-    public void render(CLUIContext ctx, int contentX, int startY)
+    public void render(UIContext ctx, int contentX, int startY)
     {
         int curY = startY;
 
@@ -97,33 +97,33 @@ public class SettingsGizmoTab
         int rightX = contentX + 215;
         int ry = startY;
         String[] styles = {
-            CALKeys.GIZMO_STYLE_1.get(),
-            CALKeys.GIZMO_STYLE_2.get(),
-            CALKeys.GIZMO_STYLE_3.get()
+            UIKeys.GIZMO_STYLE_1.get(),
+            UIKeys.GIZMO_STYLE_2.get(),
+            UIKeys.GIZMO_STYLE_3.get()
         };
 
-        ctx.batcher.text(CALKeys.GIZMO_STYLE.get(), rightX, ry, CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(UIKeys.GIZMO_STYLE.get(), rightX, ry, UITheme.TEXT_PRIMARY);
         ry += 12;
-        SettingsEngineTabs.drawSegmentedBar(ctx, rightX, ry, SettingsEngineTabs.COL_W, 16, styles, CalSettings.INSTANCE.gizmoStyle);
+        SettingsEngineTabs.drawSegmentedBar(ctx, rightX, ry, SettingsEngineTabs.COL_W, 16, styles, EditorSettings.INSTANCE.gizmoStyle);
         ry += 26;
 
-        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, CALKeys.GIZMO_KEEP_SCREEN_SIZE.get(), CalSettings.INSTANCE.gizmoKeepScreenSize);
+        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, UIKeys.GIZMO_KEEP_SCREEN_SIZE.get(), EditorSettings.INSTANCE.gizmoKeepScreenSize);
         ry += 18;
-        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, CALKeys.GIZMO_FLIP_AXES.get(), CalSettings.INSTANCE.gizmoFlipAxes);
+        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, UIKeys.GIZMO_FLIP_AXES.get(), EditorSettings.INSTANCE.gizmoFlipAxes);
         ry += 18;
-        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, CALKeys.GIZMO_FULL_RINGS.get(), CalSettings.INSTANCE.gizmoFullRotationRings);
+        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, UIKeys.GIZMO_FULL_RINGS.get(), EditorSettings.INSTANCE.gizmoFullRotationRings);
         ry += 18;
-        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, CALKeys.GIZMO_HIDE_INACTIVE.get(), CalSettings.INSTANCE.gizmoHideInactiveHandles);
+        SettingsEngineTabs.drawCheckbox(ctx, rightX, ry, SettingsEngineTabs.COL_W, UIKeys.GIZMO_HIDE_INACTIVE.get(), EditorSettings.INSTANCE.gizmoHideInactiveHandles);
         ry += 24;
 
         boolean hoverReset = ctx.mouseX >= rightX && ctx.mouseX < rightX + 110 && ctx.mouseY >= ry && ctx.mouseY < ry + 16;
 
-        CALTheme.drawSurfaceButton(ctx, rightX, ry, 110, 16, CALTheme.ACCENT_PRIMARY, false, hoverReset);
+        UITheme.drawSurfaceButton(ctx, rightX, ry, 110, 16, UITheme.ACCENT_PRIMARY, false, hoverReset);
 
-        String resetText = CALKeys.GIZMO_RESET.get();
+        String resetText = UIKeys.GIZMO_RESET.get();
         int tw = CalPlatform.textWidth(resetText);
 
-        ctx.batcher.text(resetText, rightX + (110 - tw) / 2, ry + 4, hoverReset ? CALTheme.TEXT_ACTIVE : CALTheme.TEXT_PRIMARY);
+        ctx.batcher.text(resetText, rightX + (110 - tw) / 2, ry + 4, hoverReset ? UITheme.TEXT_ACTIVE : UITheme.TEXT_PRIMARY);
     }
 
     public boolean mouseClicked(int mx, int my, int btn, int startY, int contentX)
@@ -141,21 +141,21 @@ public class SettingsGizmoTab
 
         if (SettingsEngineTabs.handleSegmentedClick(mx, my, rightX, ry, SettingsEngineTabs.COL_W, 16, 3, i ->
         {
-            CalSettings.INSTANCE.gizmoStyle = i;
-            CalSettings.INSTANCE.save();
+            EditorSettings.INSTANCE.gizmoStyle = i;
+            EditorSettings.INSTANCE.save();
         }))
         {
             return true;
         }
 
         ry += 26;
-        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { CalSettings.INSTANCE.gizmoKeepScreenSize = !CalSettings.INSTANCE.gizmoKeepScreenSize; CalSettings.INSTANCE.save(); return true; }
+        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { EditorSettings.INSTANCE.gizmoKeepScreenSize = !EditorSettings.INSTANCE.gizmoKeepScreenSize; EditorSettings.INSTANCE.save(); return true; }
         ry += 18;
-        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { CalSettings.INSTANCE.gizmoFlipAxes = !CalSettings.INSTANCE.gizmoFlipAxes; CalSettings.INSTANCE.save(); return true; }
+        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { EditorSettings.INSTANCE.gizmoFlipAxes = !EditorSettings.INSTANCE.gizmoFlipAxes; EditorSettings.INSTANCE.save(); return true; }
         ry += 18;
-        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { CalSettings.INSTANCE.gizmoFullRotationRings = !CalSettings.INSTANCE.gizmoFullRotationRings; CalSettings.INSTANCE.save(); return true; }
+        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { EditorSettings.INSTANCE.gizmoFullRotationRings = !EditorSettings.INSTANCE.gizmoFullRotationRings; EditorSettings.INSTANCE.save(); return true; }
         ry += 18;
-        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { CalSettings.INSTANCE.gizmoHideInactiveHandles = !CalSettings.INSTANCE.gizmoHideInactiveHandles; CalSettings.INSTANCE.save(); return true; }
+        if (SettingsEngineTabs.isCheckboxHit(mx, my, rightX, ry, SettingsEngineTabs.COL_W)) { EditorSettings.INSTANCE.gizmoHideInactiveHandles = !EditorSettings.INSTANCE.gizmoHideInactiveHandles; EditorSettings.INSTANCE.save(); return true; }
         ry += 24;
 
         if (mx >= rightX && mx < rightX + 110 && my >= ry && my < ry + 16)
@@ -195,7 +195,7 @@ public class SettingsGizmoTab
 
     private void resetDefaults()
     {
-        CalSettings s = CalSettings.INSTANCE;
+        EditorSettings s = EditorSettings.INSTANCE;
 
         s.gizmoSize = 10F;
         s.gizmoThickness = 1F;
@@ -212,7 +212,7 @@ public class SettingsGizmoTab
         s.save();
     }
 
-    private record TrackpadBinding(CLUITrackpad trackpad, DoubleSupplier getter)
+    private record TrackpadBinding(UITrackpad trackpad, DoubleSupplier getter)
     {
     }
 }
