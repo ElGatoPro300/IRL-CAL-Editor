@@ -2,6 +2,7 @@ package elgatopro300.irlcal.ui;
 
 import elgatopro300.irlcal.gizmo.GizmoSettingsSnapshot;
 import elgatopro300.irlcal.platform.CalInputKeys;
+import elgatopro300.irlcal.ui.keys.KeybindRegistry;
 
 import net.minecraft.client.MinecraftClient;
 
@@ -49,6 +50,7 @@ public class EditorSettings {
     public boolean surfaceBlur = true;
     public boolean showDebugCoords = false;
     public String dockLayoutJson = "";
+    public String keybindsData = "";
     
     // Premium BBS-style Timeline preferences
     public String durationMode = "ticks"; // "ticks" or "seconds"
@@ -229,6 +231,10 @@ public class EditorSettings {
                 if (json.has("dockLayoutJson")) {
                     this.dockLayoutJson = json.get("dockLayoutJson").getAsString();
                 }
+                if (json.has("keybindsData")) {
+                    this.keybindsData = json.get("keybindsData").getAsString();
+                    KeybindRegistry.deserialize(this.keybindsData);
+                }
                 if (json.has("keyPlayPause")) this.keyPlayPause = json.get("keyPlayPause").getAsInt();
                 if (json.has("keyAddKeyframe")) this.keyAddKeyframe = json.get("keyAddKeyframe").getAsInt();
                 if (json.has("keyDeleteKeyframe")) this.keyDeleteKeyframe = json.get("keyDeleteKeyframe").getAsInt();
@@ -301,6 +307,7 @@ public class EditorSettings {
             json.addProperty("surfaceBlur", this.surfaceBlur);
             json.addProperty("showDebugCoords", this.showDebugCoords);
             json.addProperty("dockLayoutJson", this.dockLayoutJson == null ? "" : this.dockLayoutJson);
+            json.addProperty("keybindsData", this.keybindsData == null ? "" : this.keybindsData);
             
             json.addProperty("keyPlayPause", this.keyPlayPause);
             json.addProperty("keyAddKeyframe", this.keyAddKeyframe);

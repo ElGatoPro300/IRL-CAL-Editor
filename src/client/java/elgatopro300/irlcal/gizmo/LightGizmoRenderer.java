@@ -124,20 +124,22 @@ public class LightGizmoRenderer
             stack.rotate(camRot);
 
             double dist = camPos.distanceTo(new Vec3d(light.x, light.y, light.z));
-            float size = (float) ((light == state.selectedLight ? 0.4F : 0.3F) * Math.max(1D, dist * 0.15D));
+            boolean isSelected = light == state.selectedLight;
+            float size = (float) ((isSelected ? 0.16F : 0.30F) * Math.max(1D, dist * 0.15D));
 
             if (icon.staticTexture != null && icon.tintTexture != null)
             {
-                int tintColor = light == state.selectedLight
-                    ? 0xFFFFAA00
+                int tintColor = isSelected
+                    ? 0x60FFAA00
                     : (0xFF000000 | ((int) (light.r * 255F) << 16) | ((int) (light.g * 255F) << 8) | (int) (light.b * 255F));
+                int staticColor = isSelected ? 0x68FFFFFF : 0xFFFFFFFF;
 
                 this.drawBillboardQuad(stack, state.lastProjectionMatrix, size, icon.tintTexture, icon.x, icon.y, icon.w, icon.h, tintColor);
-                this.drawBillboardQuad(stack, state.lastProjectionMatrix, size, icon.staticTexture, icon.x, icon.y, icon.w, icon.h, 0xFFFFFFFF);
+                this.drawBillboardQuad(stack, state.lastProjectionMatrix, size, icon.staticTexture, icon.x, icon.y, icon.w, icon.h, staticColor);
             }
             else if (icon.texture != null)
             {
-                int color = light == state.selectedLight ? 0xFFFFAA00 : 0xFFFFFFFF;
+                int color = isSelected ? 0x60FFAA00 : 0xFFFFFFFF;
 
                 this.drawBillboardQuad(stack, state.lastProjectionMatrix, size, icon.texture, icon.x, icon.y, icon.w, icon.h, color);
             }

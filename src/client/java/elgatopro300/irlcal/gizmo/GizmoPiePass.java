@@ -5,6 +5,7 @@ import elgatopro300.irlcal.graphics.GlDraw;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import org.lwjgl.opengl.GL11;
 
@@ -54,11 +55,19 @@ public final class GizmoPiePass
 
         if (state.arcAxis == GizmoAxis.X)
         {
+            /* Rz(+PI/2) maps (cos a, 0, sin a) -> (0, cos a, sin a), matching +X right-hand angle atan2(z, y). */
             stack.rotate(new Quaternionf().rotationZ((float) (Math.PI / 2D)));
+        }
+        else if (state.arcAxis == GizmoAxis.Y)
+        {
+            /* Base XZ plane (cos a, 0, sin a) runs clockwise from +X to +Z (-Y); convert right-hand +Y atan2(x, z). */
+            startDeg = 90F - startDeg;
+            sweepDeg = -sweepDeg;
         }
         else if (state.arcAxis == GizmoAxis.Z)
         {
-            stack.rotate(new Quaternionf().rotationX((float) (Math.PI / 2D)));
+            /* Rx(-PI/2) maps (cos a, 0, sin a) -> (cos a, sin a, 0), matching +Z right-hand angle atan2(y, x). */
+            stack.rotate(new Quaternionf().rotationX((float) (-Math.PI / 2D)));
         }
 
         renderFanAndRim(stack, projection, radius, startDeg, sweepDeg, color);
@@ -68,11 +77,18 @@ public final class GizmoPiePass
     private static void drawViewPie(Matrix4fStack stack, Matrix4f projection, LightGizmoState state, GizmoHandleLayout.Layout layout)
     {
         float radius = layout.ringRadius * GizmoConstants.VIEW_RING_SCALE;
+        Vector3f origin = stack.getTranslation(new Vector3f());
+        float s = stack.getScale(new Vector3f()).x;
 
-        stack.pushMatrix();
-        stack.rotate(new Quaternionf().rotationTo(0F, 1F, 0F, state.lastCamDir.x, state.lastCamDir.y, state.lastCamDir.z));
-        renderFanAndRim(stack, projection, radius, state.arcStartU, state.arcSweep, GizmoConstants.COLOR_WHITE);
-        stack.popMatrix();
+        /* Aligns (cos a, 0, sin a) directly to screen space (+X right, -Y down) matching atan2(mouseY - cy, mouseX - cx). */
+        Matrix4f viewMat = new Matrix4f(
+            s, 0F, 0F, 0F,
+            0F, 0F, s, 0F,
+            0F, -s, 0F, 0F,
+            origin.x, origin.y, origin.z, 1F
+        );
+
+        renderFanAndRim(viewMat, projection, radius, state.arcStartU, state.arcSweep, GizmoConstants.COLOR_WHITE);
     }
 
     private static void renderFanAndRim(Matrix4f mat, Matrix4f projection, float radius, float startDeg, float sweepDeg, int color)

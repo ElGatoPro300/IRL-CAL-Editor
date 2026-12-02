@@ -288,10 +288,36 @@ public class LightAnimationTrack {
                 return easeOut(x, LightAnimationTrack::bounce);
             case BOUNCE_INOUT:
                 return easeInOut(x, LightAnimationTrack::bounce);
-            
+
+            case SMOOTHSTEP:
+                return x * x * (3D - 2D * x);
+            case SMOOTHERSTEP:
+                return x * x * x * (x * (6D * x - 15D) + 10D);
+            case HERMITE:
+            case CUBIC:
+            case MONOTONE:
+                return x * x * (3D - 2D * x);
+            case BEZIER:
+                return cubicBezier(x, 0.42D, 0D, 0.58D, 1D);
+            case BSPLINE:
+            case NURBS:
+                return (x * x * x * (-1D) + 3D * x * x + 3D * x + 1D) / 6D;
+            case AKIMA:
+            case MAKIMA:
+                return x * x * (2.5D - 1.5D * x);
+            case TCB:
+                return x * x * (3D - 2D * x);
+
             default:
                 return x;
         }
+    }
+
+    private static double cubicBezier(double t, double x1, double y1, double x2, double y2)
+    {
+        double u = 1D - t;
+
+        return 3D * u * u * t * y1 + 3D * u * t * t * y2 + t * t * t;
     }
 
     private static double sine(double x) {

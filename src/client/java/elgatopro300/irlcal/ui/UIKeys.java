@@ -356,4 +356,16 @@ public class UIKeys {
     public static final IKey TIMELINE_GROUP_EFFECTS = IKey.lang("cal.ui.timeline_group_effects");
     public static final IKey TIMELINE_ADD_KF = IKey.lang("cal.ui.timeline_add_kf");
     public static final IKey TIMELINE_DEL_KF = IKey.lang("cal.ui.timeline_del_kf");
+    public static final IKey TIMELINE_CURVE_MODE = IKey.lang("cal.ui.timeline_curve_mode");
+    public static final IKey KEYBIND_CAT_EDITOR = IKey.lang("cal.ui.keybind_cat_editor");
+    public static final IKey KEYBIND_CAT_TIMELINE = IKey.lang("cal.ui.keybind_cat_timeline");
+    public static final IKey KEYBIND_CAT_INTERP = IKey.lang("cal.ui.keybind_cat_interp");
+    public static final IKey KEYBIND_RESET_ALL = IKey.lang("cal.ui.keybind_reset_all");
+    public static final IKey INTERP_LINEAR_KEY = IKey.lang("cal.ui.interp_linear_key");
+    public static final IKey INTERP_STEP_KEY = IKey.lang("cal.ui.interp_step_key");
+    public static final IKey INTERP_CONST_KEY = IKey.lang("cal.ui.interp_const_key");
+    public static final IKey INTERP_CUBIC_KEY = IKey.lang("cal.ui.interp_cubic_key");
+    public static final IKey INTERP_QUAD_KEY = IKey.lang("cal.ui.interp_quad_key");
+    public static final IKey INTERP_SINE_KEY = IKey.lang("cal.ui.interp_sine_key");
+    public static final IKey INTERP_BOUNCE_KEY = IKey.lang("cal.ui.interp_bounce_key");
 }

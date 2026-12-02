@@ -4,6 +4,7 @@ import elgatopro300.irlcal.manager.LightInstance;
 
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
@@ -49,6 +50,8 @@ public class LightGizmoState
     public double dragStart3DAngle;
 
     public Vector3d dragStartLightPos;
+    public final Quaternionf dragStartQuat = new Quaternionf();
+    public float dragTotalAngle;
     public float dragStartRx;
     public float dragStartRy;
     public float dragStartRz;

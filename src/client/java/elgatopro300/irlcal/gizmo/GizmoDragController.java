@@ -4,7 +4,6 @@ import elgatopro300.irlcal.manager.LightInstance;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.math.GizmoGeometryMath;
 import elgatopro300.irlcal.math.GizmoRayMath;
-import elgatopro300.irlcal.math.LightOrientationMath;
 
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -253,6 +252,8 @@ public final class GizmoDragController
     private static void snapshotStartValues(LightGizmoState state, LightInstance selected)
     {
         state.dragStartLightPos = new Vector3d(selected.x, selected.y, selected.z);
+        state.dragStartQuat.set(GizmoGeometryMath.quaternionForLight(selected));
+        state.dragTotalAngle = 0F;
         state.dragStartRx = selected.rx;
         state.dragStartRy = selected.ry;
         state.dragStartRz = selected.rz;
@@ -323,6 +324,7 @@ public final class GizmoDragController
         if (handleId == GizmoConstants.STENCIL_VIEW || handleId == GizmoConstants.STENCIL_TRACKBALL)
         {
             state.dragStartMouseAngle = screenAngleAroundCenter(mouseX, mouseY, lightScreenCenter);
+            state.arcStartU = (float) state.dragStartMouseAngle;
         }
         else
         {
@@ -426,8 +428,15 @@ public final class GizmoDragController
             double deltaDeg = GizmoRayMath.normalizeAngleDelta(currentAngle - state.dragStartMouseAngle) * precision;
 
             state.dragStartMouseAngle = currentAngle;
-            state.arcSweep += (float) deltaDeg;
-            GizmoGeometryMath.applyWorldAxisRotation(light, new Vector3f(-camForward.x, -camForward.y, -camForward.z), (float) deltaDeg);
+            state.dragTotalAngle += (float) deltaDeg;
+            float applied = state.snapToGrid ? Math.round(state.dragTotalAngle / 15F) * 15F : state.dragTotalAngle;
+
+            state.arcSweep = applied;
+            /* +camForward points into the screen, so positive right-hand rotation matches clockwise screen drag. */
+            Vector3f viewAxis = new Vector3f(camForward.x, camForward.y, camForward.z).normalize();
+            Quaternionf qDelta = new Quaternionf().rotationAxis((float) Math.toRadians(applied), viewAxis.x, viewAxis.y, viewAxis.z);
+
+            GizmoGeometryMath.applyQuaternionToLight(light, qDelta.mul(new Quaternionf(state.dragStartQuat)).normalize());
             return;
         }
 
@@ -436,11 +445,10 @@ public final class GizmoDragController
             double scale = TRACKBALL_SENSITIVITY * precision;
             Quaternionf qY = new Quaternionf().rotationAxis((float) Math.toRadians(dx * scale), camUp.x, camUp.y, camUp.z);
             Quaternionf qX = new Quaternionf().rotationAxis((float) Math.toRadians(dy * scale), camRight.x, camRight.y, camRight.z);
-            Matrix3f current = GizmoGeometryMath.basisForLight(light, GizmoSpace.LOCAL);
-            Matrix3f rotated = new Matrix3f().rotation(qX).mul(new Matrix3f().rotation(qY)).mul(current);
+            Quaternionf current = GizmoGeometryMath.quaternionForLight(light);
+            Quaternionf rotated = qX.mul(qY).mul(current).normalize();
 
-            GizmoGeometryMath.setEulerFromMatrix(light, rotated);
-            LightOrientationMath.applyEulerToSpotDirection(light);
+            GizmoGeometryMath.applyQuaternionToLight(light, rotated);
             return;
         }
 
@@ -448,20 +456,16 @@ public final class GizmoDragController
         double deltaDeg = GizmoRayMath.normalizeAngleDelta(currentAngle - state.dragStart3DAngle) * precision;
 
         state.dragStart3DAngle = currentAngle;
-        state.arcSweep += (float) deltaDeg;
+        state.dragTotalAngle += (float) deltaDeg;
+        float applied = state.snapToGrid ? Math.round(state.dragTotalAngle / 15F) * 15F : state.dragTotalAngle;
 
-        if (state.space == GizmoSpace.GLOBAL)
-        {
-            Vector3f worldAxis = GizmoGeometryMath.axisVector(new Matrix3f(), state.arcAxis);
+        state.arcSweep = applied;
+        Vector3f rotAxis = state.space == GizmoSpace.GLOBAL
+            ? GizmoGeometryMath.axisVector(new Matrix3f(), state.arcAxis)
+            : GizmoGeometryMath.axisVector(state.dragStartBasis, state.arcAxis);
+        Quaternionf qDelta = new Quaternionf().rotationAxis((float) Math.toRadians(applied), rotAxis.x, rotAxis.y, rotAxis.z);
 
-            GizmoGeometryMath.applyWorldAxisRotation(light, worldAxis, (float) deltaDeg);
-        }
-        else
-        {
-            Vector3f localAxis = GizmoGeometryMath.axisVector(GizmoGeometryMath.basisForLight(light, GizmoSpace.LOCAL), state.arcAxis);
-
-            GizmoGeometryMath.applyWorldAxisRotation(light, localAxis, (float) deltaDeg);
-        }
+        GizmoGeometryMath.applyQuaternionToLight(light, qDelta.mul(new Quaternionf(state.dragStartQuat)).normalize());
     }
 
     private static void updateScale(
@@ -556,7 +560,7 @@ public final class GizmoDragController
 
         if (handle == GizmoHandle.VIEW)
         {
-            axisDir = new Vector3f(-camForward.x, -camForward.y, -camForward.z);
+            axisDir = new Vector3f(camForward.x, camForward.y, camForward.z);
         }
         else if (handle.axis != null)
         {

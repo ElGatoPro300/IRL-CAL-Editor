@@ -18,6 +18,12 @@ public class LightKeyframe {
     public Float vecY;
     public Float vecZ;
 
+    /** Optional BBS CML 3.0 interpolation arguments (Step count, Bezier handles, TCB tension/bias/continuity). */
+    public float v1 = 1F;
+    public float v2 = 0F;
+    public float v3 = 0F;
+    public float v4 = 0F;
+
     public LightKeyframe() {}
 
     public LightKeyframe(float tick, float value) {

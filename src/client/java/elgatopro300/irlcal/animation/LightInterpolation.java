@@ -1,18 +1,16 @@
 package elgatopro300.irlcal.animation;
 
 /**
- * Interpolation modes for light animation keyframes.
+ * Full BBS CML 3.0 interpolation modes for light animation keyframes (44 modes).
+ * Existing enum names are preserved for backwards-compatible JSON deserialization.
  */
-public enum LightInterpolation {
-    STEP,
+public enum LightInterpolation
+{
     LINEAR,
     CONSTANT,
-    SINE_IN,
-    SINE_OUT,
-    SINE_INOUT,
-    CIRCLE_IN,
-    CIRCLE_OUT,
-    CIRCLE_INOUT,
+    STEP,
+    SMOOTHSTEP,
+    SMOOTHERSTEP,
     QUAD_IN,
     QUAD_OUT,
     QUAD_INOUT,
@@ -28,6 +26,12 @@ public enum LightInterpolation {
     EXP_IN,
     EXP_OUT,
     EXP_INOUT,
+    SINE_IN,
+    SINE_OUT,
+    SINE_INOUT,
+    CIRCLE_IN,
+    CIRCLE_OUT,
+    CIRCLE_INOUT,
     BACK_IN,
     BACK_OUT,
     BACK_INOUT,
@@ -36,5 +40,14 @@ public enum LightInterpolation {
     ELASTIC_INOUT,
     BOUNCE_IN,
     BOUNCE_OUT,
-    BOUNCE_INOUT
+    BOUNCE_INOUT,
+    CUBIC,
+    HERMITE,
+    BEZIER,
+    BSPLINE,
+    AKIMA,
+    MAKIMA,
+    TCB,
+    MONOTONE,
+    NURBS
 }

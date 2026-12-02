@@ -316,7 +316,8 @@ public final class GizmoRayMath
         }
         else if (axis == GizmoAxis.Y)
         {
-            rad = Math.atan2(local.z, local.x);
+            /* Right-hand rule around +Y: +Z x +X = +Y, so positive rotation moves from +Z toward +X. */
+            rad = Math.atan2(local.x, local.z);
         }
         else
         {

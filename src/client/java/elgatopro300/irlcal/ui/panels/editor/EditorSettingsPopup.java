@@ -49,6 +49,7 @@ public class EditorSettingsPopup
     private static final int PAD = 8;
 
     private final SettingsAppearanceTab appearanceTab = new SettingsAppearanceTab();
+    private final SettingsKeybindsTab keybindsTab = new SettingsKeybindsTab();
     private final SettingsEngineTabs engineTabs = new SettingsEngineTabs();
     private final SettingsGizmoTab gizmoTab = new SettingsGizmoTab();
     private final UIAnimation openAnim = new UIAnimation(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
@@ -275,6 +276,11 @@ public class EditorSettingsPopup
         if (!this.visible)
         {
             return false;
+        }
+
+        if (this.selectedCategory == 2 && this.keybindsTab.keyPressed(keyCode, session.isKeyPressed(CalInputKeys.KEY_LEFT_ALT) || session.isKeyPressed(CalInputKeys.KEY_RIGHT_ALT)))
+        {
+            return true;
         }
 
         if (session.activeRebindingKeyIndex >= 0)
@@ -534,7 +540,7 @@ public class EditorSettingsPopup
         switch (this.selectedCategory)
         {
             case 1 -> this.appearanceTab.render(ctx, contentX, startY, contentW);
-            case 2 -> this.renderKeybindsTab(ctx, session, contentX, startY);
+            case 2 -> this.keybindsTab.render(ctx, contentX, startY, contentW);
             case 3 -> this.renderPresetsTab(ctx, contentX, startY, contentW);
             case 8 -> this.gizmoTab.render(ctx, contentX, startY);
             default -> this.engineTabs.renderTab(ctx, this.selectedCategory, contentX, startY);
@@ -546,7 +552,7 @@ public class EditorSettingsPopup
         switch (this.selectedCategory)
         {
             case 1 -> this.appearanceTab.mouseClicked(mx, my, btn, contentX, startY, contentW);
-            case 2 -> this.handleKeybindsClick(mx, my, session, startY, contentX);
+            case 2 -> this.keybindsTab.mouseClicked(mx, my, contentX, startY, contentW);
             case 3 -> this.handlePresetsClick(mx, my, startY, contentX, contentW);
             case 8 -> this.gizmoTab.mouseClicked(mx, my, btn, startY, contentX);
             default -> this.engineTabs.mouseClicked(this.selectedCategory, mx, my, btn, startY, contentX);

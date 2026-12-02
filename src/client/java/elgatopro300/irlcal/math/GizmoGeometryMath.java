@@ -176,6 +176,35 @@ public final class GizmoGeometryMath
     }
 
     /**
+     * Returns the unit orientation {@link Quaternionf} of a light matching {@link #basisForLight}.
+     */
+    public static Quaternionf quaternionForLight(LightInstance light)
+    {
+        if (light == null)
+        {
+            return new Quaternionf();
+        }
+
+        return new Quaternionf().setFromNormalized(basisForLight(light, GizmoSpace.LOCAL)).normalize();
+    }
+
+    /**
+     * Applies a unit {@link Quaternionf} directly to a light's Euler rotation and spot direction vector.
+     */
+    public static void applyQuaternionToLight(LightInstance light, Quaternionf q)
+    {
+        if (light == null || q == null)
+        {
+            return;
+        }
+
+        Matrix3f rot = new Matrix3f().rotation(new Quaternionf(q).normalize());
+
+        setEulerFromMatrix(light, rot);
+        LightOrientationMath.applyEulerToSpotDirection(light);
+    }
+
+    /**
      * Applies an incremental world-space axis-angle rotation to a spotlight and synchronizes Euler + direction.
      */
     public static void applyWorldAxisRotation(LightInstance light, Vector3f axisDir, float angleDeg)
@@ -187,21 +216,19 @@ public final class GizmoGeometryMath
 
         Vector3f normalized = new Vector3f(axisDir).normalize();
         Quaternionf delta = new Quaternionf().rotationAxis((float) Math.toRadians(angleDeg), normalized.x, normalized.y, normalized.z);
-        Matrix3f current = basisForLight(light, GizmoSpace.LOCAL);
-        Matrix3f rotated = new Matrix3f().rotation(delta).mul(current);
+        Quaternionf result = delta.mul(quaternionForLight(light)).normalize();
 
-        setEulerFromMatrix(light, rotated);
-        LightOrientationMath.applyEulerToSpotDirection(light);
+        applyQuaternionToLight(light, result);
     }
 
     /**
-     * Decomposes {@code Rz * Ry * Rx} intrinsic/extrinsic matrix back into degrees (rx, ry, rz).
+     * Decomposes {@code Rz * Ry * Rx} column-major JOML {@link Matrix3f} back into degrees (rx, ry, rz).
+     * In JOML {@code m<col><row>}: R[2][0] = m02 = -sin(ry), R[2][1] = m12 = sin(rx)*cos(ry),
+     * R[2][2] = m22 = cos(rx)*cos(ry), R[1][0] = m01 = cos(ry)*sin(rz), R[0][0] = m00 = cos(ry)*cos(rz).
      */
     public static void setEulerFromMatrix(LightInstance light, Matrix3f m)
     {
-        /* For R = Rz * Ry * Rx: m20 = -sin(ry), m21 = sin(rx)*cos(ry), m22 = cos(rx)*cos(ry),
-         * m10 = cos(ry)*sin(rz), m00 = cos(ry)*cos(rz). */
-        double sy = -m.m20();
+        double sy = -m.m02();
         double clampedSy = Math.max(-1D, Math.min(1D, sy));
         double ry = Math.asin(clampedSy);
         double cosY = Math.cos(ry);
@@ -210,12 +237,12 @@ public final class GizmoGeometryMath
 
         if (Math.abs(cosY) > 1.0E-4D)
         {
-            rx = Math.atan2(m.m21(), m.m22());
-            rz = Math.atan2(m.m10(), m.m00());
+            rx = Math.atan2(m.m12(), m.m22());
+            rz = Math.atan2(m.m01(), m.m00());
         }
         else
         {
-            rx = Math.atan2(-m.m12(), m.m11());
+            rx = Math.atan2(-m.m21(), m.m11());
             rz = 0D;
         }
 

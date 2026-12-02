@@ -18,6 +18,8 @@ import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.keys.KeybindRegistry;
+import elgatopro300.irlcal.ui.panels.timeline.TimelineCurveGraph;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineEasingOverlay;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineInspectorColumn;
 import elgatopro300.irlcal.ui.panels.timeline.TimelineTrackCatalog;
@@ -44,8 +46,12 @@ public class AnimationEditorPanel extends UIElement
     private final Set<LightKeyframe> initialSelection = new HashSet<>();
     private final Map<LightKeyframe, Float> dragStartTicks = new HashMap<>();
     private final TimelineEasingOverlay easingOverlay = new TimelineEasingOverlay();
+    private final TimelineCurveGraph curveGraph = new TimelineCurveGraph();
     private final TimelineInspectorColumn inspectorColumn;
 
+    private boolean curveMode;
+    private float viewZoom = 1F;
+    private float viewPan = 0F;
     private int selectedTrack = -1;
     private int selectedKeyframe = -1;
     private boolean draggingKeyframe;
@@ -170,6 +176,7 @@ public class AnimationEditorPanel extends UIElement
 
         this.draggingKeyframe = false;
         this.draggingPlayhead = false;
+        this.curveGraph.mouseReleased();
         this.sortModifiedTracks();
         this.dragStartTicks.clear();
 
@@ -183,6 +190,14 @@ public class AnimationEditorPanel extends UIElement
         int col2W = this.w - COL1_W - COL3_W;
         int xC2 = this.x + COL1_W;
         float timelineLen = this.getTimelineLength();
+
+        if (this.curveMode && this.curveGraph.isDragging())
+        {
+            float viewSpan = timelineLen / this.viewZoom;
+            float viewStart = this.viewPan * Math.max(0F, timelineLen - viewSpan);
+
+            return this.curveGraph.mouseDragged(mx, my, this.getSelectedTrackObj(), xC2, this.y, col2W, this.h, timelineLen, viewStart, viewSpan, this::notifyUpdate);
+        }
 
         if (this.draggingPlayhead)
         {
@@ -214,10 +229,22 @@ public class AnimationEditorPanel extends UIElement
     {
         int col2W = this.w - COL1_W - COL3_W;
 
-        if (mx >= this.x && mx < this.x + COL1_W + col2W && my >= this.y + 56 && my < this.y + this.h)
+        if (CalPlatform.hasControlDown() && mx >= this.x + COL1_W && mx < this.x + COL1_W + col2W && my >= this.y && my < this.y + this.h)
+        {
+            this.viewZoom = Math.max(1F, Math.min(8F, this.viewZoom * (amount > 0D ? 1.18F : 0.85F)));
+            return true;
+        }
+
+        if (CalPlatform.hasShiftDown() && this.viewZoom > 1F && mx >= this.x + COL1_W && mx < this.x + COL1_W + col2W)
+        {
+            this.viewPan = Math.max(0F, Math.min(1F, this.viewPan - (float) amount * 0.10F));
+            return true;
+        }
+
+        if (mx >= this.x && mx < this.x + COL1_W + col2W && my >= this.y + 38 && my < this.y + this.h)
         {
             LightAnimation anim = this.getOrCreateAnimation();
-            int maxScrollY = Math.max(0, (anim.tracks.size() * ROW_H) - (this.h - 58));
+            int maxScrollY = Math.max(0, (anim.tracks.size() * ROW_H) - (this.h - 42));
 
             this.timelineScrollY = Math.max(0, Math.min(maxScrollY, this.timelineScrollY - (int) (amount * 18D)));
             return true;
@@ -243,6 +270,14 @@ public class AnimationEditorPanel extends UIElement
         }
 
         LightAnimation anim = this.getOrCreateAnimation();
+
+        boolean altDown = (modifiers & 4) != 0;
+
+        if (KeybindRegistry.matches(KeybindRegistry.TOGGLE_CURVE_MODE, keyCode, CalPlatform.hasControlDown(), CalPlatform.hasShiftDown(), altDown))
+        {
+            this.curveMode = !this.curveMode;
+            return true;
+        }
 
         if (keyCode == EditorSettings.INSTANCE.keyPlayPause)
         {
@@ -320,11 +355,13 @@ public class AnimationEditorPanel extends UIElement
         int rewindX = playX + btnW + 3;
         int addX = rewindX + btnW + 3;
         int delX = addX + btnW + 3;
+        int curveX = delX + btnW + 3;
 
         UITheme.drawIconButton(ctx, playX, tbY, btnW, 16, anim.isPlaying ? Icons.PAUSE : Icons.PLAY, anim.isPlaying ? UITheme.TEXT_ACTIVE : UITheme.ACCENT_GREEN, anim.isPlaying, this.hitRect(ctx.mouseX, ctx.mouseY, playX, tbY, btnW, 16));
         UITheme.drawIconButton(ctx, rewindX, tbY, btnW, 16, Icons.STOP, UITheme.TEXT_SECONDARY, false, this.hitRect(ctx.mouseX, ctx.mouseY, rewindX, tbY, btnW, 16));
         UITheme.drawIconButton(ctx, addX, tbY, btnW, 16, Icons.ADD, UITheme.primaryColor(), false, this.hitRect(ctx.mouseX, ctx.mouseY, addX, tbY, btnW, 16));
         UITheme.drawIconButton(ctx, delX, tbY, btnW, 16, Icons.TRASH, this.selectedKeyframes.isEmpty() ? UITheme.TEXT_MUTED : UITheme.ACCENT_RED, false, this.hitRect(ctx.mouseX, ctx.mouseY, delX, tbY, btnW, 16));
+        UITheme.drawIconButton(ctx, curveX, tbY, btnW, 16, Icons.CURVES, this.curveMode ? UITheme.TEXT_ACTIVE : UITheme.TEXT_SECONDARY, this.curveMode, this.hitRect(ctx.mouseX, ctx.mouseY, curveX, tbY, btnW, 16));
 
         List<LightAnimationTrack> tracks = anim.tracks;
         int listStartY = this.y + 38;
@@ -408,40 +445,56 @@ public class AnimationEditorPanel extends UIElement
         int listStartY = this.y + 38;
         boolean ctrlDown = CalPlatform.hasControlDown();
 
-        for (int i = 0; i < anim.tracks.size(); i++)
+        if (this.curveMode)
         {
-            LightAnimationTrack tr = anim.tracks.get(i);
-            int rowY = listStartY + i * ROW_H - this.timelineScrollY;
-            int yCenter = rowY + (ROW_H - 1) / 2;
-            int trackCol = TimelineTrackCatalog.getTrackColor(tr.property);
+            float viewSpan = timelineLen / this.viewZoom;
+            float viewStart = this.viewPan * Math.max(0F, timelineLen - viewSpan);
+            LightAnimationTrack selTrack = this.getSelectedTrackObj();
 
-            if (i == this.selectedTrack)
+            if (selTrack == null && !anim.tracks.isEmpty())
             {
-                ctx.batcher.box(xC2 + 2, rowY, xC2 + col2W - 2, rowY + ROW_H - 1, UITheme.withAlpha(trackCol, 0.16F));
+                selTrack = anim.tracks.get(0);
             }
 
-            UITheme.drawDividerH(ctx, xC2 + 2, rowY + ROW_H - 1, col2W - 4);
-            ctx.batcher.box(xC2 + 6, yCenter, xC2 + col2W - 6, yCenter + 1, UITheme.withAlpha(trackCol, 0.50F));
-
-            for (LightKeyframe kf : tr.keyframes)
+            this.curveGraph.render(ctx, anim, selTrack, this.selectedKeyframes, xC2, this.y, col2W, this.h, timelineLen, viewStart, viewSpan);
+        }
+        else
+        {
+            for (int i = 0; i < anim.tracks.size(); i++)
             {
-                if (kf.tick > timelineLen)
+                LightAnimationTrack tr = anim.tracks.get(i);
+                int rowY = listStartY + i * ROW_H - this.timelineScrollY;
+                int yCenter = rowY + (ROW_H - 1) / 2;
+                int trackCol = TimelineTrackCatalog.getTrackColor(tr.property);
+
+                if (i == this.selectedTrack)
                 {
-                    continue;
+                    ctx.batcher.box(xC2 + 2, rowY, xC2 + col2W - 2, rowY + ROW_H - 1, UITheme.withAlpha(trackCol, 0.16F));
                 }
 
-                int kfX = xC2 + 10 + (int) ((kf.tick / timelineLen) * (col2W - 20));
-                boolean isKfSel = this.selectedKeyframes.contains(kf);
-                boolean hoverKf = ctx.mouseX >= kfX - 5 && ctx.mouseX <= kfX + 5
-                    && ctx.mouseY >= yCenter - 5 && ctx.mouseY <= yCenter + 5
-                    && ctx.mouseY >= this.y + 16 && ctx.mouseY < this.y + this.h;
-                int kfCol = hoverKf && ctrlDown ? UITheme.ACCENT_RED : trackCol;
+                UITheme.drawDividerH(ctx, xC2 + 2, rowY + ROW_H - 1, col2W - 4);
+                ctx.batcher.box(xC2 + 6, yCenter, xC2 + col2W - 6, yCenter + 1, UITheme.withAlpha(trackCol, 0.50F));
 
-                drawKeyframeMarker(ctx.batcher, kfX, yCenter, kfCol, isKfSel, hoverKf);
+                for (LightKeyframe kf : tr.keyframes)
+                {
+                    if (kf.tick > timelineLen)
+                    {
+                        continue;
+                    }
+
+                    int kfX = xC2 + 10 + (int) ((kf.tick / timelineLen) * (col2W - 20));
+                    boolean isKfSel = this.selectedKeyframes.contains(kf);
+                    boolean hoverKf = ctx.mouseX >= kfX - 5 && ctx.mouseX <= kfX + 5
+                        && ctx.mouseY >= yCenter - 5 && ctx.mouseY <= yCenter + 5
+                        && ctx.mouseY >= this.y + 16 && ctx.mouseY < this.y + this.h;
+                    int kfCol = hoverKf && ctrlDown ? UITheme.ACCENT_RED : trackCol;
+
+                    drawKeyframeMarker(ctx.batcher, kfX, yCenter, kfCol, isKfSel, hoverKf);
+                }
             }
-        }
 
-        this.renderCtrlHoverGhost(ctx, anim, xC2, col2W, listStartY, timelineLen, ctrlDown);
+            this.renderCtrlHoverGhost(ctx, anim, xC2, col2W, listStartY, timelineLen, ctrlDown);
+        }
 
         if (playheadX >= xC2 + 10 && playheadX <= xC2 + col2W - 10)
         {
@@ -560,6 +613,14 @@ public class AnimationEditorPanel extends UIElement
             return true;
         }
 
+        int curveX = delX + btnW + 3;
+
+        if (this.hitRect(mx, my, curveX, tbY, btnW, 16))
+        {
+            this.curveMode = !this.curveMode;
+            return true;
+        }
+
         int listStartY = this.y + 38;
 
         for (int i = 0; i < anim.tracks.size(); i++)
@@ -595,6 +656,27 @@ public class AnimationEditorPanel extends UIElement
             this.draggingPlayhead = true;
             this.easingOverlay.setVisible(false);
             this.notifyUpdate();
+            return true;
+        }
+
+        if (this.curveMode)
+        {
+            float viewSpan = timelineLen / this.viewZoom;
+            float viewStart = this.viewPan * Math.max(0F, timelineLen - viewSpan);
+            LightAnimationTrack selTrack = this.getSelectedTrackObj();
+
+            if (selTrack == null && !anim.tracks.isEmpty())
+            {
+                this.selectedTrack = 0;
+                selTrack = anim.tracks.get(0);
+            }
+
+            if (this.curveGraph.mouseClicked(mx, my, selTrack, this.selectedKeyframes, xC2, this.y, col2W, this.h, viewStart, viewSpan))
+            {
+                this.syncPrimarySelection(anim);
+                return true;
+            }
+
             return true;
         }
 

@@ -16,47 +16,7 @@ public final class TimelineTrackCatalog
 
     public static Icon getInterpIcon(LightInterpolation interp)
     {
-        if (interp == null)
-        {
-            return Icons.INTERP_LINEAR;
-        }
-
-        return switch (interp)
-        {
-            case STEP -> Icons.INTERP_STEP;
-            case LINEAR -> Icons.INTERP_LINEAR;
-            case CONSTANT -> Icons.INTERP_CONST;
-            case SINE_IN -> Icons.INTERP_SINE_IN;
-            case SINE_OUT -> Icons.INTERP_SINE_OUT;
-            case SINE_INOUT -> Icons.INTERP_SINE_INOUT;
-            case CIRCLE_IN -> Icons.INTERP_CIRCLE_IN;
-            case CIRCLE_OUT -> Icons.INTERP_CIRCLE_OUT;
-            case CIRCLE_INOUT -> Icons.INTERP_CIRCLE_INOUT;
-            case QUAD_IN -> Icons.INTERP_QUAD_IN;
-            case QUAD_OUT -> Icons.INTERP_QUAD_OUT;
-            case QUAD_INOUT -> Icons.INTERP_QUAD_INOUT;
-            case CUBIC_IN -> Icons.INTERP_CUBIC_IN;
-            case CUBIC_OUT -> Icons.INTERP_CUBIC_OUT;
-            case CUBIC_INOUT -> Icons.INTERP_CUBIC_INOUT;
-            case QUART_IN -> Icons.INTERP_QUART_IN;
-            case QUART_OUT -> Icons.INTERP_QUART_OUT;
-            case QUART_INOUT -> Icons.INTERP_QUART_INOUT;
-            case QUINT_IN -> Icons.INTERP_QUINT_IN;
-            case QUINT_OUT -> Icons.INTERP_QUINT_OUT;
-            case QUINT_INOUT -> Icons.INTERP_QUINT_INOUT;
-            case EXP_IN -> Icons.INTERP_EXP_IN;
-            case EXP_OUT -> Icons.INTERP_EXP_OUT;
-            case EXP_INOUT -> Icons.INTERP_EXP_INOUT;
-            case BACK_IN -> Icons.INTERP_BACK_IN;
-            case BACK_OUT -> Icons.INTERP_BACK_OUT;
-            case BACK_INOUT -> Icons.INTERP_BACK_INOUT;
-            case ELASTIC_IN -> Icons.INTERP_ELASTIC_IN;
-            case ELASTIC_OUT -> Icons.INTERP_ELASTIC_OUT;
-            case ELASTIC_INOUT -> Icons.INTERP_ELASTIC_INOUT;
-            case BOUNCE_IN -> Icons.INTERP_BOUNCE_IN;
-            case BOUNCE_OUT -> Icons.INTERP_BOUNCE_OUT;
-            case BOUNCE_INOUT -> Icons.INTERP_BOUNCE_INOUT;
-        };
+        return interp == null ? Icons.INTERP_LINEAR : TimelineEasingOverlay.iconFor(interp);
     }
 
     public static Icon getTrackIcon(String property)
