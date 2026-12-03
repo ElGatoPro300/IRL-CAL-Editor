@@ -11,8 +11,11 @@ plugins {
 def addon = file('../..')
 def spec = new JsonSlurper().parse(new File(addon, 'gradle/minecraft-targets.json'))['1.21.11']
 ext.minecraft_version = '1.21.11'
-ext.localLibraryRoot = new File(addon, 'lib').absolutePath
-apply from: '../local-libraries.gradle'
+def cmlJarOverride = providers.gradleProperty('cmlJar').orNull
+if (cmlJarOverride != null) {
+    ext.localLibraryRoot = new File(addon, 'lib').absolutePath
+    apply from: '../local-libraries.gradle'
+}
 
 repositories {
     maven { url = 'https://api.modrinth.com/maven' }
@@ -45,7 +48,11 @@ dependencies {
     mappings 'net.fabricmc:yarn:1.21.11+build.6:v2'
     modImplementation "net.fabricmc:fabric-loader:${spec.loader}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${spec.fabric}"
-    modImplementation files(localCmlJar)
+    if (cmlJarOverride != null) {
+        modImplementation files(localCmlJar)
+    } else {
+        modImplementation "maven.modrinth:bbs-cml-edition:${spec.cml}"
+    }
     modImplementation "maven.modrinth:iris:${spec.iris}"
     modImplementation "maven.modrinth:sodium:${spec.sodium}"
     modImplementation 'org.anarres:jcpp:1.4.14'
@@ -70,7 +77,11 @@ tasks.register('prepareOfficialSources') {
     dependsOn tasks.named('compileClientJava')
     inputs.files(groups.values().collect { fileTree(it) { include '**/*.java' } })
     inputs.files(fileTree(new File(addon, 'tools/source_bridge')) { include '*.py' })
-    inputs.files(localCmlJar)
+    if (cmlJarOverride != null) {
+        inputs.files(localCmlJar)
+    } else {
+        inputs.property('cmlVersion', spec.cml)
+    }
     outputs.dir generated
     doLast {
         providers.exec {

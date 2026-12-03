@@ -28,7 +28,10 @@ repositories {
     }
 }
 
-apply from: 'gradle/local-libraries.gradle'
+def cmlJarOverride = providers.gradleProperty('cmlJar').orNull
+if (cmlJarOverride != null) {
+    apply from: 'gradle/local-libraries.gradle'
+}
 
 loom {
     splitEnvironmentSourceSets()
@@ -97,12 +100,16 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     if (!officialNamespace) mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     def implementationScope = officialNamespace ? 'implementation' : 'modImplementation'
-    def withBbs = providers.gradleProperty('withBbs').orNull == 'true'
+    def withBbs = providers.gradleProperty('withBbs').orElse('true').get() != 'false'
     def bbsScope = officialNamespace ? (withBbs ? 'implementation' : 'compileOnly') : (withBbs ? 'modImplementation' : 'modCompileOnly')
 
     add(implementationScope, "net.fabricmc:fabric-loader:${project.loader_version}")
     add(implementationScope, "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
-    add(bbsScope, files(localCmlJar))
+    if (cmlJarOverride != null) {
+        add(bbsScope, files(localCmlJar))
+    } else {
+        add(bbsScope, "maven.modrinth:bbs-cml-edition:${target.cml}")
+    }
     add(implementationScope, "maven.modrinth:sodium:${target.sodium}")
     add(implementationScope, "maven.modrinth:iris:${target.iris}")
     add(implementationScope, 'org.anarres:jcpp:1.4.14')

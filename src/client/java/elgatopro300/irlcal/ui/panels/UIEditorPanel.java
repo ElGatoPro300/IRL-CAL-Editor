@@ -2,22 +2,17 @@ package elgatopro300.irlcal.ui.panels;
 
 import elgatopro300.irlcal.gizmo.LightGizmo;
 import elgatopro300.irlcal.graphics.Icons;
-import elgatopro300.irlcal.manager.LightDtoMapper;
 import elgatopro300.irlcal.manager.LightInstance;
-import elgatopro300.irlcal.manager.LightInstanceDto;
-import elgatopro300.irlcal.manager.LightManager;
 import elgatopro300.irlcal.manager.UndoManager;
 import elgatopro300.irlcal.platform.CalInputKeys;
 import elgatopro300.irlcal.platform.CalPlatform;
-import elgatopro300.irlcal.ui.EditorSettings;
 import elgatopro300.irlcal.ui.UIContext;
 import elgatopro300.irlcal.ui.UIElement;
 import elgatopro300.irlcal.ui.UIKeys;
 import elgatopro300.irlcal.ui.UITheme;
-import elgatopro300.irlcal.ui.animation.Easing;
-import elgatopro300.irlcal.ui.animation.UIAnimatedValue;
-import elgatopro300.irlcal.ui.animation.UIAnimations;
 import elgatopro300.irlcal.ui.elements.UITrackpad;
+import elgatopro300.irlcal.ui.panels.editor.EditorDockResizeController;
+import elgatopro300.irlcal.ui.panels.editor.EditorLightShortcuts;
 import elgatopro300.irlcal.ui.panels.editor.EditorSettingsPopup;
 import elgatopro300.irlcal.ui.panels.editor.EditorStatusBar;
 import elgatopro300.irlcal.ui.panels.editor.EditorTopMenuBar;
@@ -27,8 +22,6 @@ import elgatopro300.irlcal.ui.panels.editor.LightOutlinerPanel;
 import elgatopro300.irlcal.ui.panels.editor.ViewportContextMenu;
 import elgatopro300.irlcal.ui.state.EditorSessionState;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 /**
  * Root orchestrator panel for the CAL Light Editor.
  * Coordinates layout animations, selection synchronization, and input routing across dedicated panel collaborators.
@@ -36,6 +29,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class UIEditorPanel extends UIElement
 {
     private final EditorSessionState session;
+    private final EditorDockResizeController dockResize = new EditorDockResizeController();
     private final EditorTopMenuBar topMenuBar = new EditorTopMenuBar();
     private final GizmoViewportToolbar gizmoToolbar = new GizmoViewportToolbar();
     private final LightOutlinerPanel outlinerPanel;
@@ -48,25 +42,6 @@ public class UIEditorPanel extends UIElement
     public boolean showSettingsPopup;
     public boolean showPatcherPopup;
     public boolean searchFocused;
-
-    private boolean draggingLeftBorder;
-    private boolean draggingRightBorder;
-    private boolean draggingTimelineBorder;
-
-    private final UIAnimatedValue leftPanelAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
-    private final UIAnimatedValue rightPanelAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
-    private final UIAnimatedValue timelineAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
-    private final UIAnimatedValue topMenuAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
-    private final UIAnimatedValue statusBarAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
-    private final UIAnimatedValue patcherAnim = new UIAnimatedValue(UIAnimations.DURATION, Easing.EASE_OUT_CUBIC);
-
-    private float currentTopMenuY = -999F;
-    private float currentStatusBarY = -999F;
-    private float currentTimelineH = -1F;
-    private float currentRightPanelW = -1F;
-    private float currentLeftPanelW = -1F;
-    private float patcherPopupScale;
-    private boolean animsInitialized;
 
     private UIElement activeSettingsPanel;
     private AnimationEditorPanel timelinePanel;
@@ -127,15 +102,15 @@ public class UIEditorPanel extends UIElement
     {
         LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
 
-        this.updateAnimatedDimensions(selected);
+        this.dockResize.updateAnimatedDimensions(this.session, selected, this.closing, this.showPatcherPopup, this.h);
         this.showSettingsPopup = this.settingsPopup.isVisible();
         this.searchFocused = this.outlinerPanel.isSearchFocused();
 
-        int animLeftW = (int) this.currentLeftPanelW;
-        int animRightW = (int) this.currentRightPanelW;
-        int animTimelineH = (int) this.currentTimelineH;
-        int topY = (int) this.currentTopMenuY;
-        int botY = (int) this.currentStatusBarY;
+        int animLeftW = (int) this.dockResize.getCurrentLeftPanelW();
+        int animRightW = (int) this.dockResize.getCurrentRightPanelW();
+        int animTimelineH = (int) this.dockResize.getCurrentTimelineH();
+        int topY = (int) this.dockResize.getCurrentTopMenuY();
+        int botY = (int) this.dockResize.getCurrentStatusBarY();
         int contentH = botY - animTimelineH;
         int headerOffset = EditorTopMenuBar.TOP_MENU_H + EditorTopMenuBar.TABS_H;
 
@@ -189,9 +164,9 @@ public class UIEditorPanel extends UIElement
             this.timelinePanel.render(ctx);
         }
 
-        boolean hoverLeft = this.isHoverLeftBorder(ctx.mouseX, ctx.mouseY, animLeftW, topY + EditorTopMenuBar.TOP_MENU_H, botY);
-        boolean hoverRight = this.isHoverRightBorder(ctx.mouseX, ctx.mouseY, animRightW, topY + EditorTopMenuBar.TOP_MENU_H, botY);
-        boolean hoverTimeline = this.isHoverTimelineBorder(ctx.mouseX, ctx.mouseY, selected, animLeftW, animRightW, contentH);
+        boolean hoverLeft = this.dockResize.isHoverLeftBorder(this.session, ctx.mouseX, ctx.mouseY, animLeftW, topY + EditorTopMenuBar.TOP_MENU_H, botY);
+        boolean hoverRight = this.dockResize.isHoverRightBorder(this.session, ctx.mouseX, ctx.mouseY, this.w, animRightW, topY + EditorTopMenuBar.TOP_MENU_H, botY);
+        boolean hoverTimeline = this.dockResize.isHoverTimelineBorder(this.session, ctx.mouseX, ctx.mouseY, selected, this.w, animLeftW, animRightW, contentH);
 
         this.statusBar.renderResizeHandles(
             ctx,
@@ -205,11 +180,11 @@ public class UIEditorPanel extends UIElement
             animTimelineH,
             contentH,
             hoverLeft,
-            this.draggingLeftBorder,
+            this.dockResize.isDraggingLeftBorder(),
             hoverRight,
-            this.draggingRightBorder,
+            this.dockResize.isDraggingRightBorder(),
             hoverTimeline,
-            this.draggingTimelineBorder
+            this.dockResize.isDraggingTimelineBorder()
         );
 
         this.topMenuBar.renderDropdowns(
@@ -253,9 +228,9 @@ public class UIEditorPanel extends UIElement
             return this.settingsPopup.scroll(mx, my, amount, this.w, this.h);
         }
 
-        int animLeftW = this.effectiveLeftW();
-        int animRightW = this.effectiveRightW();
-        int animTimelineH = this.effectiveTimelineH(140);
+        int animLeftW = this.dockResize.effectiveLeftW(this.session);
+        int animRightW = this.dockResize.effectiveRightW(this.session);
+        int animTimelineH = this.dockResize.effectiveTimelineH(this.session, 140);
         int contentH = this.h - EditorStatusBar.HEIGHT - animTimelineH;
 
         if (animTimelineH > 0 && this.timelinePanel != null && mx >= 0 && mx < this.w && my >= contentH && my < this.h - EditorStatusBar.HEIGHT)
@@ -303,9 +278,9 @@ public class UIEditorPanel extends UIElement
             UITrackpad.activeEditingTrackpad.commitEdit();
         }
 
-        int leftPanelW = this.effectiveLeftW();
-        int animRightW = this.effectiveRightW();
-        int animTimelineH = this.effectiveTimelineH(140);
+        int leftPanelW = this.dockResize.effectiveLeftW(this.session);
+        int animRightW = this.dockResize.effectiveRightW(this.session);
+        int animTimelineH = this.dockResize.effectiveTimelineH(this.session, 140);
         int contentH = this.h - EditorStatusBar.HEIGHT - animTimelineH;
         int headerOffset = EditorTopMenuBar.TOP_MENU_H + EditorTopMenuBar.TABS_H;
 
@@ -342,7 +317,7 @@ public class UIEditorPanel extends UIElement
 
         if (btn == 0 && !this.settingsPopup.isVisible() && !this.topMenuBar.hasActiveDropdown())
         {
-            if (this.tryBeginBorderDrag(mx, my, leftPanelW, animRightW, contentH))
+            if (this.dockResize.tryBeginBorderDrag(this.session, mx, my, this.w, leftPanelW, animRightW, contentH))
             {
                 return true;
             }
@@ -418,12 +393,8 @@ public class UIEditorPanel extends UIElement
             return true;
         }
 
-        if (btn == 0 && (this.draggingLeftBorder || this.draggingRightBorder || this.draggingTimelineBorder))
+        if (this.dockResize.handleBorderRelease(this.session, btn))
         {
-            this.draggingLeftBorder = false;
-            this.draggingRightBorder = false;
-            this.draggingTimelineBorder = false;
-            this.session.saveDockLayout();
             return true;
         }
 
@@ -434,8 +405,8 @@ public class UIEditorPanel extends UIElement
 
         this.settingsPopup.mouseReleased(mx, my, btn);
 
-        int animTimelineH = this.effectiveTimelineH(this.session.timelineHeight);
-        int animRightW = this.effectiveRightW();
+        int animTimelineH = this.dockResize.effectiveTimelineH(this.session, this.session.timelineHeight);
+        int animRightW = this.dockResize.effectiveRightW(this.session);
         int contentH = this.h - EditorStatusBar.HEIGHT - animTimelineH;
 
         if (animTimelineH > 0 && this.timelinePanel != null && mx >= 0 && mx < this.w && my >= contentH && my < this.h - EditorStatusBar.HEIGHT)
@@ -450,24 +421,8 @@ public class UIEditorPanel extends UIElement
     @Override
     public boolean mouseDragged(double mx, double my, int btn, double dx, double dy)
     {
-        if (btn == 0 && (this.draggingLeftBorder || this.draggingRightBorder || this.draggingTimelineBorder))
+        if (this.dockResize.handleBorderDrag(this.session, mx, my, btn, this.w, this.h, this::rebuildSettings))
         {
-            if (this.draggingLeftBorder)
-            {
-                this.session.leftSidebarW = Math.max(80, Math.min(this.w / 3, (int) mx));
-            }
-
-            if (this.draggingRightBorder)
-            {
-                this.session.rightSidebarW = Math.max(100, Math.min(this.w / 3, (int) (this.w - mx)));
-            }
-
-            if (this.draggingTimelineBorder)
-            {
-                this.session.timelineHeight = Math.max(60, Math.min(this.h / 2, this.h - EditorStatusBar.HEIGHT - (int) my));
-            }
-
-            this.rebuildSettings();
             return true;
         }
 
@@ -481,8 +436,8 @@ public class UIEditorPanel extends UIElement
             return this.settingsPopup.mouseDragged(mx, my, btn, dx, dy, this.w);
         }
 
-        int animTimelineH = this.effectiveTimelineH(this.session.timelineHeight);
-        int animRightW = this.effectiveRightW();
+        int animTimelineH = this.dockResize.effectiveTimelineH(this.session, this.session.timelineHeight);
+        int animRightW = this.dockResize.effectiveRightW(this.session);
         int contentH = this.h - EditorStatusBar.HEIGHT - animTimelineH;
 
         if (animTimelineH > 0 && this.timelinePanel != null && mx >= 0 && mx < this.w && my >= contentH && my < this.h - EditorStatusBar.HEIGHT)
@@ -559,7 +514,7 @@ public class UIEditorPanel extends UIElement
             return true;
         }
 
-        if (this.handleLightClipboardKeys(ctrl, keyCode))
+        if (EditorLightShortcuts.handleLightClipboardKeys(this.session, ctrl, keyCode, this.outlinerPanel.isSearchFocused(), this::rebuildSettings))
         {
             return true;
         }
@@ -600,21 +555,7 @@ public class UIEditorPanel extends UIElement
 
     public boolean isFullyClosed()
     {
-        if (!this.closing)
-        {
-            return false;
-        }
-
-        if (!EditorSettings.INSTANCE.simplifyAnimations)
-        {
-            return this.currentLeftPanelW <= 1F
-                && this.currentRightPanelW <= 1F
-                && this.currentTimelineH <= 1F
-                && this.currentTopMenuY <= -EditorTopMenuBar.TOP_MENU_H + 1F
-                && this.currentStatusBarY >= this.h - 1F;
-        }
-
-        return true;
+        return this.dockResize.isFullyClosed(this.closing, this.h);
     }
 
     private void layoutChildren(int px, int py, int pw, int ph, LightInstance selected)
@@ -633,40 +574,6 @@ public class UIEditorPanel extends UIElement
         {
             this.timelinePanel.resize(px + leftPanelW, py + ph - EditorStatusBar.HEIGHT - timelineH, pw - leftPanelW - rightPanelW, timelineH);
         }
-    }
-
-    private void updateAnimatedDimensions(LightInstance selected)
-    {
-        float targetLeftW = this.closing ? 0F : (this.session.showLeftSidebar ? this.session.leftSidebarW : 0F);
-        float targetRightW = this.closing ? 0F : (this.session.showRightSidebar ? this.session.rightSidebarW : 0F);
-        float targetTimelineH = this.closing ? 0F : ((this.session.showTimeline && selected != null) ? this.session.timelineHeight : 0F);
-        float targetTopY = this.closing ? -EditorTopMenuBar.TOP_MENU_H : 0F;
-        float targetBotY = this.closing ? this.h : (this.h - EditorStatusBar.HEIGHT);
-        float targetPatcherScale = this.showPatcherPopup ? 1F : 0F;
-
-        if (this.currentLeftPanelW < 0F) this.currentLeftPanelW = 0F;
-        if (this.currentRightPanelW < 0F) this.currentRightPanelW = 0F;
-        if (this.currentTimelineH < 0F) this.currentTimelineH = 0F;
-        if (this.currentTopMenuY < -900F) this.currentTopMenuY = -EditorTopMenuBar.TOP_MENU_H;
-        if (this.currentStatusBarY < -900F) this.currentStatusBarY = this.h;
-
-        if (!this.animsInitialized)
-        {
-            this.animsInitialized = true;
-            this.leftPanelAnim.snap(0F);
-            this.rightPanelAnim.snap(0F);
-            this.timelineAnim.snap(0F);
-            this.topMenuAnim.snap(-EditorTopMenuBar.TOP_MENU_H);
-            this.statusBarAnim.snap(this.h);
-            this.patcherAnim.snap(0F);
-        }
-
-        this.patcherPopupScale = this.patcherAnim.update(targetPatcherScale);
-        this.currentLeftPanelW = this.leftPanelAnim.update(targetLeftW);
-        this.currentRightPanelW = this.rightPanelAnim.update(targetRightW);
-        this.currentTimelineH = this.timelineAnim.update(targetTimelineH);
-        this.currentTopMenuY = this.topMenuAnim.update(targetTopY);
-        this.currentStatusBarY = this.statusBarAnim.update(targetBotY);
     }
 
     private void openPatcherPopup()
@@ -699,7 +606,7 @@ public class UIEditorPanel extends UIElement
         else
         {
             int panelTop = topY + headerOffset;
-            int panelH = (int) this.currentStatusBarY - panelTop;
+            int panelH = (int) this.dockResize.getCurrentStatusBarY() - panelTop;
             int cx = panelX + animRightW / 2;
             int cy = panelTop + Math.max(40, panelH / 2);
 
@@ -725,16 +632,18 @@ public class UIEditorPanel extends UIElement
 
     private void renderPatcherPopup(UIContext ctx)
     {
-        if (this.patcherPopupScale <= 0.01F)
+        float scale = this.dockResize.getPatcherPopupScale();
+
+        if (scale <= 0.01F)
         {
             return;
         }
 
-        int alpha = (int) (0x90 * this.patcherPopupScale);
+        int alpha = (int) (0x90 * scale);
 
         ctx.batcher.box(0, 0, this.w, this.h, (alpha << 24) | 0x0B0B0E);
 
-        ctx.batcher.pushScaleCentered(this.w / 2F, this.h / 2F, this.patcherPopupScale);
+        ctx.batcher.pushScaleCentered(this.w / 2F, this.h / 2F, scale);
 
         int pW = 450;
         int pH = 300;
@@ -748,125 +657,5 @@ public class UIEditorPanel extends UIElement
         }
 
         ctx.batcher.popTransform();
-    }
-
-    private boolean tryBeginBorderDrag(int mx, int my, int leftPanelW, int animRightW, int contentH)
-    {
-        if (this.isHoverLeftBorder(mx, my, leftPanelW, EditorTopMenuBar.TOP_MENU_H, contentH))
-        {
-            this.draggingLeftBorder = true;
-            return true;
-        }
-
-        if (this.isHoverRightBorder(mx, my, animRightW, EditorTopMenuBar.TOP_MENU_H, contentH))
-        {
-            this.draggingRightBorder = true;
-            return true;
-        }
-
-        if (this.isHoverTimelineBorder(mx, my, LightGizmo.INSTANCE.getSelectedLight(), leftPanelW, animRightW, contentH))
-        {
-            this.draggingTimelineBorder = true;
-            return true;
-        }
-
-        return false;
-    }
-
-    private boolean isHoverLeftBorder(int mx, int my, int leftW, int minY, int maxY)
-    {
-        return this.session.showLeftSidebar && mx >= leftW - 3 && mx <= leftW + 3 && my >= minY && my < maxY;
-    }
-
-    private boolean isHoverRightBorder(int mx, int my, int rightW, int minY, int maxY)
-    {
-        return this.session.showRightSidebar && mx >= this.w - rightW - 3 && mx <= this.w - rightW + 3 && my >= minY && my < maxY;
-    }
-
-    private boolean isHoverTimelineBorder(int mx, int my, LightInstance selected, int leftW, int rightW, int contentH)
-    {
-        return this.session.showTimeline && selected != null
-            && mx >= leftW && mx <= this.w - rightW
-            && my >= contentH - 3 && my <= contentH + 3;
-    }
-
-    private boolean handleLightClipboardKeys(boolean ctrl, int keyCode)
-    {
-        if (ctrl && keyCode == CalInputKeys.KEY_C)
-        {
-            LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
-
-            if (selected != null)
-            {
-                this.session.copiedLight = new LightInstanceDto(selected);
-                return true;
-            }
-        }
-
-        if (ctrl && keyCode == CalInputKeys.KEY_V && this.session.copiedLight != null)
-        {
-            UndoManager.pushState();
-            int newId = ThreadLocalRandom.current().nextInt(100000, 999999);
-            String copiedName = (this.session.copiedLight.name == null ? "" : this.session.copiedLight.name) + " (Copy)";
-            LightInstance newLight = LightDtoMapper.duplicateIntoManager(
-                LightManager.INSTANCE,
-                this.session.copiedLight,
-                newId,
-                this.session.copiedLight.x + 1D,
-                this.session.copiedLight.y,
-                this.session.copiedLight.z + 1D,
-                copiedName
-            );
-
-            LightGizmo.INSTANCE.setSelectedLight(newLight);
-            this.rebuildSettings();
-            return true;
-        }
-
-        if (keyCode == CalInputKeys.KEY_DELETE && !this.outlinerPanel.isSearchFocused() && UITrackpad.activeEditingTrackpad == null)
-        {
-            LightInstance selected = LightGizmo.INSTANCE.getSelectedLight();
-
-            if (selected != null)
-            {
-                UndoManager.pushState();
-
-                if (selected.isSpot)
-                {
-                    LightManager.INSTANCE.removeSpot(selected.id);
-                }
-                else
-                {
-                    LightManager.INSTANCE.removePoint(selected.id);
-                }
-
-                LightGizmo.INSTANCE.setSelectedLight(null);
-                this.rebuildSettings();
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private int effectiveLeftW()
-    {
-        float target = this.session.showLeftSidebar ? this.session.leftSidebarW : 0F;
-
-        return (int) (EditorSettings.INSTANCE.simplifyAnimations ? target : (this.currentLeftPanelW < 0F ? target : this.currentLeftPanelW));
-    }
-
-    private int effectiveRightW()
-    {
-        float target = this.session.showRightSidebar ? this.session.rightSidebarW : 0F;
-
-        return (int) (EditorSettings.INSTANCE.simplifyAnimations ? target : (this.currentRightPanelW < 0F ? target : this.currentRightPanelW));
-    }
-
-    private int effectiveTimelineH(int baseHeight)
-    {
-        float target = (this.session.showTimeline && LightGizmo.INSTANCE.getSelectedLight() != null) ? baseHeight : 0F;
-
-        return (int) (EditorSettings.INSTANCE.simplifyAnimations ? target : (this.currentTimelineH < 0F ? target : this.currentTimelineH));
     }
 }
